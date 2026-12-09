@@ -49,3 +49,26 @@ test('Phân tích lỗi văn bản: bộ câu căng tin sẵn sàng, cả 8 nhó
     await expect(audit.getByTestId(`audit-${category}`)).toHaveAttribute('data-status', 'ok');
   }
 });
+
+for (const { type, name, sample, count, countText } of [
+  { type: 'Âm thanh', name: 'âm thanh', sample: /Dùng âm thanh mẫu/, count: 'clip-count-2', countText: '16 đoạn' },
+  { type: 'Tư thế', name: 'tư thế', sample: /Dùng tư thế mẫu/, count: 'pose-count-3', countText: '15 mẫu' },
+]) {
+  test(`Phân tích lỗi ${name}: bộ mẫu sẵn sàng, kiểm đủ 8 nhóm`, async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem('lup.language', 'vi');
+      window.localStorage.setItem('lup.mode', 'expert');
+    });
+    await page.goto('./studio');
+    await page.getByLabel('Tên dự án').fill(`Phân tích lỗi ${name} E2E`);
+    await page.getByRole('button', { name: `Tạo dự án ${type} mới`, exact: true }).click();
+    await page.getByRole('button', { name: sample }).click();
+    await expect(page.getByTestId(count)).toHaveText(countText);
+
+    const audit = page.getByTestId('data-audit');
+    await audit.getByRole('button', { name: 'Phân tích lỗi' }).click();
+    await expect(audit.getByTestId('audit-verdict')).toHaveText('Sẵn sàng');
+    await expect(audit.getByText('Đã kiểm 8/8 nhóm')).toBeVisible();
+    await expect(audit.getByTestId('audit-leak')).toHaveAttribute('data-status', 'ok');
+  });
+}

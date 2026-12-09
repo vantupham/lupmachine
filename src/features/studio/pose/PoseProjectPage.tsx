@@ -19,7 +19,9 @@ import { usePoseProject } from './usePoseProject';
 import { BackLink } from '@/ui/BackLink';
 import { datasetFingerprint } from '@/core/data/fingerprint';
 import type { ClassRecord } from '@/storage/db';
-import { useModeSwitch } from '@/ui/mode-store';
+import { useModeStore, useModeSwitch } from '@/ui/mode-store';
+import { useDataAudit } from '@/features/data-audit/useDataAudit';
+import { PoseDataAudit } from './PoseDataAudit';
 import type { TrialBase } from '@/features/trials/useVectorTrial';
 import { StepDetails } from '../StepDetails';
 import { useVectorModel } from '../quick/useVectorModel';
@@ -77,11 +79,18 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
   const lab = useVectorModel(projectId, trialBase, data, dataKey);
   const problems = useMemo(() => issues.map((issue) => t(`pose.quality.${issue.kind}`, issue)), [issues, t]);
   const describePose = useCallback((tr: TFunction) => poseDescriber(tr, kind), [kind]);
+  const audit = useDataAudit([samples, classes, data]);
+  const isExpert = useModeStore((s) => s.mode) === 'expert';
   useModeSwitch();
 
   if (state.status === 'loading') return <p className="text-muted">{t('tabular.loading')}</p>;
   if (state.status === 'not-found') return <p role="alert">{t('project.notFound')}</p>;
   if (state.status === 'error') return <p role="alert" className="text-danger">{t('project.loadError')}</p>;
+
+  /** Phiếu "Phân tích lỗi": ở khối làm nhanh (Khám phá) hoặc ở bước 1 (Chuyên sâu), chung một kết quả. */
+  const auditPanel = (idPrefix: string) => (
+    <PoseDataAudit idPrefix={idPrefix} audit={audit} kind={kind} classes={state.classes} poses={samples} data={data} onDelete={actions.deletePose} />
+  );
 
   const sampleOf = (id: string) => {
     const sample = samples.find((p) => p.id === id);
@@ -108,21 +117,25 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
 
       <StepDetails
         quick={
-          <PoseQuickWorkspace
-            kind={kind}
-            kindLocked={kindLocked}
-            onKindChange={setKind}
-            classes={state.classes}
-            poses={samples}
-            actions={actions}
-            lab={lab}
-            prepareError={prepared && !prepared.ok ? prepared.error : null}
-          />
+          <>
+            <PoseQuickWorkspace
+              kind={kind}
+              kindLocked={kindLocked}
+              onKindChange={setKind}
+              classes={state.classes}
+              poses={samples}
+              actions={actions}
+              lab={lab}
+              prepareError={prepared && !prepared.ok ? prepared.error : null}
+            />
+            {auditPanel('pose-quick-audit')}
+          </>
         }
       >
 
       <Step n={1} id="pose-step-data" notebook="data" title={t('pose.steps.data')} done={data !== null}>
         <PoseDataSection kind={kind} kindLocked={kindLocked} onKindChange={setKind} classes={state.classes} poses={samples} actions={actions} />
+        {isExpert && auditPanel('pose-audit')}
       </Step>
 
       {samples.length > 0 && (

@@ -9,8 +9,11 @@ interface AuditCategoryRowProps {
   readonly idPrefix: string;
   readonly result: CategoryResult;
   readonly renderEvidence: (evidence: AuditEvidence, finding: AuditFinding) => ReactNode;
-  /** Ngữ cảnh lời giải thích theo loại dự án (i18next context, ví dụ "text" → khóa *_text); không có thì dùng lời của bảng số. */
-  readonly context?: string | undefined;
+  /**
+   * Ngữ cảnh lời giải thích theo loại dự án, thử lần lượt (ví dụ ["audio", "sample"] → khóa *_audio, rồi *_sample);
+   * không khóa nào có thì dùng lời gốc (của bảng số).
+   */
+  readonly contexts?: readonly string[] | undefined;
 }
 
 const STATUS_ICON: Record<CategoryStatus, typeof CircleCheck> = {
@@ -28,21 +31,26 @@ export function formatParams(params: AuditParams, language: string): Record<stri
 }
 
 /** Một nhóm lỗi: dòng tóm tắt (bấm để mở), rồi các phát hiện, bằng chứng, lý do và cách kiểm. */
-export function AuditCategoryRow({ idPrefix, result, renderEvidence, context }: AuditCategoryRowProps) {
+export function AuditCategoryRow({ idPrefix, result, renderEvidence, contexts = [] }: AuditCategoryRowProps) {
   const { t, i18n } = useTranslation();
   const isExpert = useModeStore((s) => s.mode) === 'expert';
   const [isOpen, setIsOpen] = useState(result.status === 'error');
   const { category, status, findings, skip } = result;
   const Icon = STATUS_ICON[status];
   const bodyId = `${idPrefix}-${category}`;
-  const ctx = context ? { context } : {};
-  const text = (f: AuditFinding) => t(`dataAudit.findings.${f.code}`, { ...formatParams(f.params, i18n.language), ...ctx });
-  const categoryText = (key: 'ok' | 'why' | 'methodExpert') => t(`dataAudit.categories.${category}.${key}`, ctx);
+  /** Ngữ cảnh đầu tiên có câu riêng cho khóa này. */
+  const ctx = (key: string) => {
+    const context = contexts.find((c) => i18n.exists(`${key}_${c}`));
+    return context ? { context } : {};
+  };
+  const say = (key: string, params: AuditParams = {}) => t(key, { ...formatParams(params, i18n.language), ...ctx(key) });
+  const text = (f: AuditFinding) => say(`dataAudit.findings.${f.code}`, f.params);
+  const categoryText = (key: 'ok' | 'why' | 'methodExpert') => say(`dataAudit.categories.${category}.${key}`);
   const summary =
     findings[0] !== undefined
       ? text(findings[0])
       : skip
-        ? t(`dataAudit.na.${skip.reason}`, { ...formatParams(skip.params ?? {}, i18n.language), ...ctx })
+        ? say(`dataAudit.na.${skip.reason}`, skip.params)
         : categoryText('ok');
 
   return (

@@ -7,6 +7,8 @@ import { DataAuditPanel } from '@/features/data-audit/DataAuditPanel';
 import { rowNumberOf, useCsvRowDelete } from '@/features/data-audit/useCsvRowDelete';
 import type { DataAuditState } from '@/features/data-audit/useDataAudit';
 
+const TEXT_CONTEXTS = ['text'] as const;
+
 interface TextDataAuditProps {
   readonly idPrefix: string;
   readonly audit: DataAuditState;
@@ -59,5 +61,5 @@ export function TextDataAudit({ idPrefix, audit, parsed, examples, data, onEdit 
     );
   };
 
-  return <DataAuditPanel idPrefix={idPrefix} audit={audit} compute={compute} renderEvidence={renderEvidence} context="text" notice={notice} />;
+  return <DataAuditPanel idPrefix={idPrefix} audit={audit} compute={compute} renderEvidence={renderEvidence} contexts={TEXT_CONTEXTS} notice={notice} />;
 }
