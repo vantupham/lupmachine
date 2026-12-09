@@ -3865,5 +3865,119 @@
     "counts": "{{train}} mẫu Huấn luyện · {{test}} mẫu Kiểm tra",
     "tryIt": "Tự thử tại LUP Machine",
     "error": "Không tạo được thẻ: {{message}}"
+  },
+  "dataAudit": {
+    "run": "Phân tích lỗi",
+    "rerun": "Phân tích lại",
+    "hint": "Kiểm 8 nhóm lỗi dữ liệu thường gặp trước khi dạy máy.",
+    "title": "Phiếu sức khỏe dữ liệu",
+    "stale": "Dữ liệu đã đổi. Phân tích lại để xem kết quả mới.",
+    "measured": "Đã kiểm {{measured}}/8 nhóm",
+    "verdict": {
+      "ready": "Sẵn sàng",
+      "fix-soon": "Dùng được, nên sửa",
+      "fix-first": "Cần sửa trước khi dạy máy"
+    },
+    "verdictNote": {
+      "ready": "Không thấy lỗi nặng. Vẫn nên xem các điều máy nêu.",
+      "fix-soon": "Không có lỗi nặng, nhưng vài điều có thể làm mô hình kém đi.",
+      "fix-first": "Có lỗi nặng. Sửa trước thì điểm huấn luyện mới đáng tin."
+    },
+    "status": {
+      "ok": "Tốt",
+      "warn": "Cần xem",
+      "error": "Lỗi nặng",
+      "na": "Chưa đo được"
+    },
+    "why": "Vì sao quan trọng:",
+    "method": "Cách máy kiểm:",
+    "showEvidence": "Xem bằng chứng ({{count}})",
+    "hideEvidence": "Ẩn bằng chứng",
+    "suspect": "Máy chỉ nghi ngờ. Xem lại từng mẫu trước khi sửa.",
+    "categories": {
+      "missing": {
+        "name": "Thiếu dữ liệu",
+        "why": "Ô trống và lớp quá ít mẫu làm máy học từ quá ít ví dụ.",
+        "ok": "Không thấy ô trống, mỗi lớp đủ mẫu.",
+        "methodExpert": "Đếm dòng có ô trống ở các cột đã chọn (từ 30 % là lỗi nặng), số dòng dùng được (nên từ 30) và số dòng mỗi lớp (nên từ 5)."
+      },
+      "noise": {
+        "name": "Nhiễu, ngoại lệ",
+        "why": "Giá trị gõ nhầm hoặc lệch quá xa kéo mô hình học sai.",
+        "ok": "Không thấy giá trị lạ.",
+        "methodExpert": "Ngoại lệ xa: ngoài [Q1 − 3·IQR, Q3 + 3·IQR] của từng cột số. Ô chữ lẫn trong cột mà từ 80 % ô là số. Cột chỉ có một giá trị."
+      },
+      "label": {
+        "name": "Sai nhãn",
+        "why": "Mẫu gắn nhầm lớp dạy máy điều sai.",
+        "ok": "Không thấy mẫu nào nghi gắn nhầm.",
+        "methodExpert": "Láng giềng gần nhất bỏ-một-ra trên các cột đã chuẩn hóa, k = 5. Nghi khi cả 5 láng giềng cùng thuộc một lớp khác."
+      },
+      "imbalance": {
+        "name": "Mất cân bằng",
+        "why": "Lớp đông lấn át lớp ít, máy hay đoán nghiêng về lớp đông.",
+        "ok": "Các lớp có số mẫu không chênh nhau quá nhiều.",
+        "methodExpert": "Lớp ít nhất dưới ½ lớp đông nhất là cần xem, dưới ⅕ là lỗi nặng. Dự đoán số: 80 % dòng dồn trong 20 % khoảng giá trị."
+      },
+      "coverage": {
+        "name": "Thiếu đại diện",
+        "why": "Trường hợp hiếm gặp lúc học thì lúc dùng dễ đoán sai.",
+        "ok": "Các giá trị và các lớp đều có đủ mẫu.",
+        "methodExpert": "Giá trị của cột chữ có dưới 5 dòng. Lớp có dưới 2 dòng Kiểm tra, hoặc cả tập Kiểm tra dưới 10 dòng."
+      },
+      "shift": {
+        "name": "Dịch chuyển phân bố",
+        "why": "Tập Kiểm tra khác tập Huấn luyện thì điểm không phản ánh đúng khả năng thật.",
+        "ok": "Tập Huấn luyện và tập Kiểm tra giống nhau.",
+        "methodExpert": "Cho 5 láng giềng gần nhất đoán mỗi dòng thuộc tập nào (độ chính xác cân bằng). Từ 75 % là hai tập khác nhau rõ. Máy chưa biết dữ liệu khi dùng thật."
+      },
+      "shortcut": {
+        "name": "Tín hiệu giả",
+        "why": "Máy có thể đoán theo một dấu hiệu tình cờ thay vì điều thật sự quan trọng.",
+        "ok": "Không thấy cột kiểu số thứ tự hay mã số.",
+        "methodExpert": "Cột số nguyên không trùng, tăng hoặc giảm dần theo dòng (số thứ tự). Cột chữ có hơn 10 giá trị và gần như mỗi dòng một giá trị (mã số)."
+      },
+      "leak": {
+        "name": "Rò rỉ dữ liệu",
+        "why": "Đề Kiểm tra lộ vào dữ liệu học thì điểm cao giả.",
+        "ok": "Không thấy dòng trùng giữa hai tập hay cột lộ đáp án.",
+        "methodExpert": "Dòng Kiểm tra trùng y hệt dòng Huấn luyện (từ 10 % là lỗi nặng). Một cột một mình đoán đúng từ 98 % (cột số chia 10 khoảng; dự đoán số dùng |r|)."
+      }
+    },
+    "findings": {
+      "missing-cells": "{{count}} dòng ({{percent}} %) có ô trống nên bị bỏ. Cột thiếu nhiều nhất: {{columns}}.",
+      "small-data": "Chỉ có {{count}} dòng dùng được, nên có từ {{minimum}} dòng.",
+      "few-per-class": "Lớp “{{name}}” chỉ có {{count}} dòng, nên có từ {{minimum}} dòng.",
+      "outliers": "Cột {{column}} có {{count}} giá trị lệch rất xa các giá trị khác.",
+      "not-number": "Cột {{column}} gần như toàn số nhưng có {{count}} ô chữ, ví dụ “{{example}}”. Máy coi cả cột là chữ.",
+      "constant": "Cột {{column}} chỉ có một giá trị nên không giúp gì cho việc đoán.",
+      "label-suspects": "{{count}} dòng nghi gắn nhầm lớp. Ví dụ dòng {{row}} ghi “{{actual}}” nhưng cả {{k}} dòng giống nó nhất đều là “{{suggested}}”.",
+      "imbalance": "“{{smallest}}” có {{smallestCount}} dòng, còn “{{largest}}” có {{largestCount}} dòng.",
+      "target-skew": "{{percent}} % dòng có giá trị từ {{low}} đến {{high}}, trong khi cả khoảng từ {{min}} đến {{max}}.",
+      "rare-category": "Cột {{column}}: giá trị {{values}} có dưới {{minimum}} dòng.",
+      "few-test-per-class": "Lớp “{{name}}” chỉ có {{count}} dòng Kiểm tra, điểm của lớp này chưa đáng tin.",
+      "few-test-rows": "Tập Kiểm tra chỉ có {{count}} dòng, nên có từ {{minimum}} dòng.",
+      "split-differs": "Máy phân biệt dòng Huấn luyện với dòng Kiểm tra đúng {{percent}} %, hai tập khác nhau rõ.",
+      "index-column": "Cột {{column}} là số thứ tự dòng. Bảng xếp theo lớp thì máy sẽ đoán theo số thứ tự.",
+      "id-like": "Cột {{column}} gần như mỗi dòng một giá trị, giống mã số hơn là đặc điểm.",
+      "duplicate-across": "{{count}} trên {{test}} dòng Kiểm tra trùng y hệt một dòng Huấn luyện.",
+      "answer-column": "Chỉ nhìn cột {{column}} đã đoán đúng {{percent}} %. Kiểm xem cột này có được ghi sau khi biết đáp án không.",
+      "answer-column-r": "Cột {{column}} khớp với giá trị cần dự đoán tới {{percent}} %. Kiểm xem cột này có được ghi sau khi biết đáp án không."
+    },
+    "na": {
+      "regression": "Bài toán dự đoán số không có lớp để so.",
+      "few-per-class": "Cần ít nhất {{minimum}} dòng mỗi lớp.",
+      "few-test": "Cần ít nhất {{minimum}} dòng Kiểm tra.",
+      "not-prepared": "Bảng chưa chuẩn bị được cho máy. Sửa lỗi nặng ở trên trước."
+    },
+    "tabular": {
+      "row": "Dòng {{row}}",
+      "pair": "Dòng {{a}} (Huấn luyện) trùng dòng {{b}} (Kiểm tra)",
+      "column": "Cột {{name}}",
+      "dropColumn": "Bỏ cột này khỏi đặc trưng",
+      "deleteRow": "Xóa dòng {{row}}",
+      "deleted": "Đã xóa dòng {{row}}.",
+      "undo": "Hoàn tác"
+    }
   }
 }

@@ -3865,5 +3865,119 @@
     "counts": "{{train}} training samples · {{test}} test samples",
     "tryIt": "Try it yourself at LUP Machine",
     "error": "Could not create the card: {{message}}"
+  },
+  "dataAudit": {
+    "run": "Find data problems",
+    "rerun": "Check again",
+    "hint": "Checks 8 common kinds of data problems before teaching the machine.",
+    "title": "Data health report",
+    "stale": "The data has changed. Check again to see new results.",
+    "measured": "Checked {{measured}}/8 groups",
+    "verdict": {
+      "ready": "Ready",
+      "fix-soon": "Usable, worth fixing",
+      "fix-first": "Fix before training"
+    },
+    "verdictNote": {
+      "ready": "No serious problem found. The notes below are still worth a look.",
+      "fix-soon": "Nothing serious, but a few things may make the model worse.",
+      "fix-first": "There is a serious problem. Fix it first so training scores can be trusted."
+    },
+    "status": {
+      "ok": "Good",
+      "warn": "Look at this",
+      "error": "Serious",
+      "na": "Not measured"
+    },
+    "why": "Why it matters:",
+    "method": "How the machine checks:",
+    "showEvidence": "Show evidence ({{count}})",
+    "hideEvidence": "Hide evidence",
+    "suspect": "The machine only suspects this. Look at each sample before changing it.",
+    "categories": {
+      "missing": {
+        "name": "Missing data",
+        "why": "Empty cells and tiny classes leave the machine too few examples.",
+        "ok": "No empty cells, every class has enough samples.",
+        "methodExpert": "Counts rows with an empty cell in the chosen columns (30 % or more is serious), usable rows (30 or more) and rows per class (5 or more)."
+      },
+      "noise": {
+        "name": "Noise and outliers",
+        "why": "Typos and far-off values pull the model the wrong way.",
+        "ok": "No strange values found.",
+        "methodExpert": "Far outliers: outside [Q1 − 3·IQR, Q3 + 3·IQR] of each number column. Words in a column that is at least 80 % numbers. Columns with a single value."
+      },
+      "label": {
+        "name": "Wrong labels",
+        "why": "A sample in the wrong class teaches the machine something false.",
+        "ok": "No sample looks mislabelled.",
+        "methodExpert": "Leave-one-out nearest neighbours on the scaled columns, k = 5. Suspected when all 5 neighbours share one other class."
+      },
+      "imbalance": {
+        "name": "Imbalance",
+        "why": "A big class drowns a small one, so the machine leans towards the big class.",
+        "ok": "Classes are not too different in size.",
+        "methodExpert": "Smallest class under ½ of the largest needs a look, under ⅕ is serious. Number prediction: 80 % of rows inside 20 % of the value range."
+      },
+      "coverage": {
+        "name": "Under-representation",
+        "why": "Cases rarely seen while learning are often wrong when used.",
+        "ok": "Every value and every class has enough samples.",
+        "methodExpert": "A value of a text column with fewer than 5 rows. A class with fewer than 2 Test rows, or fewer than 10 Test rows overall."
+      },
+      "shift": {
+        "name": "Distribution shift",
+        "why": "If Test differs from Training, the score does not show real ability.",
+        "ok": "Training and Test sets look alike.",
+        "methodExpert": "5 nearest neighbours guess which set each row is in (balanced accuracy). 75 % or more means the sets clearly differ. Real-use data is unknown to the machine."
+      },
+      "shortcut": {
+        "name": "Spurious signals",
+        "why": "The machine may follow an accidental clue instead of what really matters.",
+        "ok": "No row-number or ID-like column found.",
+        "methodExpert": "Distinct whole numbers rising or falling down the rows (a row number). A text column with more than 10 values and almost one value per row (an ID)."
+      },
+      "leak": {
+        "name": "Data leakage",
+        "why": "Test questions leaking into the training data give a falsely high score.",
+        "ok": "No rows shared between the sets and no column that gives away the answer.",
+        "methodExpert": "Test rows identical to a Training row (10 % or more is serious). One column alone right 98 % or more (number columns cut into 10 ranges; number prediction uses |r|)."
+      }
+    },
+    "findings": {
+      "missing-cells": "{{count}} rows ({{percent}} %) have an empty cell and are left out. Most missing: {{columns}}.",
+      "small-data": "Only {{count}} usable rows, {{minimum}} or more is better.",
+      "few-per-class": "Class “{{name}}” has only {{count}} rows, {{minimum}} or more is better.",
+      "outliers": "Column {{column}} has {{count}} values far away from the rest.",
+      "not-number": "Column {{column}} is almost all numbers but has {{count}} text cells, such as “{{example}}”. The whole column is read as text.",
+      "constant": "Column {{column}} has a single value, so it cannot help.",
+      "label-suspects": "{{count}} rows may be in the wrong class. Row {{row}} says “{{actual}}” but all {{k}} most similar rows are “{{suggested}}”.",
+      "imbalance": "“{{smallest}}” has {{smallestCount}} rows while “{{largest}}” has {{largestCount}}.",
+      "target-skew": "{{percent}} % of rows are between {{low}} and {{high}}, while the full range is {{min}} to {{max}}.",
+      "rare-category": "Column {{column}}: value {{values}} has fewer than {{minimum}} rows.",
+      "few-test-per-class": "Class “{{name}}” has only {{count}} Test rows, so its score is not reliable yet.",
+      "few-test-rows": "The Test set has only {{count}} rows, {{minimum}} or more is better.",
+      "split-differs": "The machine tells Training rows from Test rows {{percent}} % of the time, so the sets clearly differ.",
+      "index-column": "Column {{column}} is a row number. If the table is sorted by class, the machine will guess from the row number.",
+      "id-like": "Column {{column}} has almost one value per row, more like an ID than a feature.",
+      "duplicate-across": "{{count}} of {{test}} Test rows are identical to a Training row.",
+      "answer-column": "Column {{column}} alone is right {{percent}} % of the time. Check whether it was recorded after the answer was known.",
+      "answer-column-r": "Column {{column}} matches the value to predict up to {{percent}} %. Check whether it was recorded after the answer was known."
+    },
+    "na": {
+      "regression": "Number prediction has no classes to compare.",
+      "few-per-class": "Needs at least {{minimum}} rows per class.",
+      "few-test": "Needs at least {{minimum}} Test rows.",
+      "not-prepared": "The table cannot be prepared for the machine yet. Fix the serious problem above first."
+    },
+    "tabular": {
+      "row": "Row {{row}}",
+      "pair": "Row {{a}} (Training) equals row {{b}} (Test)",
+      "column": "Column {{name}}",
+      "dropColumn": "Leave this column out",
+      "deleteRow": "Delete row {{row}}",
+      "deleted": "Deleted row {{row}}.",
+      "undo": "Undo"
+    }
   }
 }

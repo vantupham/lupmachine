@@ -34,7 +34,9 @@ import { TrialAfter } from '@/features/trials/TrialAfter';
 import { StudioFindings } from '@/features/trials/StudioFindings';
 import { RegressionFindings } from '@/features/trials/RegressionFindings';
 import { predictRow } from '@/core/tabular/models';
-import { useModeSwitch } from '@/ui/mode-store';
+import { useModeStore, useModeSwitch } from '@/ui/mode-store';
+import { useDataAudit } from '@/features/data-audit/useDataAudit';
+import { TabularDataAudit } from './TabularDataAudit';
 import { StepDetails } from '../StepDetails';
 import { useTabularModel } from './useTabularModel';
 import { TabularQuickWorkspace } from './quick/TabularQuickWorkspace';
@@ -69,6 +71,8 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
 
   const model = useTabularModel(projectId, table, config, data);
   const { current, evaluation, trialLog, trialSetup, canGuess, key: trainKey } = model;
+  const audit = useDataAudit([parsed, config, data]);
+  const isExpert = useModeStore((s) => s.mode) === 'expert';
   useModeSwitch();
 
   if (state.status === 'loading') return <p className="text-muted">{t('tabular.loading')}</p>;
@@ -91,6 +95,12 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
     const next = parseCsv(csv);
     if (config && next.ok && isConfigValid(config, summarizeColumns(next.table))) await saveConfig(config);
   };
+
+  /** Phiếu "Phân tích lỗi": ở khối làm nhanh (Khám phá) hoặc ở bước 1 (Chuyên sâu), chung một kết quả. */
+  const auditPanel = (idPrefix: string) =>
+    parsed && (
+      <TabularDataAudit idPrefix={idPrefix} audit={audit} parsed={parsed} columns={columns} config={config} data={data} onConfigChange={updateConfig} onEdit={editTable} />
+    );
 
   const loadSample = async (id: TabularSampleId) => {
     const sample = findTabularSample(id);
@@ -120,6 +130,7 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
 
       <StepDetails
         quick={
+          <>
           <TabularQuickWorkspace
             fileName={table?.fileName ?? null}
             parsed={parsed}
@@ -133,11 +144,14 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
             onEdit={editTable}
             loadSample={loadSample}
           />
+          {auditPanel('tab-quick-audit')}
+          </>
         }
       >
 
       <Step n={1} id="tab-step-data" notebook="data" title={t('tabular.steps.data')} done={state.table !== null}>
         <DataSection table={table} parsed={parsed} columns={columns} onSave={async (input) => { await saveTable(input); model.reset(); }} />
+        {isExpert && auditPanel('tab-audit')}
       </Step>
 
       {parsed && config && (
