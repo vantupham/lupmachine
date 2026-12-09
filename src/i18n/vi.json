@@ -3902,7 +3902,11 @@
         "methodExpert": "Đếm dòng có ô trống ở các cột đã chọn (từ 30 % là lỗi nặng), số dòng dùng được (nên từ 30) và số dòng mỗi lớp (nên từ 5).",
         "why_text": "Dòng trống và lớp quá ít câu làm máy học từ quá ít ví dụ.",
         "ok_text": "Không thấy dòng trống, mỗi lớp đủ câu.",
-        "methodExpert_text": "Đếm dòng thiếu câu hoặc nhãn (từ 30 % là lỗi nặng), số câu dùng được (nên từ 30) và số câu mỗi lớp (nên từ 5)."
+        "methodExpert_text": "Đếm dòng thiếu câu hoặc nhãn (từ 30 % là lỗi nặng), số câu dùng được (nên từ 30) và số câu mỗi lớp (nên từ 5).",
+        "why_sample": "Lớp quá ít mẫu làm máy học từ quá ít ví dụ.",
+        "ok_sample": "Mỗi lớp đủ mẫu, mẫu nào cũng dùng được.",
+        "methodExpert_sample": "Đếm số mẫu dùng được (nên từ 30) và số mẫu mỗi lớp (nên từ 5).",
+        "methodExpert_pose": "Đếm số mẫu dùng được (nên từ 30) và số mẫu mỗi lớp (nên từ 5). Tư thế không thấy rõ khớp làm mốc bị bỏ (từ 30 % là lỗi nặng)."
       },
       "noise": {
         "name": "Nhiễu, ngoại lệ",
@@ -3911,7 +3915,11 @@
         "methodExpert": "Ngoại lệ xa: ngoài [Q1 − 3·IQR, Q3 + 3·IQR] của từng cột số. Ô chữ lẫn trong cột mà từ 80 % ô là số. Cột chỉ có một giá trị.",
         "why_text": "Câu quá ngắn, câu lạ hay câu lặp lại làm máy học lệch.",
         "ok_text": "Không thấy câu quá ngắn, câu lạ hay câu lặp.",
-        "methodExpert_text": "Câu dưới 3 âm tiết, câu không có chữ nào, cùng một câu lặp lại trong cùng tập (đã bỏ hoa, thường và dấu câu)."
+        "methodExpert_text": "Câu dưới 3 âm tiết, câu không có chữ nào, cùng một câu lặp lại trong cùng tập (đã bỏ hoa, thường và dấu câu).",
+        "why_sample": "Mẫu thu hỏng hay lệch xa các mẫu khác kéo mô hình học sai.",
+        "ok_sample": "Không thấy mẫu hỏng hay lệch xa.",
+        "methodExpert_audio": "Đoạn có đỉnh dưới 0,01 (im lặng; từ 30 % là lỗi nặng) hoặc chạm 0,999 (vỡ tiếng). Ngoại lệ: khoảng cách tới tâm lớp vượt trung vị hơn 5 lần độ lệch tuyệt đối trung vị (lớp từ 8 mẫu). Mẫu trùng y hệt trong cùng tập.",
+        "methodExpert_pose": "Tư thế có hơn 25 % khớp tin cậy dưới 0,3. Ngoại lệ: khoảng cách tới tâm lớp vượt trung vị hơn 5 lần độ lệch tuyệt đối trung vị (lớp từ 8 mẫu). Mẫu trùng y hệt trong cùng tập."
       },
       "label": {
         "name": "Sai nhãn",
@@ -3919,7 +3927,8 @@
         "ok": "Không thấy mẫu nào nghi gắn nhầm.",
         "methodExpert": "Láng giềng gần nhất bỏ-một-ra trên các cột đã chuẩn hóa, k = 5. Nghi khi cả 5 láng giềng cùng thuộc một lớp khác.",
         "ok_text": "Không thấy câu nào vừa gắn nhãn này vừa gắn nhãn khác.",
-        "methodExpert_text": "Chỉ bắt câu trùng nhau mà khác nhãn. Với vài chục câu, máy không phân biệt được câu gắn nhầm với câu đúng nhưng ít từ, nên không đoán thêm."
+        "methodExpert_text": "Chỉ bắt câu trùng nhau mà khác nhãn. Với vài chục câu, máy không phân biệt được câu gắn nhầm với câu đúng nhưng ít từ, nên không đoán thêm.",
+        "methodExpert_sample": "Láng giềng gần nhất bỏ-một-ra trên đặc trưng đã chuẩn hóa, k = 5. Nghi khi cả 5 láng giềng cùng thuộc một lớp khác (mỗi lớp cần từ 6 mẫu). Hai mẫu y hệt mà khác lớp là lỗi nặng."
       },
       "imbalance": {
         "name": "Mất cân bằng",
@@ -3927,7 +3936,8 @@
         "ok": "Các lớp có số mẫu không chênh nhau quá nhiều.",
         "methodExpert": "Lớp ít nhất dưới ½ lớp đông nhất là cần xem, dưới ⅕ là lỗi nặng. Dự đoán số: 80 % dòng dồn trong 20 % khoảng giá trị.",
         "ok_text": "Các lớp có số câu không chênh nhau quá nhiều.",
-        "methodExpert_text": "Lớp ít câu nhất dưới ½ lớp đông nhất là cần xem, dưới ⅕ là lỗi nặng."
+        "methodExpert_text": "Lớp ít câu nhất dưới ½ lớp đông nhất là cần xem, dưới ⅕ là lỗi nặng.",
+        "methodExpert_sample": "Lớp ít mẫu nhất dưới ½ lớp đông nhất là cần xem, dưới ⅕ là lỗi nặng."
       },
       "coverage": {
         "name": "Thiếu đại diện",
@@ -3935,14 +3945,19 @@
         "ok": "Các giá trị và các lớp đều có đủ mẫu.",
         "methodExpert": "Giá trị của cột chữ có dưới 5 dòng. Lớp có dưới 2 dòng Kiểm tra, hoặc cả tập Kiểm tra dưới 10 dòng.",
         "ok_text": "Mỗi lớp có câu nói theo nhiều cách và đủ câu Kiểm tra.",
-        "methodExpert_text": "Lớp có dưới 2 câu Kiểm tra. Lớp mà các câu giống nhau trung bình từ 50 % (so tập âm tiết): na ná một khuôn."
+        "methodExpert_text": "Lớp có dưới 2 câu Kiểm tra. Lớp mà các câu giống nhau trung bình từ 50 % (so tập âm tiết): na ná một khuôn.",
+        "ok_sample": "Mỗi lớp có mẫu đa dạng và đủ mẫu Kiểm tra.",
+        "methodExpert_sample": "Lớp có dưới 2 mẫu Kiểm tra. Lớp mà độ tản (trung vị khoảng cách tới tâm lớp) dưới 35 % mức thường gặp của các lớp (lớp từ 8 mẫu): mẫu gần như một kiểu."
       },
       "shift": {
         "name": "Dịch chuyển phân bố",
         "why": "Tập Kiểm tra khác tập Huấn luyện thì điểm không phản ánh đúng khả năng thật.",
         "ok": "Tập Huấn luyện và tập Kiểm tra giống nhau.",
         "methodExpert": "Cho 5 láng giềng gần nhất đoán mỗi dòng thuộc tập nào (độ chính xác cân bằng). Từ 75 % là hai tập khác nhau rõ. Máy chưa biết dữ liệu khi dùng thật.",
-        "methodExpert_text": "Cho 5 câu giống nhất đoán mỗi câu thuộc tập nào (độ chính xác cân bằng, so tập âm tiết). Từ 75 % là hai tập khác nhau rõ. Máy chưa biết câu khi dùng thật."
+        "methodExpert_text": "Cho 5 câu giống nhất đoán mỗi câu thuộc tập nào (độ chính xác cân bằng, so tập âm tiết). Từ 75 % là hai tập khác nhau rõ. Máy chưa biết câu khi dùng thật.",
+        "why_sample": "Mẫu thu lúc sau khác lúc đầu thì khi dùng thật máy dễ gặp kiểu nó chưa học đủ.",
+        "ok_sample": "Trong mỗi lớp, mẫu thêm trước và mẫu thêm sau giống nhau.",
+        "methodExpert_sample": "Trong mỗi lớp từ 12 mẫu, so nửa thêm trước với nửa thêm sau trên từng đặc trưng: thống kê t từ 8 và chênh lệch từ 1 độ lệch chuẩn là khác rõ. Tập Huấn luyện / Kiểm tra chia ngẫu nhiên nên không so."
       },
       "shortcut": {
         "name": "Tín hiệu giả",
@@ -3950,7 +3965,10 @@
         "ok": "Không thấy cột kiểu số thứ tự hay mã số.",
         "methodExpert": "Cột số nguyên không trùng, tăng hoặc giảm dần theo dòng (số thứ tự). Cột chữ có hơn 10 giá trị và gần như mỗi dòng một giá trị (mã số).",
         "ok_text": "Không thấy từ nào chỉ một lớp có mà gần như câu nào của lớp đó cũng có.",
-        "methodExpert_text": "Một âm tiết có trong từ 60 % câu của một lớp (lớp từ 8 câu) và không có ở lớp khác. Tên nhãn nằm trong câu được báo riêng."
+        "methodExpert_text": "Một âm tiết có trong từ 60 % câu của một lớp (lớp từ 8 câu) và không có ở lớp khác. Tên nhãn nằm trong câu được báo riêng.",
+        "ok_sample": "Không thấy dấu hiệu tình cờ nào đoán được lớp.",
+        "methodExpert_audio": "Nguồn mẫu, và độ to (dB) mỗi đoạn chia 10 khoảng: một mình đoán đúng lớp từ 90 % và hơn đoán theo lớp đông nhất từ 25 điểm.",
+        "methodExpert_pose": "Nguồn mẫu, và số khớp bị khuất (mô hình nhận số 0 ở các khớp này): một mình đoán đúng lớp từ 90 % và hơn đoán theo lớp đông nhất từ 25 điểm."
       },
       "leak": {
         "name": "Rò rỉ dữ liệu",
@@ -3958,7 +3976,9 @@
         "ok": "Không thấy dòng trùng giữa hai tập hay cột lộ đáp án.",
         "methodExpert": "Dòng Kiểm tra trùng y hệt dòng Huấn luyện (từ 10 % là lỗi nặng). Một cột một mình đoán đúng từ 98 % (cột số chia 10 khoảng; dự đoán số dùng |r|).",
         "ok_text": "Không thấy câu trùng hay gần như chép lại giữa hai tập.",
-        "methodExpert_text": "Câu Kiểm tra trùng câu Huấn luyện cùng nhãn (từ 10 % là lỗi nặng), hoặc giống từ 85 % (so tập âm tiết)."
+        "methodExpert_text": "Câu Kiểm tra trùng câu Huấn luyện cùng nhãn (từ 10 % là lỗi nặng), hoặc giống từ 85 % (so tập âm tiết).",
+        "ok_sample": "Không thấy mẫu trùng hay gần như y hệt giữa hai tập.",
+        "methodExpert_sample": "Mẫu Kiểm tra trùng y hệt, hoặc cách mẫu Huấn luyện gần nhất dưới 6 % khoảng cách thường gặp giữa hai mẫu (từ 10 % mẫu Kiểm tra là lỗi nặng)."
       }
     },
     "findings": {
@@ -3994,7 +4014,26 @@
       "samey-class": "Các câu lớp “{{name}}” giống nhau trung bình {{percent}} %, na ná một khuôn. Máy chỉ học một kiểu nói.",
       "label-in-text": "Từ “{{word}}” (tên nhãn) có trong {{percent}} % câu lớp “{{name}}”. Máy chỉ cần nhìn tên nhãn, không cần hiểu câu.",
       "only-word": "Từ “{{word}}” có trong {{percent}} % câu lớp “{{name}}” và không có ở lớp khác. Nếu từ này không thật sự nói lên lớp, máy đang học lối tắt.",
-      "near-copy-across": "{{count}} trên {{test}} câu Kiểm tra gần như chép lại một câu Huấn luyện cùng nhãn."
+      "near-copy-across": "{{count}} trên {{test}} câu Kiểm tra gần như chép lại một câu Huấn luyện cùng nhãn.",
+      "small-data_sample": "Chỉ có {{count}} mẫu dùng được, nên có từ {{minimum}} mẫu.",
+      "few-per-class_sample": "Lớp “{{name}}” chỉ có {{count}} mẫu, nên có từ {{minimum}} mẫu.",
+      "imbalance_sample": "“{{smallest}}” có {{smallestCount}} mẫu, còn “{{largest}}” có {{largestCount}} mẫu.",
+      "few-test-per-class_sample": "Lớp “{{name}}” chỉ có {{count}} mẫu Kiểm tra, điểm của lớp này chưa đáng tin.",
+      "label-suspects_sample": "{{count}} mẫu nghi gắn nhầm lớp. Ví dụ một mẫu ghi “{{actual}}” nhưng cả {{k}} mẫu giống nó nhất đều là “{{suggested}}”.",
+      "duplicate-across_sample": "{{count}} trên {{test}} mẫu Kiểm tra trùng y hệt một mẫu Huấn luyện.",
+      "near-copy-across_sample": "{{count}} trên {{test}} mẫu Kiểm tra gần như y hệt một mẫu Huấn luyện, như khi thu hay chụp liên tiếp.",
+      "vector-outliers": "{{count}} mẫu khác xa các mẫu cùng lớp. Xem lại có thu nhầm hay gắn nhầm không.",
+      "repeated-samples": "{{count}} mẫu trùng y hệt một mẫu cùng lớp trong cùng tập.",
+      "conflict-samples": "{{count}} nhóm mẫu y hệt nhau nhưng gắn lớp khác nhau ({{labels}}).",
+      "samey-samples": "Các mẫu lớp “{{name}}” rất giống nhau (độ tản chỉ bằng {{percent}} % mức thường gặp). Máy chỉ học một kiểu.",
+      "drift-over-time": "{{count}} lớp có mẫu thêm sau khác rõ mẫu thêm trước, ví dụ lớp “{{name}}”. Có thể đã đổi chỗ, đổi thiết bị hay đổi người.",
+      "source-predicts": "Chỉ nhìn nguồn mẫu (thu trực tiếp, tải lên hay mẫu có sẵn) đã đoán đúng lớp {{percent}} %. Máy có thể học theo nguồn chứ không theo nội dung.",
+      "loudness-predicts": "Chỉ nhìn độ to của đoạn âm thanh đã đoán đúng lớp {{percent}} %. Nếu độ to không thật sự nói lên lớp, máy đang học lối tắt.",
+      "hidden-joints-predicts": "Chỉ đếm số khớp bị khuất đã đoán đúng lớp {{percent}} %. Máy có thể học theo phần người ra khỏi khung hình thay vì tư thế.",
+      "silent-clips": "{{count}} đoạn gần như im lặng.",
+      "clipped-clips": "{{count}} đoạn bị vỡ tiếng (âm chạm mức tối đa).",
+      "unusable-poses": "{{count}} mẫu không thấy rõ các khớp làm mốc (vai và hông, hoặc cổ tay) nên bị bỏ.",
+      "missing-joints": "{{count}} tư thế có hơn {{percent}} % khớp không thấy rõ."
     },
     "na": {
       "regression": "Bài toán dự đoán số không có lớp để so.",
@@ -4002,7 +4041,10 @@
       "few-test": "Cần ít nhất {{minimum}} dòng Kiểm tra.",
       "not-prepared": "Bảng chưa chuẩn bị được cho máy. Sửa lỗi nặng ở trên trước.",
       "few-test_text": "Cần ít nhất {{minimum}} câu Kiểm tra.",
-      "not-prepared_text": "Chưa đủ câu hoặc chưa đủ 2 lớp để chia Huấn luyện và Kiểm tra."
+      "not-prepared_text": "Chưa đủ câu hoặc chưa đủ 2 lớp để chia Huấn luyện và Kiểm tra.",
+      "few-per-class_sample": "Cần ít nhất {{minimum}} mẫu mỗi lớp.",
+      "few-per-class-order": "Cần ít nhất {{minimum}} mẫu trong một lớp để so mẫu thêm trước với mẫu thêm sau.",
+      "not-prepared_sample": "Chưa đủ mẫu hoặc chưa đủ 2 lớp để chia Huấn luyện và Kiểm tra."
     },
     "tabular": {
       "row": "Dòng {{row}}",
@@ -4019,6 +4061,15 @@
       "deleteRow": "Xóa câu {{row}}",
       "deleted": "Đã xóa câu {{row}}.",
       "empty": "(trống)"
+    },
+    "sample": {
+      "train": "Huấn luyện",
+      "test": "Kiểm tra",
+      "pair": "Mẫu Huấn luyện và mẫu Kiểm tra gần như y hệt",
+      "deleteSample": "Xóa mẫu này",
+      "deleted": "Đã xóa mẫu. Phân tích lại để xem kết quả mới.",
+      "gone": "Mẫu này đã bị xóa.",
+      "play": "Nghe một đoạn của lớp “{{name}}”"
     }
   }
 }

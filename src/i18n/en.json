@@ -3902,7 +3902,11 @@
         "methodExpert": "Counts rows with an empty cell in the chosen columns (30 % or more is serious), usable rows (30 or more) and rows per class (5 or more).",
         "why_text": "Empty rows and tiny classes leave the machine too few examples.",
         "ok_text": "No empty rows, every class has enough sentences.",
-        "methodExpert_text": "Counts rows missing a sentence or a label (30 % or more is serious), usable sentences (30 or more) and sentences per class (5 or more)."
+        "methodExpert_text": "Counts rows missing a sentence or a label (30 % or more is serious), usable sentences (30 or more) and sentences per class (5 or more).",
+        "why_sample": "Classes with too few samples give the machine too few examples to learn from.",
+        "ok_sample": "Every class has enough samples and every sample is usable.",
+        "methodExpert_sample": "Counts usable samples (aim for 30+) and samples per class (aim for 5+).",
+        "methodExpert_pose": "Counts usable samples (aim for 30+) and samples per class (aim for 5+). Poses without clear anchor joints are dropped (30 %+ is serious)."
       },
       "noise": {
         "name": "Noise and outliers",
@@ -3911,7 +3915,11 @@
         "methodExpert": "Far outliers: outside [Q1 − 3·IQR, Q3 + 3·IQR] of each number column. Words in a column that is at least 80 % numbers. Columns with a single value.",
         "why_text": "Very short, odd or repeated sentences pull the model the wrong way.",
         "ok_text": "No very short, odd or repeated sentences.",
-        "methodExpert_text": "Sentences under 3 syllables, sentences without letters, the same sentence repeated in one set (ignoring case and punctuation)."
+        "methodExpert_text": "Sentences under 3 syllables, sentences without letters, the same sentence repeated in one set (ignoring case and punctuation).",
+        "why_sample": "Broken recordings or samples far from the others pull the model the wrong way.",
+        "ok_sample": "No broken or far-off samples found.",
+        "methodExpert_audio": "Clips peaking below 0.01 (silent; 30 %+ is serious) or reaching 0.999 (distorted). Outliers: distance to the class centre more than 5 median absolute deviations above the median (classes with 8+ samples). Exact copies within one set.",
+        "methodExpert_pose": "Poses with more than 25 % of joints below 0.3 confidence. Outliers: distance to the class centre more than 5 median absolute deviations above the median (classes with 8+ samples). Exact copies within one set."
       },
       "label": {
         "name": "Wrong labels",
@@ -3919,7 +3927,8 @@
         "ok": "No sample looks mislabelled.",
         "methodExpert": "Leave-one-out nearest neighbours on the scaled columns, k = 5. Suspected when all 5 neighbours share one other class.",
         "ok_text": "No sentence carries two different labels.",
-        "methodExpert_text": "Only catches identical sentences with different labels. With a few dozen sentences the machine cannot tell a mislabelled sentence from a correct one with few words, so it does not guess further."
+        "methodExpert_text": "Only catches identical sentences with different labels. With a few dozen sentences the machine cannot tell a mislabelled sentence from a correct one with few words, so it does not guess further.",
+        "methodExpert_sample": "Leave-one-out nearest neighbours on standardised features, k = 5. Suspect when all 5 neighbours share another class (needs 6+ samples per class). Identical samples with different classes are serious."
       },
       "imbalance": {
         "name": "Imbalance",
@@ -3927,7 +3936,8 @@
         "ok": "Classes are not too different in size.",
         "methodExpert": "Smallest class under ½ of the largest needs a look, under ⅕ is serious. Number prediction: 80 % of rows inside 20 % of the value range.",
         "ok_text": "Classes are not too different in number of sentences.",
-        "methodExpert_text": "Smallest class under ½ of the largest needs a look, under ⅕ is serious."
+        "methodExpert_text": "Smallest class under ½ of the largest needs a look, under ⅕ is serious.",
+        "methodExpert_sample": "The smallest class below ½ of the largest needs a look; below ⅕ is serious."
       },
       "coverage": {
         "name": "Under-representation",
@@ -3935,14 +3945,19 @@
         "ok": "Every value and every class has enough samples.",
         "methodExpert": "A value of a text column with fewer than 5 rows. A class with fewer than 2 Test rows, or fewer than 10 Test rows overall.",
         "ok_text": "Every class says things in several ways and has enough Test sentences.",
-        "methodExpert_text": "A class with fewer than 2 Test sentences. A class whose sentences are on average 50 % or more alike (by syllable sets): one template."
+        "methodExpert_text": "A class with fewer than 2 Test sentences. A class whose sentences are on average 50 % or more alike (by syllable sets): one template.",
+        "ok_sample": "Every class has varied samples and enough Test samples.",
+        "methodExpert_sample": "Classes with fewer than 2 Test samples. Classes whose spread (median distance to the class centre) is below 35 % of the usual (classes with 8+ samples): samples almost all alike."
       },
       "shift": {
         "name": "Distribution shift",
         "why": "If Test differs from Training, the score does not show real ability.",
         "ok": "Training and Test sets look alike.",
         "methodExpert": "5 nearest neighbours guess which set each row is in (balanced accuracy). 75 % or more means the sets clearly differ. Real-use data is unknown to the machine.",
-        "methodExpert_text": "The 5 most similar sentences guess which set each sentence is in (balanced accuracy, by syllable sets). 75 % or more means the sets clearly differ. Real-use sentences are unknown to the machine."
+        "methodExpert_text": "The 5 most similar sentences guess which set each sentence is in (balanced accuracy, by syllable sets). 75 % or more means the sets clearly differ. Real-use sentences are unknown to the machine.",
+        "why_sample": "If later samples differ from earlier ones, in real use the machine easily meets a kind it has not learned enough.",
+        "ok_sample": "In every class, earlier and later samples look alike.",
+        "methodExpert_sample": "In each class with 12+ samples, compares the earlier half with the later half on every feature: t ≥ 8 and a difference of at least 1 standard deviation is a clear change. Training / Test are split at random, so they are not compared."
       },
       "shortcut": {
         "name": "Spurious signals",
@@ -3950,7 +3965,10 @@
         "ok": "No row-number or ID-like column found.",
         "methodExpert": "Distinct whole numbers rising or falling down the rows (a row number). A text column with more than 10 values and almost one value per row (an ID).",
         "ok_text": "No word that only one class has and almost every sentence of it uses.",
-        "methodExpert_text": "A syllable in 60 % or more of one class's sentences (classes with 8 or more) and in no other class. The label name inside sentences is reported separately."
+        "methodExpert_text": "A syllable in 60 % or more of one class's sentences (classes with 8 or more) and in no other class. The label name inside sentences is reported separately.",
+        "ok_sample": "No accidental cue predicts the class.",
+        "methodExpert_audio": "Sample source, and each clip’s loudness (dB) in 10 bins: alone predicts the class 90 %+ of the time and beats guessing the largest class by 25+ points.",
+        "methodExpert_pose": "Sample source, and the number of hidden joints (the model gets 0 for them): alone predicts the class 90 %+ of the time and beats guessing the largest class by 25+ points."
       },
       "leak": {
         "name": "Data leakage",
@@ -3958,7 +3976,9 @@
         "ok": "No rows shared between the sets and no column that gives away the answer.",
         "methodExpert": "Test rows identical to a Training row (10 % or more is serious). One column alone right 98 % or more (number columns cut into 10 ranges; number prediction uses |r|).",
         "ok_text": "No identical or near-copied sentences across the sets.",
-        "methodExpert_text": "Test sentences identical to a Training sentence with the same label (10 % or more is serious), or 85 % alike (by syllable sets)."
+        "methodExpert_text": "Test sentences identical to a Training sentence with the same label (10 % or more is serious), or 85 % alike (by syllable sets).",
+        "ok_sample": "No identical or near-identical samples across the two sets.",
+        "methodExpert_sample": "Test samples identical to, or closer to the nearest Training sample than 6 % of the usual distance between two samples (10 %+ of Test samples is serious)."
       }
     },
     "findings": {
@@ -3994,7 +4014,26 @@
       "samey-class": "Sentences of “{{name}}” are {{percent}} % alike on average, like one template. The machine only learns one way of saying it.",
       "label-in-text": "The word “{{word}}” (the label name) is in {{percent}} % of “{{name}}” sentences. The machine can read the label instead of understanding the sentence.",
       "only-word": "The word “{{word}}” is in {{percent}} % of “{{name}}” sentences and in no other class. If it does not really mean the class, the machine is learning a shortcut.",
-      "near-copy-across": "{{count}} of {{test}} Test sentences are near copies of a Training sentence with the same label."
+      "near-copy-across": "{{count}} of {{test}} Test sentences are near copies of a Training sentence with the same label.",
+      "small-data_sample": "Only {{count}} usable samples; aim for at least {{minimum}}.",
+      "few-per-class_sample": "Class “{{name}}” has only {{count}} samples; aim for at least {{minimum}}.",
+      "imbalance_sample": "“{{smallest}}” has {{smallestCount}} samples while “{{largest}}” has {{largestCount}}.",
+      "few-test-per-class_sample": "Class “{{name}}” has only {{count}} Test samples, so its score is not reliable yet.",
+      "label-suspects_sample": "{{count}} samples may have the wrong class. For example, one is labelled “{{actual}}” but all {{k}} most similar samples are “{{suggested}}”.",
+      "duplicate-across_sample": "{{count}} of {{test}} Test samples are exact copies of a Training sample.",
+      "near-copy-across_sample": "{{count}} of {{test}} Test samples are almost identical to a Training sample, as when recording or capturing in a burst.",
+      "vector-outliers": "{{count}} samples are far from the rest of their class. Check whether they were recorded or labelled by mistake.",
+      "repeated-samples": "{{count}} samples are exact copies of a sample of the same class in the same set.",
+      "conflict-samples": "{{count}} groups of identical samples have different classes ({{labels}}).",
+      "samey-samples": "The samples of class “{{name}}” are very alike (spread only {{percent}} % of the usual). The machine learns just one way.",
+      "drift-over-time": "In {{count}} classes the later samples clearly differ from the earlier ones, for example “{{name}}”. Maybe the place, device or person changed.",
+      "source-predicts": "The sample source alone (recorded here, uploaded or built-in) predicts the class {{percent}} % of the time. The machine may learn the source, not the content.",
+      "loudness-predicts": "Loudness alone predicts the class {{percent}} % of the time. If loudness does not really define the class, the machine is learning a shortcut.",
+      "hidden-joints-predicts": "The number of hidden joints alone predicts the class {{percent}} % of the time. The machine may learn which body parts left the frame instead of the pose.",
+      "silent-clips": "{{count}} clips are almost silent.",
+      "clipped-clips": "{{count}} clips are distorted (the sound hits the maximum level).",
+      "unusable-poses": "{{count}} samples do not clearly show the anchor joints (shoulders and hips, or the wrist), so they are dropped.",
+      "missing-joints": "{{count}} poses have more than {{percent}} % of joints not clearly visible."
     },
     "na": {
       "regression": "Number prediction has no classes to compare.",
@@ -4002,7 +4041,10 @@
       "few-test": "Needs at least {{minimum}} Test rows.",
       "not-prepared": "The table cannot be prepared for the machine yet. Fix the serious problem above first.",
       "few-test_text": "Needs at least {{minimum}} Test sentences.",
-      "not-prepared_text": "Not enough sentences or classes yet to split into Training and Test."
+      "not-prepared_text": "Not enough sentences or classes yet to split into Training and Test.",
+      "few-per-class_sample": "Needs at least {{minimum}} samples per class.",
+      "few-per-class-order": "Needs at least {{minimum}} samples in a class to compare earlier and later samples.",
+      "not-prepared_sample": "Not enough samples or classes yet to split into Training and Test."
     },
     "tabular": {
       "row": "Row {{row}}",
@@ -4019,6 +4061,15 @@
       "deleteRow": "Delete sentence {{row}}",
       "deleted": "Deleted sentence {{row}}.",
       "empty": "(empty)"
+    },
+    "sample": {
+      "train": "Training",
+      "test": "Test",
+      "pair": "Near-identical Training and Test samples",
+      "deleteSample": "Delete this sample",
+      "deleted": "Sample deleted. Run the analysis again to see the new result.",
+      "gone": "This sample has been deleted.",
+      "play": "Play a clip of class “{{name}}”"
     }
   }
 }

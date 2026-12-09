@@ -18,7 +18,9 @@ import { useAudioProject } from './useAudioProject';
 import { BackLink } from '@/ui/BackLink';
 import { datasetFingerprint } from '@/core/data/fingerprint';
 import type { ClassRecord } from '@/storage/db';
-import { useModeSwitch } from '@/ui/mode-store';
+import { useModeStore, useModeSwitch } from '@/ui/mode-store';
+import { useDataAudit } from '@/features/data-audit/useDataAudit';
+import { AudioDataAudit } from './AudioDataAudit';
 import { StepDetails } from '../StepDetails';
 import { useVectorModel } from '../quick/useVectorModel';
 import type { TrialBase } from '@/features/trials/useVectorTrial';
@@ -68,11 +70,18 @@ export function AudioProjectPage({ projectId }: { readonly projectId: string }) 
       }
     : null;
   const lab = useVectorModel(projectId, trialBase, data, dataKey);
+  const audit = useDataAudit([usable, classes, data]);
+  const isExpert = useModeStore((s) => s.mode) === 'expert';
   useModeSwitch();
 
   if (state.status === 'loading') return <p className="text-muted">{t('tabular.loading')}</p>;
   if (state.status === 'not-found') return <p role="alert">{t('project.notFound')}</p>;
   if (state.status === 'error') return <p role="alert" className="text-danger">{t('project.loadError')}</p>;
+
+  /** Phiếu "Phân tích lỗi": ở khối làm nhanh (Khám phá) hoặc ở bước 1 (Chuyên sâu), chung một kết quả. */
+  const auditPanel = (idPrefix: string) => (
+    <AudioDataAudit idPrefix={idPrefix} audit={audit} classes={state.classes} clips={usable} data={data} onDelete={actions.deleteClip} />
+  );
 
   const trainSamples = (id: string) => {
     const clip = state.clips.find((c) => c.id === id);
@@ -99,12 +108,16 @@ export function AudioProjectPage({ projectId }: { readonly projectId: string }) 
 
       <StepDetails
         quick={
-          <AudioQuickWorkspace classes={state.classes} clips={usable} actions={actions} lab={lab} prepareError={prepared && !prepared.ok ? prepared.error : null} />
+          <>
+            <AudioQuickWorkspace classes={state.classes} clips={usable} actions={actions} lab={lab} prepareError={prepared && !prepared.ok ? prepared.error : null} />
+            {auditPanel('audio-quick-audit')}
+          </>
         }
       >
 
       <Step n={1} id="audio-step-data" notebook="data" title={t('audio.steps.data')} done={data !== null}>
         <AudioDataSection classes={state.classes} clips={state.clips} actions={actions} />
+        {isExpert && auditPanel('audio-audit')}
       </Step>
 
       {state.clips.length > 0 && (
