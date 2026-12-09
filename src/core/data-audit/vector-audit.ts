@@ -78,6 +78,12 @@ export interface VectorAuditInput {
   /** Phát hiện trên bản ghi gốc, do từng loại tự đo (nhóm missing / noise / shortcut…). */
   readonly recordFindings?: readonly AuditFinding[];
   readonly cues?: readonly VectorCue[];
+  /** So mẫu thêm trước với mẫu thêm sau trong từng lớp (mặc định có). Ảnh tự chọn tập thì so hai tập thay vào. */
+  readonly checkDrift?: boolean;
+  /** Tìm mẫu trùng / gần như chép trên vector (mặc định có). Ảnh dùng dấu vân tay điểm ảnh thay vào, khỏi báo hai lần. */
+  readonly checkCopies?: boolean;
+  /** Nhóm mà phần đo riêng của từng loại chưa đo được (ví dụ quá ít ảnh Kiểm tra để so hai tập). */
+  readonly recordSkips?: readonly AuditSkip[];
 }
 
 interface Point {
@@ -110,7 +116,8 @@ function distance(a: readonly number[], b: readonly number[]): number {
   return Math.sqrt(s);
 }
 
-function evenSample<T>(items: readonly T[], max: number): readonly T[] {
+/** Lấy đều tối đa `max` phần tử (giữ thứ tự), để phép so từng cặp không quá chậm ở dự án lớn. */
+export function evenSample<T>(items: readonly T[], max: number): readonly T[] {
   if (items.length <= max) return items;
   const step = items.length / max;
   return Array.from({ length: max }, (_, i) => items[Math.floor(i * step)] as T);
@@ -287,7 +294,7 @@ function leaks(points: readonly Point[]): AuditFinding[] {
 }
 
 /** Phân tích toàn bộ: trả về phiếu sức khỏe dữ liệu cho dự án âm thanh / tư thế. */
-export function auditVectors({ samples, classNames, data, recordFindings = [], cues = [] }: VectorAuditInput): AuditReport {
+export function auditVectors({ samples, classNames, data, recordFindings = [], cues = [], checkDrift = true, checkCopies = true, recordSkips = [] }: VectorAuditInput): AuditReport {
   const index = new Map(classNames.map((n, k) => [n, k]));
   const labels = samples.map((s) => index.get(s.label) ?? 0);
   const filled = classNames.filter((_, k) => labels.includes(k));
@@ -302,16 +309,16 @@ export function auditVectors({ samples, classNames, data, recordFindings = [], c
 
   const points = pointsOf(data, samples);
   const label = labelSuspects(points, data);
-  const shift = drift(points, data);
+  const shift = checkDrift ? drift(points, data) : ok();
   const findings = [
     ...fromRecords,
     ...outliers(points, data),
-    ...duplicates(points, data),
+    ...(checkCopies ? duplicates(points, data) : []),
     ...label.findings,
     ...samey(points, data),
     ...thinTestFindings(data.test.ys, data.classNames),
     ...shift.findings,
-    ...leaks(points),
+    ...(checkCopies ? leaks(points) : []),
   ];
-  return buildReport(findings, [label.skip, shift.skip].filter((s): s is AuditSkip => s !== undefined));
+  return buildReport(findings, [label.skip, shift.skip, ...recordSkips].filter((s): s is AuditSkip => s !== undefined));
 }

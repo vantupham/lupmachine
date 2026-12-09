@@ -4,17 +4,19 @@ import type { AuditEvidence, AuditFinding, AuditReport, AuditVerdict } from '@/c
 import { CircleCheck, OctagonAlert, ScanSearch, TriangleAlert } from '@/ui/icons';
 import { AuditCategoryRow } from './AuditCategoryRow';
 import { STATUS_STYLE } from './audit-style';
-import type { DataAuditState } from './useDataAudit';
+import type { AuditCompute, DataAuditState } from './useDataAudit';
 
 interface DataAuditPanelProps {
   /** Tiền tố id duy nhất trên trang (một dự án có thể hiện phiếu ở khối làm nhanh hoặc ở bước 1). */
   readonly idPrefix: string;
   readonly audit: DataAuditState;
   /** null khi chưa đủ dữ liệu để phân tích (nút bị tắt). */
-  readonly compute: (() => AuditReport) | null;
+  readonly compute: AuditCompute | null;
   readonly renderEvidence: (evidence: AuditEvidence, finding: AuditFinding) => ReactNode;
   /** Ngữ cảnh lời giải thích, thử lần lượt (xem AuditCategoryRow). */
   readonly contexts?: readonly string[];
+  /** Tiến độ khi phân tích cần chuẩn bị trước (ví dụ "Đang trích đặc trưng 12/40 ảnh"). */
+  readonly progress?: ReactNode;
   /** Dòng thông báo thêm (ví dụ "Đã xóa dòng 12. Hoàn tác"). */
   readonly notice?: ReactNode;
 }
@@ -29,7 +31,7 @@ const VERDICT_STYLE: Record<AuditVerdict, { readonly border: string; readonly Ic
  * Nút "Phân tích lỗi" và phiếu sức khỏe dữ liệu: kết luận chung, dải 8 ô màu theo nhóm,
  * rồi từng nhóm với lời giải thích, bằng chứng và cách sửa. Phần bằng chứng do từng Studio vẽ.
  */
-export function DataAuditPanel({ idPrefix, audit, compute, renderEvidence, contexts, notice }: DataAuditPanelProps) {
+export function DataAuditPanel({ idPrefix, audit, compute, renderEvidence, contexts, progress, notice }: DataAuditPanelProps) {
   const { t } = useTranslation();
   const { report } = audit;
   const titleId = `${idPrefix}-title`;
@@ -37,12 +39,13 @@ export function DataAuditPanel({ idPrefix, audit, compute, renderEvidence, conte
   return (
     <section aria-labelledby={titleId} className="space-y-3" data-testid="data-audit">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button type="button" className="btn btn-ghost" disabled={compute === null} onClick={() => compute && audit.run(compute)}>
+        <button type="button" className="btn btn-ghost" disabled={compute === null || audit.isRunning} onClick={() => compute && audit.run(compute)}>
           <ScanSearch />
           {t(report ? 'dataAudit.rerun' : 'dataAudit.run')}
         </button>
         <p className="text-sm text-muted">{t('dataAudit.hint')}</p>
       </div>
+      {audit.isRunning && progress}
       {audit.error && <p role="alert" className="text-sm text-danger">{audit.error}</p>}
       {notice}
       <div role="status">{audit.isStale && <p className="border-l-4 border-warning pl-2 text-sm">{t('dataAudit.stale')}</p>}</div>

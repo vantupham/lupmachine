@@ -1,28 +1,32 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AuditEvidence, AuditReport } from '@/core/data-audit/types';
+import type { AuditEvidence } from '@/core/data-audit/types';
 import { getErrorMessage } from '@/ui/error-message';
 import { Trash2 } from '@/ui/icons';
 import { DataAuditPanel } from './DataAuditPanel';
-import type { DataAuditState } from './useDataAudit';
+import type { AuditCompute, DataAuditState } from './useDataAudit';
 
 interface VectorDataAuditProps {
   readonly idPrefix: string;
   readonly audit: DataAuditState;
-  readonly compute: (() => AuditReport) | null;
+  readonly compute: AuditCompute | null;
   /** Ngữ cảnh lời giải thích, thử lần lượt (ví dụ ["audio", "sample"]). */
   readonly contexts: readonly string[];
   /** Hình thu nhỏ của một mẫu (nghe được / xem được); null khi mẫu không còn. */
   readonly renderSample: (id: string) => ReactNode;
   /** Xóa một mẫu; trả về true nếu xong. */
   readonly onDelete: (id: string) => Promise<boolean>;
+  /** Tiến độ khi phân tích cần chuẩn bị trước (ảnh: trích đặc trưng, đo điểm ảnh). */
+  readonly progress?: ReactNode;
+  /** Thông báo thêm của từng Studio (ví dụ không tải được mô hình). */
+  readonly notice?: ReactNode;
 }
 
 /**
  * "Phân tích lỗi" cho Studio âm thanh / tư thế: bằng chứng là mẫu (hoặc cặp mẫu Huấn luyện – Kiểm tra),
  * sửa bằng xóa mẫu. Phiếu cũ (dữ liệu đã đổi) không cho xóa theo bằng chứng cũ.
  */
-export function VectorDataAudit({ idPrefix, audit, compute, contexts, renderSample, onDelete }: VectorDataAuditProps) {
+export function VectorDataAudit({ idPrefix, audit, compute, contexts, renderSample, onDelete, progress, notice: extraNotice }: VectorDataAuditProps) {
   const { t } = useTranslation();
   const [isDeleting, setIsDeleting] = useState(false);
   /** "Đã xóa mẫu" gắn với lần phân tích lúc xóa: phân tích lại thì không hiện lại nữa. */
@@ -80,6 +84,7 @@ export function VectorDataAudit({ idPrefix, audit, compute, contexts, renderSamp
 
   const notice = (
     <>
+      {extraNotice}
       {error && <p role="alert" className="text-sm text-danger">{t('tabular.saveError', { message: error })}</p>}
       <div role="status" className="text-sm">
         {deletedInRun === audit.runId && audit.isStale && <p>{t('dataAudit.sample.deleted')}</p>}
@@ -87,5 +92,5 @@ export function VectorDataAudit({ idPrefix, audit, compute, contexts, renderSamp
     </>
   );
 
-  return <DataAuditPanel idPrefix={idPrefix} audit={audit} compute={compute} renderEvidence={renderEvidence} contexts={contexts} notice={notice} />;
+  return <DataAuditPanel idPrefix={idPrefix} audit={audit} compute={compute} renderEvidence={renderEvidence} contexts={contexts} progress={progress} notice={notice} />;
 }
