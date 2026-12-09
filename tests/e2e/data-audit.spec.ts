@@ -29,3 +29,23 @@ test('Phân tích lỗi bảng số: chim cánh cụt có ô trống và lệch 
   await expect(audit.getByText('Dữ liệu đã đổi. Phân tích lại để xem kết quả mới.')).toHaveCount(0);
   await expect(audit.getByTestId('audit-missing')).toContainText('2 dòng (1 %) có ô trống');
 });
+
+test('Phân tích lỗi văn bản: bộ câu căng tin sẵn sàng, cả 8 nhóm đều tốt', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('lup.language', 'vi');
+    window.localStorage.setItem('lup.mode', 'expert');
+  });
+  await page.goto('./studio');
+  await page.getByLabel('Tên dự án').fill('Phân tích lỗi câu E2E');
+  await page.getByRole('button', { name: 'Tạo dự án Văn bản mới', exact: true }).click();
+  await page.getByRole('button', { name: /Góp ý căng tin/ }).click();
+  await expect(page.getByTestId('text-size')).toHaveText('80 câu · 2 nhóm');
+
+  const audit = page.getByTestId('data-audit');
+  await audit.getByRole('button', { name: 'Phân tích lỗi' }).click();
+  await expect(audit.getByTestId('audit-verdict')).toHaveText('Sẵn sàng');
+  await expect(audit.getByText('Đã kiểm 8/8 nhóm')).toBeVisible();
+  for (const category of ['missing', 'noise', 'label', 'imbalance', 'coverage', 'shift', 'shortcut', 'leak']) {
+    await expect(audit.getByTestId(`audit-${category}`)).toHaveAttribute('data-status', 'ok');
+  }
+});

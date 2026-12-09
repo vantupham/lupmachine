@@ -11,6 +11,7 @@ import {
   numericFeatureAccuracy,
   numericFeatureStrength,
 } from './shortcut';
+import { amountFindings, finding, imbalanceFindings, SMALL_DATA, thinTestFindings } from './class-checks';
 import { countLabels } from './stats';
 import {
   cellsAt,
@@ -26,19 +27,15 @@ import {
 import { AUDIT_CATEGORIES, type AuditEvidence, type AuditFinding, type AuditReport, type AuditSkip } from './types';
 import { groupGuessAccuracy, knnLabelSuspects } from './vector-checks';
 
-export const SMALL_DATA_ROWS = 30;
-/** Lớp hoặc giá trị có ít hơn chừng này dòng là quá ít. */
-export const MIN_ROWS_PER_GROUP = 5;
 /** Láng giềng cho kiểm tra sai nhãn: cả k láng giềng cùng thuộc một lớp khác mới nghi. */
 export const LABEL_K = 5;
 export const LABEL_MIN_AGREE = 5;
-export const IMBALANCE_WARN = 0.5;
-export const IMBALANCE_ERROR = 0.2;
+/** Giá trị của cột chữ có ít hơn chừng này dòng là hiếm. */
+export const MIN_ROWS_PER_VALUE = 5;
 /** Hồi quy: chừng này phần dòng dồn trong một khoảng… */
 export const SKEW_SHARE = 0.8;
 /** …rộng không quá tỉ lệ này của cả khoảng giá trị. */
 export const SKEW_WIDTH = 0.2;
-export const MIN_TEST_PER_CLASS = 2;
 export const MIN_TEST_ROWS = 10;
 /** Đoán đúng dòng nào thuộc Huấn luyện / Kiểm tra từ mức này: hai tập khác nhau rõ. */
 export const SHIFT_GUESS = 0.75;
@@ -91,21 +88,11 @@ function neighborSample(rows: readonly Row[]): readonly Row[] {
 }
 
 const nameOf = (data: PreparedData, k: number) => data.classNames[k] ?? '';
-const finding = (category: AuditFinding['category'], code: string, params: AuditFinding['params'], evidence: readonly AuditEvidence[] = [], severity: AuditFinding['severity'] = 'warn'): AuditFinding => ({
-  category,
-  severity,
-  code,
-  params,
-  evidence,
-});
 
 function checkAmount({ data, rows }: Prepared): AuditFinding[] {
-  const small = rows.length < SMALL_DATA_ROWS ? [finding('missing', 'small-data', { count: rows.length, minimum: SMALL_DATA_ROWS })] : [];
-  if (data.task !== 'classification') return small;
-  const few = countLabels(rows.map((r) => r.y), data.classNames.length).flatMap((count, k) =>
-    count < MIN_ROWS_PER_GROUP ? [finding('missing', 'few-per-class', { name: nameOf(data, k), count, minimum: MIN_ROWS_PER_GROUP })] : [],
-  );
-  return [...small, ...few];
+  const ys = rows.map((r) => r.y);
+  if (data.task === 'classification') return amountFindings(ys, data.classNames);
+  return rows.length < SMALL_DATA ? [finding('missing', 'small-data', { count: rows.length, minimum: SMALL_DATA })] : [];
 }
 
 function checkLabels({ data, rows }: Prepared): CheckResult {
@@ -129,15 +116,6 @@ function checkLabels({ data, rows }: Prepared): CheckResult {
   };
 }
 
-function classImbalance(data: PreparedData, rows: readonly Row[]): AuditFinding[] {
-  const counts = countLabels(rows.map((r) => r.y), data.classNames.length);
-  const min = Math.min(...counts);
-  const max = Math.max(...counts);
-  const ratio = max === 0 ? 1 : min / max;
-  if (ratio >= IMBALANCE_WARN) return [];
-  const params = { smallest: nameOf(data, counts.indexOf(min)), smallestCount: min, largest: nameOf(data, counts.indexOf(max)), largestCount: max };
-  return [finding('imbalance', 'imbalance', params, [], ratio < IMBALANCE_ERROR ? 'error' : 'warn')];
-}
 
 /** Hồi quy: phần lớn giá trị cần dự đoán dồn vào một khoảng hẹp, hai đầu có rất ít dòng để học. */
 function targetSkew(rows: readonly Row[]): AuditFinding[] {
@@ -156,7 +134,7 @@ function targetSkew(rows: readonly Row[]): AuditFinding[] {
 }
 
 function checkImbalance({ data, rows }: Prepared): AuditFinding[] {
-  return data.task === 'classification' ? classImbalance(data, rows) : targetSkew(rows);
+  return data.task === 'classification' ? imbalanceFindings(rows.map((r) => r.y), data.classNames) : targetSkew(rows);
 }
 
 function rareCategories(input: Prepared): AuditFinding[] {
@@ -167,10 +145,10 @@ function rareCategories(input: Prepared): AuditFinding[] {
     const counts = new Map<string, number>();
     for (const c of cells) counts.set(c, (counts.get(c) ?? 0) + 1);
     if (counts.size < 2) return [];
-    const rare = [...counts.entries()].filter(([, n]) => n < MIN_ROWS_PER_GROUP).map(([v]) => v);
+    const rare = [...counts.entries()].filter(([, n]) => n < MIN_ROWS_PER_VALUE).map(([v]) => v);
     if (rare.length === 0) return [];
     const evidence = rowNumbers.filter((_, i) => rare.includes(cells[i] as string)).slice(0, MAX_EVIDENCE).map(rowEvidence);
-    return [finding('coverage', 'rare-category', { column: col.name, values: rare.join(', '), minimum: MIN_ROWS_PER_GROUP }, [{ kind: 'column', name: col.name }, ...evidence])];
+    return [finding('coverage', 'rare-category', { column: col.name, values: rare.join(', '), minimum: MIN_ROWS_PER_VALUE }, [{ kind: 'column', name: col.name }, ...evidence])];
   });
 }
 
@@ -179,9 +157,7 @@ function checkCoverage(input: Prepared): AuditFinding[] {
   const test = rows.filter((r) => r.split === 'test');
   const thinTest =
     data.task === 'classification'
-      ? countLabels(test.map((r) => r.y), data.classNames.length).flatMap((count, k) =>
-          count < MIN_TEST_PER_CLASS ? [finding('coverage', 'few-test-per-class', { name: nameOf(data, k), count, minimum: MIN_TEST_PER_CLASS })] : [],
-        )
+      ? thinTestFindings(test.map((r) => r.y), data.classNames)
       : test.length < MIN_TEST_ROWS
         ? [finding('coverage', 'few-test-rows', { count: test.length, minimum: MIN_TEST_ROWS })]
         : [];

@@ -13,6 +13,8 @@ interface DataAuditPanelProps {
   /** null khi chưa đủ dữ liệu để phân tích (nút bị tắt). */
   readonly compute: (() => AuditReport) | null;
   readonly renderEvidence: (evidence: AuditEvidence, finding: AuditFinding) => ReactNode;
+  /** Ngữ cảnh lời giải thích theo loại dự án (xem AuditCategoryRow). */
+  readonly context?: string;
   /** Dòng thông báo thêm (ví dụ "Đã xóa dòng 12. Hoàn tác"). */
   readonly notice?: ReactNode;
 }
@@ -27,7 +29,7 @@ const VERDICT_STYLE: Record<AuditVerdict, { readonly border: string; readonly Ic
  * Nút "Phân tích lỗi" và phiếu sức khỏe dữ liệu: kết luận chung, dải 8 ô màu theo nhóm,
  * rồi từng nhóm với lời giải thích, bằng chứng và cách sửa. Phần bằng chứng do từng Studio vẽ.
  */
-export function DataAuditPanel({ idPrefix, audit, compute, renderEvidence, notice }: DataAuditPanelProps) {
+export function DataAuditPanel({ idPrefix, audit, compute, renderEvidence, context, notice }: DataAuditPanelProps) {
   const { t } = useTranslation();
   const { report } = audit;
   const titleId = `${idPrefix}-title`;
@@ -49,7 +51,7 @@ export function DataAuditPanel({ idPrefix, audit, compute, renderEvidence, notic
           <Verdict report={report} titleId={titleId} />
           <ul className="divide-y divide-rule">
             {report.categories.map((c) => (
-              <AuditCategoryRow key={`${audit.runId}-${c.category}`} idPrefix={idPrefix} result={c} renderEvidence={renderEvidence} />
+              <AuditCategoryRow key={`${audit.runId}-${c.category}`} idPrefix={idPrefix} result={c} renderEvidence={renderEvidence} context={context} />
             ))}
           </ul>
         </div>

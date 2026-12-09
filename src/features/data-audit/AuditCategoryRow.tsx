@@ -9,6 +9,8 @@ interface AuditCategoryRowProps {
   readonly idPrefix: string;
   readonly result: CategoryResult;
   readonly renderEvidence: (evidence: AuditEvidence, finding: AuditFinding) => ReactNode;
+  /** Ngữ cảnh lời giải thích theo loại dự án (i18next context, ví dụ "text" → khóa *_text); không có thì dùng lời của bảng số. */
+  readonly context?: string | undefined;
 }
 
 const STATUS_ICON: Record<CategoryStatus, typeof CircleCheck> = {
@@ -26,20 +28,22 @@ export function formatParams(params: AuditParams, language: string): Record<stri
 }
 
 /** Một nhóm lỗi: dòng tóm tắt (bấm để mở), rồi các phát hiện, bằng chứng, lý do và cách kiểm. */
-export function AuditCategoryRow({ idPrefix, result, renderEvidence }: AuditCategoryRowProps) {
+export function AuditCategoryRow({ idPrefix, result, renderEvidence, context }: AuditCategoryRowProps) {
   const { t, i18n } = useTranslation();
   const isExpert = useModeStore((s) => s.mode) === 'expert';
   const [isOpen, setIsOpen] = useState(result.status === 'error');
   const { category, status, findings, skip } = result;
   const Icon = STATUS_ICON[status];
   const bodyId = `${idPrefix}-${category}`;
-  const text = (f: AuditFinding) => t(`dataAudit.findings.${f.code}`, formatParams(f.params, i18n.language));
+  const ctx = context ? { context } : {};
+  const text = (f: AuditFinding) => t(`dataAudit.findings.${f.code}`, { ...formatParams(f.params, i18n.language), ...ctx });
+  const categoryText = (key: 'ok' | 'why' | 'methodExpert') => t(`dataAudit.categories.${category}.${key}`, ctx);
   const summary =
     findings[0] !== undefined
       ? text(findings[0])
       : skip
-        ? t(`dataAudit.na.${skip.reason}`, formatParams(skip.params ?? {}, i18n.language))
-        : t(`dataAudit.categories.${category}.ok`);
+        ? t(`dataAudit.na.${skip.reason}`, { ...formatParams(skip.params ?? {}, i18n.language), ...ctx })
+        : categoryText('ok');
 
   return (
     <li data-testid={`audit-${category}`} data-status={status}>
@@ -61,11 +65,11 @@ export function AuditCategoryRow({ idPrefix, result, renderEvidence }: AuditCate
         ))}
         {category === 'label' && findings.length > 0 && <p className="text-xs text-muted">{t('dataAudit.suspect')}</p>}
         <p className="text-xs text-muted">
-          <span className="font-medium">{t('dataAudit.why')}</span> {t(`dataAudit.categories.${category}.why`)}
+          <span className="font-medium">{t('dataAudit.why')}</span> {categoryText('why')}
         </p>
         {isExpert && (
           <p className="text-xs text-muted">
-            <span className="font-medium">{t('dataAudit.method')}</span> {t(`dataAudit.categories.${category}.methodExpert`)}
+            <span className="font-medium">{t('dataAudit.method')}</span> {categoryText('methodExpert')}
           </p>
         )}
       </div>
