@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { LectureOptions, type LectureOptionsProps } from './LectureOptions';
@@ -14,6 +14,7 @@ function props(over: Partial<LectureOptionsProps> = {}): LectureOptionsProps {
     dialogue: true, onDialogue: vi.fn(),
     machineStyle: 'adult', onMachineStyle: vi.fn(),
     machineVoice: 'ngoc-lan', onMachineVoice: vi.fn(),
+    askerVoice: 'quang-huy', onAskerVoice: vi.fn(),
     burnSubtitles: true, onBurnSubtitles: vi.fn(),
     withMusic: false, onMusic: vi.fn(),
     includeStudentWriting: false, onStudentWriting: vi.fn(),
@@ -59,11 +60,20 @@ describe('LectureOptions', () => {
     expect(screen.getByText(/^Bản ngắn: khổ dọc, Full HD/)).toBeInTheDocument();
   });
 
-  test('giọng máy, hỏi–đáp bật: không hiện kiểu giọng, ghi chú có giọng trẻ em', () => {
-    render(<LectureOptions {...props({ voiceMode: 'machine' })} />);
+  test('giọng máy, hỏi–đáp bật: chọn người hỏi trong các giọng còn lại, không hiện kiểu giọng, không có giọng trẻ em', async () => {
+    const user = userEvent.setup();
+    const p = props({ voiceMode: 'machine' });
+    render(<LectureOptions {...p} />);
     expect(screen.getByRole('checkbox', { name: 'Hỏi–đáp' })).toBeChecked();
     expect(screen.queryByRole('group', { name: 'Kiểu giọng' })).not.toBeInTheDocument();
-    expect(screen.getByText(/Giọng máy chạy trên máy này.*Giọng kiểu trẻ em/)).toBeInTheDocument();
+    const asker = screen.getByRole('group', { name: 'Người hỏi' });
+    // Người đọc Ngọc Lan không có trong danh sách người hỏi.
+    expect(within(asker).getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['minh-anh', 'quang-huy', 'thu-ha', 'yen-nhi']);
+    expect(within(asker).getByRole('radio', { name: 'Quang Huy' })).toBeChecked();
+    await user.click(within(asker).getByText('Thu Hà'));
+    expect(p.onAskerVoice).toHaveBeenCalledWith('thu-ha');
+    expect(screen.getByText(/Giọng máy chạy trên máy này/)).toBeInTheDocument();
+    expect(screen.queryByText(/Giọng kiểu trẻ em/)).not.toBeInTheDocument();
   });
 
   test('giọng máy, tắt hỏi–đáp: chọn kiểu giọng người lớn / trẻ em', async () => {
@@ -89,8 +99,8 @@ describe('LectureOptions', () => {
     const group = screen.getByRole('group', { name: 'Người đọc' });
     expect(Array.from(group.querySelectorAll('input[type=radio]'), (r) => r.getAttribute('value'))).toEqual(['ngoc-lan', 'minh-anh', 'quang-huy', 'thu-ha', 'yen-nhi']);
     expect(screen.getByRole('radio', { name: 'Ngọc Lan' })).toBeChecked();
-    expect(screen.getByText('Quang Huy').closest('label')).toHaveAttribute('title', 'Giọng nam miền Bắc');
-    await user.click(screen.getByText('Quang Huy'));
+    expect(within(group).getByText('Quang Huy').closest('label')).toHaveAttribute('title', 'Giọng nam miền Bắc');
+    await user.click(within(group).getByText('Quang Huy'));
     expect(p.onMachineVoice).toHaveBeenCalledWith('quang-huy');
     rerender(<LectureOptions {...p} format="short" />);
     expect(screen.getByRole('group', { name: 'Người đọc' })).toBeInTheDocument();

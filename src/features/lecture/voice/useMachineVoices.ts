@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_MACHINE_VOICE, type MachineVoiceId } from '@/core/tts/machine-voices';
+import { DEFAULT_MACHINE_VOICE, defaultAskerFor, type MachineVoiceId } from '@/core/tts/machine-voices';
 import type { DownloadProgress, Synthesizer } from '@/core/tts/speech-protocol';
 import type { VoiceStyle } from '@/core/tts/voice-style';
 import { loadSynthesizer } from '@/features/tts/speech-loader.browser';
@@ -54,6 +54,11 @@ interface Voicing {
   readonly style: VoiceStyle;
 }
 
+/** Giọng cả video: lời giảng theo `voice` + `style`, câu hỏi (hỏi–đáp) bằng người hỏi `asker`. */
+interface VideoVoicing extends Voicing {
+  readonly asker: MachineVoiceId;
+}
+
 const cacheKey = ({ voice, style }: Voicing, text: string): string => `${voice}\n${style}\n${text}`;
 
 function speakOnce(synth: Synthesizer, voicing: Voicing, text: string): Promise<MachineAudio> {
@@ -73,7 +78,7 @@ function speakOnce(synth: Synthesizer, voicing: Voicing, text: string): Promise<
 }
 
 /** Mọi cảnh đã có sẵn âm thanh trong bộ nhớ đệm: dùng ngay, không chờ (không làm video "mất giọng" thoáng qua). */
-function fromCache(requests: readonly MachineRequest[], voicing: Voicing): ReadonlyMap<string, MachineAudio> | null {
+function fromCache(requests: readonly MachineRequest[], voicing: VideoVoicing): ReadonlyMap<string, MachineAudio> | null {
   const audio = new Map<string, MachineAudio>();
   for (const r of requests) {
     const hit = cachedScene(r, voicing);
@@ -100,9 +105,9 @@ const downloading = (p: DownloadProgress): MachineStatus =>
 /** Khoảng lặng giữa câu hỏi của bạn nhỏ và lời giảng (đổi người nói). */
 const SPEAKER_GAP_SECONDS = 0.3;
 
-/** Giọng của một đoạn: câu hỏi của bạn nhỏ luôn kiểu trẻ em, đọc chậm hơn chút; lời giảng theo lựa chọn. Cùng người đọc. */
-const voicingOf = (segment: MachineSegment, voicing: Voicing): Voicing =>
-  segment.speaker === 'child' ? { voice: voicing.voice, style: 'child-question' } : voicing;
+/** Giọng của một đoạn: câu hỏi đọc bằng người hỏi (giọng người lớn), lời giảng theo lựa chọn. */
+const voicingOf = (segment: MachineSegment, voicing: VideoVoicing): Voicing =>
+  segment.speaker === 'asker' ? { voice: voicing.asker, style: 'adult' } : { voice: voicing.voice, style: voicing.style };
 
 /** Ghép âm thanh các đoạn của một cảnh, chèn khoảng lặng ngắn khi đổi người nói. */
 function joinSegments(parts: readonly MachineAudio[]): MachineAudio {
@@ -118,12 +123,12 @@ function joinSegments(parts: readonly MachineAudio[]): MachineAudio {
   return { samples, sampleRate };
 }
 
-function cachedScene(request: MachineRequest, voicing: Voicing): MachineAudio | null {
+function cachedScene(request: MachineRequest, voicing: VideoVoicing): MachineAudio | null {
   const parts = request.segments.map((s) => lookup(cacheKey(voicingOf(s, voicing), s.text)));
   return parts.every((p): p is MachineAudio => p !== undefined) ? joinSegments(parts) : null;
 }
 
-async function generate(requests: readonly MachineRequest[], voicing: Voicing, update: (s: MachineStatus) => void, isActive: () => boolean) {
+async function generate(requests: readonly MachineRequest[], voicing: VideoVoicing, update: (s: MachineStatus) => void, isActive: () => boolean) {
   const audio = new Map<string, MachineAudio>();
   const todo = requests.filter((r) => {
     const hit = cachedScene(r, voicing);
@@ -153,20 +158,22 @@ export function useMachineVoices(
   enabled: boolean,
   style: VoiceStyle = 'adult',
   voice: MachineVoiceId = DEFAULT_MACHINE_VOICE,
+  /** Người hỏi trong hỏi–đáp (chỉ dùng khi có câu hỏi). */
+  asker: MachineVoiceId = defaultAskerFor(voice),
 ) {
-  // Khóa theo NỘI DUNG yêu cầu, người đọc và kiểu giọng: cùng lời thì không chạy lại dù mảng được tạo mới.
-  const key = useMemo(() => JSON.stringify({ voicing: { voice, style }, requests }), [voice, style, requests]);
+  // Khóa theo NỘI DUNG yêu cầu, người đọc, người hỏi và kiểu giọng: cùng lời thì không chạy lại dù mảng được tạo mới.
+  const key = useMemo(() => JSON.stringify({ voicing: { voice, style, asker }, requests }), [voice, style, asker, requests]);
   const [result, setResult] = useState<Result | null>(null);
   const [status, setStatus] = useState<{ readonly key: string; readonly value: MachineStatus } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const isNeeded = enabled && requests.length > 0;
-  const cached = useMemo(() => (isNeeded ? fromCache(requests, { voice, style }) : null), [isNeeded, requests, voice, style]);
+  const cached = useMemo(() => (isNeeded ? fromCache(requests, { voice, style, asker }) : null), [isNeeded, requests, voice, style, asker]);
 
   useEffect(() => {
     if (!isNeeded || cached) return;
     let isActive = true;
     const update = (value: MachineStatus) => isActive && setStatus({ key, value });
-    const job = JSON.parse(key) as { voicing: Voicing; requests: MachineRequest[] };
+    const job = JSON.parse(key) as { voicing: VideoVoicing; requests: MachineRequest[] };
     generate(job.requests, job.voicing, update, () => isActive)
       .then((audio) => {
         if (!isActive || !audio) return;

@@ -3099,7 +3099,8 @@
       "voiceMachine": "Computer",
       "voiceMachineHint": "The computer reads scenes you have not recorded, right on this device; recorded scenes keep your voice",
       "dialogue": "Q&A",
-      "dialogueHint": "A child asks (child-like voice), an adult voice answers",
+      "dialogueHint": "Another computer voice asks, the narrator answers",
+      "asker": "Asker",
       "narrator": "Narrator",
       "narratorFemale": "Northern Vietnamese female voice",
       "narratorMale": "Northern Vietnamese male voice",
@@ -3160,8 +3161,8 @@
       "styleAdult": "Adult",
       "style": "Computer voice style",
       "creditsTitle": "Credits",
-      "dialogue": "Q&A: a child asks (child-like voice), an adult voice answers",
-      "childAsks": "A child asks: {{question}}"
+      "dialogue": "Q&A: another computer voice asks, the narrator answers",
+      "askerAsks": "Question: {{question}}"
     },
     "dialogue": {
       "data": "What does the computer learn from?",

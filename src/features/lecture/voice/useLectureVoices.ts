@@ -17,7 +17,7 @@ export interface SceneVoice {
  */
 export function sceneText(scene: LectureScene): string {
   return scene.lines
-    .filter((line) => line.speaker !== 'child')
+    .filter((line) => line.speaker !== 'asker')
     .map((line) => line.display)
     .join(' ');
 }

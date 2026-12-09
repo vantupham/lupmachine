@@ -162,7 +162,7 @@ test('nút Video bài giảng chỉ bật sau khi huấn luyện; xem trước 1
   const machineScenes = Number((await mixedNote.textContent())!.match(/giọng máy ở (\d+)/)![1]);
   expect(machineScenes).toBeGreaterThan(5);
   await expect(dialog.getByText('Giọng máy đọc cảnh này (chưa thu giọng).')).toHaveCount(machineScenes);
-  // Hỏi–đáp (mặc định khi dùng giọng máy): bạn nhỏ hỏi ở đầu các cảnh chưa thu, giọng người lớn trả lời.
+  // Hỏi–đáp (mặc định khi dùng giọng máy): người hỏi (giọng máy khác người đọc) hỏi ở đầu các cảnh chưa thu, người đọc trả lời.
   await expect(dialog.getByRole('checkbox', { name: /Hỏi–đáp/ })).toBeChecked();
   await expect(dialog.getByText('Sao máy lại đoán sai vậy ạ?')).toBeVisible();
   const machineDownload = page.waitForEvent('download', { timeout: 180_000 });

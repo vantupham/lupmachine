@@ -29,6 +29,8 @@ const NO_REQUESTS: readonly never[] = [];
 export interface MachineVoicing {
   readonly style: VoiceStyle;
   readonly voice: MachineVoiceId;
+  /** Người hỏi trong hỏi–đáp (khác người đọc); bỏ trống thì lấy người hỏi mặc định. */
+  readonly asker?: MachineVoiceId;
 }
 
 const DEFAULT_VOICING: MachineVoicing = { style: 'adult', voice: DEFAULT_MACHINE_VOICE };
@@ -46,9 +48,9 @@ export function useLectureNarration(
   baseScript: LectureScript | null,
   aspect: AspectRatio,
   mode: VoiceMode,
-  /** Người đọc và kiểu giọng của giọng máy (lời giảng; câu hỏi của bạn nhỏ luôn kiểu trẻ em, cùng người đọc). */
+  /** Người đọc, kiểu giọng (lời giảng) và người hỏi (câu hỏi trong hỏi–đáp) của giọng máy. */
   machine: MachineVoicing = DEFAULT_VOICING,
-  /** Hỏi–đáp: bạn nhỏ hỏi (giọng máy kiểu trẻ em), lời giảng trả lời. Chỉ khi dùng giọng máy. */
+  /** Hỏi–đáp: người hỏi (một giọng máy khác) hỏi, lời giảng trả lời. Chỉ khi dùng giọng máy. */
   dialogue = false,
   /**
    * Nhạc nền và hiệu ứng âm thanh (tự tạo): chuỗi chọn giai điệu (vd. tên dự án); null là tắt.
@@ -72,8 +74,8 @@ export function useLectureNarration(
     () => (mode === 'machine' && voicedScript && !voices.isLoading ? machineRequests(voicedScript, new Set(recorded.keys())) : NO_REQUESTS),
     [mode, voicedScript, voices.isLoading, recorded],
   );
-  const { style: machineStyle, voice: machineVoice } = machine;
-  const machineVoices = useMachineVoices(requests, mode === 'machine', machineStyle, machineVoice);
+  const { style: machineStyle, voice: machineVoice, asker } = machine;
+  const machineVoices = useMachineVoices(requests, mode === 'machine', machineStyle, machineVoice, asker);
   const machineBuffers = useMemo(() => new Map([...machineVoices.audio].map(([id, a]) => [id, toAudioBuffer(a.samples, a.sampleRate)])), [machineVoices.audio]);
   /** Giọng dùng cho từng cảnh: bản thu luôn được ưu tiên, giọng máy chỉ lấp cảnh còn trống. */
   const active = useMemo(() => {
@@ -81,8 +83,8 @@ export function useLectureNarration(
     recorded.forEach((voice, id) => byScene.set(id, voice.buffer));
     return byScene;
   }, [machineBuffers, recorded]);
-  // Có giọng kiểu trẻ em (chọn kiểu trẻ em, hoặc bạn nhỏ hỏi trong hỏi–đáp): ghi công ghi rõ đã nâng cao độ.
-  const creditStyle: VoiceStyle = isDialogue ? 'child' : machineStyle;
+  // Có giọng kiểu trẻ em: ghi công ghi rõ đã nâng cao độ.
+  const creditStyle = machineStyle;
   const script = useMemo(
     () => (voicedScript && machineBuffers.size > 0 ? addVoiceCredits(voicedScript, voiceCredits(t, creditStyle), t('lecture.voice.creditsTitle')) : voicedScript),
     [voicedScript, machineBuffers.size, t, creditStyle],

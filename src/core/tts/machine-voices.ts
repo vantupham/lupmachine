@@ -26,3 +26,13 @@ export function speakerIdOf(id: MachineVoiceId): number {
   if (!voice) throw new Error(`Không có giọng máy "${id}"`);
   return voice.speakerId;
 }
+
+/** Người hỏi mặc định trong hỏi–đáp: khác giới với người đọc cho dễ phân biệt hai giọng. */
+export function defaultAskerFor(narrator: MachineVoiceId): MachineVoiceId {
+  return BY_ID.get(narrator)?.gender === 'male' ? 'ngoc-lan' : 'quang-huy';
+}
+
+/** Người hỏi thật sự dùng: người đã chọn, trừ khi trùng người đọc thì lấy người hỏi mặc định. */
+export function askerVoiceFor(chosen: MachineVoiceId, narrator: MachineVoiceId): MachineVoiceId {
+  return chosen === narrator ? defaultAskerFor(narrator) : chosen;
+}

@@ -3099,7 +3099,8 @@
       "voiceMachine": "Giọng máy",
       "voiceMachineHint": "Máy đọc cảnh chưa thu, chạy ngay trên máy này; cảnh đã thu giữ giọng em",
       "dialogue": "Hỏi–đáp",
-      "dialogueHint": "Bạn nhỏ hỏi (giọng kiểu trẻ em), giọng người lớn trả lời",
+      "dialogueHint": "Một giọng máy khác hỏi, người đọc trả lời",
+      "asker": "Người hỏi",
       "narrator": "Người đọc",
       "narratorFemale": "Giọng nữ miền Bắc",
       "narratorMale": "Giọng nam miền Bắc",
@@ -3160,8 +3161,8 @@
       "styleAdult": "Người lớn",
       "style": "Kiểu giọng máy",
       "creditsTitle": "Ghi công",
-      "dialogue": "Hỏi–đáp: bạn nhỏ hỏi (giọng kiểu trẻ em), giọng người lớn trả lời",
-      "childAsks": "Bạn nhỏ hỏi: {{question}}"
+      "dialogue": "Hỏi–đáp: một giọng máy khác hỏi, người đọc trả lời",
+      "askerAsks": "Người hỏi: {{question}}"
     },
     "dialogue": {
       "data": "Máy học bằng gì vậy ạ?",

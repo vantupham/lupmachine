@@ -33,11 +33,11 @@ describe('VoiceScenes', () => {
   test('hỏi–đáp: câu hỏi của bạn nhỏ ghi rõ, không tính vào lời người dùng tự thu (không báo "lời đã đổi")', () => {
     const asked: LectureScript = {
       ...script,
-      scenes: [{ ...script.scenes[0]!, lines: [{ display: 'Máy học bằng gì vậy?', spoken: 'Máy học bằng gì vậy?', speaker: 'child' }, ...script.scenes[0]!.lines] }, script.scenes[1]!],
+      scenes: [{ ...script.scenes[0]!, lines: [{ display: 'Máy học bằng gì vậy?', spoken: 'Máy học bằng gì vậy?', speaker: 'asker' }, ...script.scenes[0]!.lines] }, script.scenes[1]!],
     };
     const handlers = { onRecord: vi.fn(), onStop: vi.fn(), onRemove: vi.fn() };
     render(<VoiceScenes script={asked} voices={new Map([['title', voice('title', 'Xin chào các em.')]])} recorder={{ phase: 'idle' }} {...handlers} />);
-    expect(screen.getByText('Bạn nhỏ hỏi: Máy học bằng gì vậy?')).toBeInTheDocument();
+    expect(screen.getByText('Người hỏi: Máy học bằng gì vậy?')).toBeInTheDocument();
     expect(screen.queryByText('Lời đã đổi sau khi thu. Nên thu lại cảnh này.')).not.toBeInTheDocument();
   });
 
