@@ -5,6 +5,13 @@
 import { countLabels } from './stats';
 
 export type Distance = 'euclidean' | 'cosine';
+/** Khoảng cách tự định nghĩa, cho điểm không phải vector dày (ví dụ tập âm tiết của câu). */
+export type DistanceFn<T> = (a: T, b: T) => number;
+
+function distanceOf<T>(distance: Distance | DistanceFn<T>): DistanceFn<T> {
+  if (typeof distance === 'function') return distance;
+  return (distance === 'cosine' ? cosineDistance : squaredEuclidean) as unknown as DistanceFn<T>;
+}
 
 function squaredEuclidean(a: readonly number[], b: readonly number[]): number {
   let s = 0;
@@ -28,8 +35,8 @@ function cosineDistance(a: readonly number[], b: readonly number[]): number {
 }
 
 /** k láng giềng gần nhất của mỗi điểm, không tính chính nó (bỏ-một-ra). Hòa khoảng cách: chỉ số nhỏ trước. */
-export function nearestNeighbors(vectors: readonly (readonly number[])[], k: number, distance: Distance = 'euclidean'): number[][] {
-  const dist = distance === 'cosine' ? cosineDistance : squaredEuclidean;
+export function nearestNeighbors<T = readonly number[]>(vectors: readonly T[], k: number, distance: Distance | DistanceFn<T> = 'euclidean'): number[][] {
+  const dist = distanceOf(distance);
   const size = Math.min(k, vectors.length - 1);
   return vectors.map((v, i) => {
     // giữ k láng giềng tốt nhất (đã sắp), O(n·k) thay vì sắp cả n điểm
@@ -84,7 +91,7 @@ export function knnLabelSuspects(
  * Độ chính xác cân bằng khi đoán NHÓM (ví dụ Huấn luyện / Kiểm tra) của mỗi điểm từ k láng giềng gần nhất.
  * Hai nhóm giống nhau → quanh 0,5; khác nhau rõ → gần 1.
  */
-export function groupGuessAccuracy(vectors: readonly (readonly number[])[], groups: readonly number[], k: number, distance: Distance = 'euclidean'): number {
+export function groupGuessAccuracy<T = readonly number[]>(vectors: readonly T[], groups: readonly number[], k: number, distance: Distance | DistanceFn<T> = 'euclidean'): number {
   const groupCount = Math.max(0, ...groups) + 1;
   const correct = new Array<number>(groupCount).fill(0);
   const totals = countLabels(groups, groupCount);

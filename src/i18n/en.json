@@ -3899,49 +3899,66 @@
         "name": "Missing data",
         "why": "Empty cells and tiny classes leave the machine too few examples.",
         "ok": "No empty cells, every class has enough samples.",
-        "methodExpert": "Counts rows with an empty cell in the chosen columns (30 % or more is serious), usable rows (30 or more) and rows per class (5 or more)."
+        "methodExpert": "Counts rows with an empty cell in the chosen columns (30 % or more is serious), usable rows (30 or more) and rows per class (5 or more).",
+        "why_text": "Empty rows and tiny classes leave the machine too few examples.",
+        "ok_text": "No empty rows, every class has enough sentences.",
+        "methodExpert_text": "Counts rows missing a sentence or a label (30 % or more is serious), usable sentences (30 or more) and sentences per class (5 or more)."
       },
       "noise": {
         "name": "Noise and outliers",
         "why": "Typos and far-off values pull the model the wrong way.",
         "ok": "No strange values found.",
-        "methodExpert": "Far outliers: outside [Q1 − 3·IQR, Q3 + 3·IQR] of each number column. Words in a column that is at least 80 % numbers. Columns with a single value."
+        "methodExpert": "Far outliers: outside [Q1 − 3·IQR, Q3 + 3·IQR] of each number column. Words in a column that is at least 80 % numbers. Columns with a single value.",
+        "why_text": "Very short, odd or repeated sentences pull the model the wrong way.",
+        "ok_text": "No very short, odd or repeated sentences.",
+        "methodExpert_text": "Sentences under 3 syllables, sentences without letters, the same sentence repeated in one set (ignoring case and punctuation)."
       },
       "label": {
         "name": "Wrong labels",
         "why": "A sample in the wrong class teaches the machine something false.",
         "ok": "No sample looks mislabelled.",
-        "methodExpert": "Leave-one-out nearest neighbours on the scaled columns, k = 5. Suspected when all 5 neighbours share one other class."
+        "methodExpert": "Leave-one-out nearest neighbours on the scaled columns, k = 5. Suspected when all 5 neighbours share one other class.",
+        "ok_text": "No sentence carries two different labels.",
+        "methodExpert_text": "Only catches identical sentences with different labels. With a few dozen sentences the machine cannot tell a mislabelled sentence from a correct one with few words, so it does not guess further."
       },
       "imbalance": {
         "name": "Imbalance",
         "why": "A big class drowns a small one, so the machine leans towards the big class.",
         "ok": "Classes are not too different in size.",
-        "methodExpert": "Smallest class under ½ of the largest needs a look, under ⅕ is serious. Number prediction: 80 % of rows inside 20 % of the value range."
+        "methodExpert": "Smallest class under ½ of the largest needs a look, under ⅕ is serious. Number prediction: 80 % of rows inside 20 % of the value range.",
+        "ok_text": "Classes are not too different in number of sentences.",
+        "methodExpert_text": "Smallest class under ½ of the largest needs a look, under ⅕ is serious."
       },
       "coverage": {
         "name": "Under-representation",
         "why": "Cases rarely seen while learning are often wrong when used.",
         "ok": "Every value and every class has enough samples.",
-        "methodExpert": "A value of a text column with fewer than 5 rows. A class with fewer than 2 Test rows, or fewer than 10 Test rows overall."
+        "methodExpert": "A value of a text column with fewer than 5 rows. A class with fewer than 2 Test rows, or fewer than 10 Test rows overall.",
+        "ok_text": "Every class says things in several ways and has enough Test sentences.",
+        "methodExpert_text": "A class with fewer than 2 Test sentences. A class whose sentences are on average 50 % or more alike (by syllable sets): one template."
       },
       "shift": {
         "name": "Distribution shift",
         "why": "If Test differs from Training, the score does not show real ability.",
         "ok": "Training and Test sets look alike.",
-        "methodExpert": "5 nearest neighbours guess which set each row is in (balanced accuracy). 75 % or more means the sets clearly differ. Real-use data is unknown to the machine."
+        "methodExpert": "5 nearest neighbours guess which set each row is in (balanced accuracy). 75 % or more means the sets clearly differ. Real-use data is unknown to the machine.",
+        "methodExpert_text": "The 5 most similar sentences guess which set each sentence is in (balanced accuracy, by syllable sets). 75 % or more means the sets clearly differ. Real-use sentences are unknown to the machine."
       },
       "shortcut": {
         "name": "Spurious signals",
         "why": "The machine may follow an accidental clue instead of what really matters.",
         "ok": "No row-number or ID-like column found.",
-        "methodExpert": "Distinct whole numbers rising or falling down the rows (a row number). A text column with more than 10 values and almost one value per row (an ID)."
+        "methodExpert": "Distinct whole numbers rising or falling down the rows (a row number). A text column with more than 10 values and almost one value per row (an ID).",
+        "ok_text": "No word that only one class has and almost every sentence of it uses.",
+        "methodExpert_text": "A syllable in 60 % or more of one class's sentences (classes with 8 or more) and in no other class. The label name inside sentences is reported separately."
       },
       "leak": {
         "name": "Data leakage",
         "why": "Test questions leaking into the training data give a falsely high score.",
         "ok": "No rows shared between the sets and no column that gives away the answer.",
-        "methodExpert": "Test rows identical to a Training row (10 % or more is serious). One column alone right 98 % or more (number columns cut into 10 ranges; number prediction uses |r|)."
+        "methodExpert": "Test rows identical to a Training row (10 % or more is serious). One column alone right 98 % or more (number columns cut into 10 ranges; number prediction uses |r|).",
+        "ok_text": "No identical or near-copied sentences across the sets.",
+        "methodExpert_text": "Test sentences identical to a Training sentence with the same label (10 % or more is serious), or 85 % alike (by syllable sets)."
       }
     },
     "findings": {
@@ -3962,13 +3979,30 @@
       "id-like": "Column {{column}} has almost one value per row, more like an ID than a feature.",
       "duplicate-across": "{{count}} of {{test}} Test rows are identical to a Training row.",
       "answer-column": "Column {{column}} alone is right {{percent}} % of the time. Check whether it was recorded after the answer was known.",
-      "answer-column-r": "Column {{column}} matches the value to predict up to {{percent}} %. Check whether it was recorded after the answer was known."
+      "answer-column-r": "Column {{column}} matches the value to predict up to {{percent}} %. Check whether it was recorded after the answer was known.",
+      "small-data_text": "Only {{count}} usable sentences, {{minimum}} or more is better.",
+      "few-per-class_text": "Class “{{name}}” has only {{count}} sentences, {{minimum}} or more is better.",
+      "imbalance_text": "“{{smallest}}” has {{smallestCount}} sentences while “{{largest}}” has {{largestCount}}.",
+      "few-test-per-class_text": "Class “{{name}}” has only {{count}} Test sentences, so its score is not reliable yet.",
+      "split-differs_text": "The machine tells Training sentences from Test sentences {{percent}} % of the time, so the sets clearly differ.",
+      "duplicate-across_text": "{{count}} of {{test}} Test sentences are identical to a Training sentence with the same label.",
+      "empty-rows": "{{count}} rows ({{percent}} %) miss a sentence or a label and are left out.",
+      "short-sentences": "{{count}} sentences have fewer than {{minimum}} syllables, almost nothing to learn from.",
+      "no-letters": "{{count}} sentences have no letters (only numbers, symbols or punctuation).",
+      "repeated": "{{count}} sentences repeat another sentence with the same label in the same set.",
+      "conflict": "{{count}} sentences carry different labels, such as “{{text}}” ({{labels}}).",
+      "samey-class": "Sentences of “{{name}}” are {{percent}} % alike on average, like one template. The machine only learns one way of saying it.",
+      "label-in-text": "The word “{{word}}” (the label name) is in {{percent}} % of “{{name}}” sentences. The machine can read the label instead of understanding the sentence.",
+      "only-word": "The word “{{word}}” is in {{percent}} % of “{{name}}” sentences and in no other class. If it does not really mean the class, the machine is learning a shortcut.",
+      "near-copy-across": "{{count}} of {{test}} Test sentences are near copies of a Training sentence with the same label."
     },
     "na": {
       "regression": "Number prediction has no classes to compare.",
       "few-per-class": "Needs at least {{minimum}} rows per class.",
       "few-test": "Needs at least {{minimum}} Test rows.",
-      "not-prepared": "The table cannot be prepared for the machine yet. Fix the serious problem above first."
+      "not-prepared": "The table cannot be prepared for the machine yet. Fix the serious problem above first.",
+      "few-test_text": "Needs at least {{minimum}} Test sentences.",
+      "not-prepared_text": "Not enough sentences or classes yet to split into Training and Test."
     },
     "tabular": {
       "row": "Row {{row}}",
@@ -3978,6 +4012,13 @@
       "deleteRow": "Delete row {{row}}",
       "deleted": "Deleted row {{row}}.",
       "undo": "Undo"
+    },
+    "text": {
+      "row": "Sentence {{row}}",
+      "pair": "Sentence {{a}} (Training) and sentence {{b}} (Test)",
+      "deleteRow": "Delete sentence {{row}}",
+      "deleted": "Deleted sentence {{row}}.",
+      "empty": "(empty)"
     }
   }
 }

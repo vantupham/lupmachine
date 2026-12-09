@@ -31,7 +31,9 @@ import { TrialBefore } from '@/features/trials/TrialBefore';
 import { TrialAfter } from '@/features/trials/TrialAfter';
 import { StudioFindings } from '@/features/trials/StudioFindings';
 import { encodeText, predictProbaText } from '@/core/text/text-model';
-import { useModeSwitch } from '@/ui/mode-store';
+import { useModeStore, useModeSwitch } from '@/ui/mode-store';
+import { useDataAudit } from '@/features/data-audit/useDataAudit';
+import { TextDataAudit } from './TextDataAudit';
 import { StepDetails } from '../StepDetails';
 import { findTextSample, type TextSampleId } from './text-samples';
 import { useTextModel } from './useTextModel';
@@ -68,6 +70,8 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
 
   const model = useTextModel(projectId, table, config, data);
   const { current, evaluation, trialLog, trialSetup, canGuess, key: trainKey } = model;
+  const audit = useDataAudit([parsed, examples, data]);
+  const isExpert = useModeStore((s) => s.mode) === 'expert';
   useModeSwitch();
 
   if (state.status === 'loading') return <p className="text-muted">{t('tabular.loading')}</p>;
@@ -85,6 +89,10 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
     const next = parseCsv(csv);
     if (config && next.ok && isTextConfigValid(config, next.table)) await saveConfig(config);
   };
+
+  /** Phiếu "Phân tích lỗi": ở khối làm nhanh (Khám phá) hoặc ở bước 1 (Chuyên sâu), chung một kết quả. */
+  const auditPanel = (idPrefix: string) =>
+    parsed && <TextDataAudit idPrefix={idPrefix} audit={audit} parsed={parsed} examples={examples} data={data} onEdit={saveCsvKeepConfig} />;
 
   const loadSample = async (id: TextSampleId) => {
     const sample = findTextSample(id);
@@ -116,6 +124,7 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
 
       <StepDetails
         quick={
+          <>
           <TextQuickWorkspace
             parsed={parsed}
             config={config}
@@ -126,6 +135,8 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
             onSaveCsv={saveCsvKeepConfig}
             onLoadSample={loadSample}
           />
+          {auditPanel('text-quick-audit')}
+          </>
         }
       >
 
@@ -139,6 +150,7 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
             model.reset();
           }}
         />
+        {isExpert && auditPanel('text-audit')}
       </Step>
 
       {parsed && config && (
