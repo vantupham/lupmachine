@@ -56,6 +56,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Máy CI chạy nhiều tệp kiểm thử cùng lúc: thông báo sau khi tải ảnh có thể hiện sau hơn 1 giây. */
+const UPLOAD_MESSAGE_TIMEOUT = 5000;
+
 describe('Trang dự án ảnh', () => {
   test('dự án không tồn tại', async () => {
     repos = createTestRepository();
@@ -111,7 +114,7 @@ describe('Trang dự án ảnh', () => {
       new File(['b'], 'b.txt', { type: 'text/plain' }),
     ];
     fireEvent.change(screen.getByTestId(`upload-${classIds[0]}`), { target: { files } });
-    expect(await screen.findByText(/đã thêm 1 ảnh vào lớp "nhựa".*bỏ qua 1 tệp: sai định dạng/i)).toBeInTheDocument();
+    expect(await screen.findByText(/đã thêm 1 ảnh vào lớp "nhựa".*bỏ qua 1 tệp: sai định dạng/i, {}, { timeout: UPLOAD_MESSAGE_TIMEOUT })).toBeInTheDocument();
     // Thông báo hiện trước khi danh sách ảnh tải lại xong (máy CI chậm) → chờ danh sách cập nhật.
     await waitFor(() => expect(within(panel('Nhựa')).getAllByRole('listitem')).toHaveLength(1));
   });
@@ -217,7 +220,7 @@ describe('Trang dự án ảnh', () => {
     await screen.findByRole('article', { name: 'Nhựa' });
     const files = [new File(['a'], 'a.png', { type: 'image/png' }), new File(['b'], 'b.png', { type: 'image/png' })];
     fireEvent.change(screen.getByTestId(`upload-${classIds[0]}`), { target: { files } });
-    expect(await screen.findByText(/đã thêm 2 ảnh.*đã làm mờ 2 khuôn mặt\./i)).toBeInTheDocument();
+    expect(await screen.findByText(/đã thêm 2 ảnh.*đã làm mờ 2 khuôn mặt\./i, {}, { timeout: UPLOAD_MESSAGE_TIMEOUT })).toBeInTheDocument();
 
     vi.mocked(codec.fileToStoredImage).mockImplementationOnce(async (_file, options) => {
       options?.onFaces?.(0);
