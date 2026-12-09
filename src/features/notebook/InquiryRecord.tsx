@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { diffRunSetup } from '@/core/experiments/run-diff';
 import type { ProjectType } from '@/storage/schemas/project';
-import type { Note } from '@/storage/schemas/notebook';
+import { DATA_AUDIT_NOTE_STEP, type Note } from '@/storage/schemas/notebook';
 import { STEP_KEYS } from '@/features/studio/StepBar';
 import { describeChange, finalScore, setupOf, type RunSummary } from '@/features/studio/image/lab/run-setup';
 import { WriteLines } from '@/features/lessons/WorksheetRecords';
@@ -36,6 +36,7 @@ export function InquiryRecord({ projectType, notes, runs, trials = [], isPrint =
   const isTrialStudio = projectType !== 'image';
   const logged: readonly { readonly guess?: unknown; readonly conclusion?: string | undefined }[] = isTrialStudio ? trials : ordered;
   const shownSteps = isPrint ? steps : steps.filter((step) => textOf.has(step));
+  const auditNote = textOf.get(DATA_AUDIT_NOTE_STEP);
 
   return (
     <div className="space-y-5" data-testid="inquiry-record">
@@ -62,6 +63,12 @@ export function InquiryRecord({ projectType, notes, runs, trials = [], isPrint =
           </ol>
         )}
       </div>
+      {auditNote && (
+        <div className="break-inside-avoid text-sm" data-testid="inquiry-data-audit">
+          <h3 className="mb-1 font-semibold">{t('inquiry.dataAudit')}</h3>
+          <p className="whitespace-pre-wrap">{auditNote}</p>
+        </div>
+      )}
       {isTrialStudio ? <TrialsTable trials={trials} isPrint={isPrint} /> : <RunsTable runs={ordered} isPrint={isPrint} />}
     </div>
   );

@@ -1,14 +1,18 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useModeStore } from '@/ui/mode-store';
 import { useStepDetailsStore } from '@/features/studio/step-details';
 import { createTestRepository, renderWithRepositories } from '../../../../tests/setup/render';
+
+// Cả bộ kiểm thử chạy song song thì thông báo có thể hiện sau hơn 1 giây mặc định.
+configure({ asyncUtilTimeout: 10_000 });
 
 async function openProject() {
   const repos = createTestRepository();
   const project = await repos.repository.create({ name: 'Phân tích lỗi câu', projectType: 'text' });
   renderWithRepositories(`/studio/${project.id}`, repos);
   await screen.findByRole('heading', { level: 1, name: 'Phân tích lỗi câu' });
+  return { repos, projectId: project.id };
 }
 
 const KHEN = ['Cơm rất ngon', 'Cô bán hàng vui vẻ', 'Đồ ăn ngon và rẻ', 'Nước mát ngon lắm', 'Bánh mì giòn thơm', 'Canh nóng vừa miệng', 'Chỗ ngồi sạch sẽ', 'Phục vụ nhanh nhẹn', 'Giá cả hợp lý', 'Rau tươi xanh'];
@@ -39,6 +43,26 @@ describe('Phân tích lỗi (Studio văn bản)', () => {
     expect(screen.getByTestId('audit-verdict')).toHaveTextContent('Sẵn sàng');
     expect(screen.getByText('Đã kiểm 8/8 nhóm')).toBeInTheDocument();
     expect(row('label')).toHaveAttribute('data-status', 'ok');
+  });
+
+  test('ghi phiếu vào Sổ tay: ghi chép riêng, phân tích lại thì ghi đè bản cũ', async () => {
+    const { repos, projectId } = await openProject();
+    await userEvent.click(screen.getByRole('button', { name: /Góp ý căng tin/ }));
+    await screen.findByTestId('text-size');
+    await userEvent.click(screen.getByRole('button', { name: 'Phân tích lỗi' }));
+
+    await userEvent.click(within(auditPanel()).getByRole('button', { name: 'Ghi vào Sổ tay' }));
+    expect(await within(auditPanel()).findByText('Đã ghi phiếu vào Sổ tay. Bản in sổ tay và bài nộp có phiếu này.')).toBeInTheDocument();
+    const notes = await repos.notebook.list(projectId);
+    expect(notes.map((n) => n.step)).toEqual(['data-audit']);
+    expect(notes[0]?.text.split('\n')[0]).toBe('Sẵn sàng · Đã kiểm 8/8 nhóm');
+
+    // phân tích lại: thông báo "đã ghi" của phiếu cũ không hiện nữa
+    await userEvent.click(screen.getByRole('button', { name: 'Phân tích lại' }));
+    expect(within(auditPanel()).queryByText(/Đã ghi phiếu vào Sổ tay/)).not.toBeInTheDocument();
+    await userEvent.click(within(auditPanel()).getByRole('button', { name: 'Ghi vào Sổ tay' }));
+    await within(auditPanel()).findByText(/Đã ghi phiếu vào Sổ tay/);
+    expect(await repos.notebook.list(projectId)).toHaveLength(1);
   });
 
   test('cùng một câu gắn hai nhãn: báo sai nhãn, xóa câu rồi hoàn tác', async () => {

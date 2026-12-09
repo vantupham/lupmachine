@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { AuditEvidence, AuditFinding, AuditReport, AuditVerdict } from '@/core/data-audit/types';
 import { CircleCheck, OctagonAlert, ScanSearch, TriangleAlert } from '@/ui/icons';
 import { AuditCategoryRow } from './AuditCategoryRow';
+import { SaveAuditNote } from './SaveAuditNote';
 import { STATUS_STYLE } from './audit-style';
 import type { AuditCompute, DataAuditState } from './useDataAudit';
 
@@ -57,6 +58,7 @@ export function DataAuditPanel({ idPrefix, audit, compute, renderEvidence, conte
               <AuditCategoryRow key={`${audit.runId}-${c.category}`} idPrefix={idPrefix} result={c} renderEvidence={renderEvidence} contexts={contexts} />
             ))}
           </ul>
+          {!audit.isStale && <SaveAuditNote report={report} runId={audit.runId} contexts={contexts} />}
         </div>
       ) : (
         <h3 id={titleId} className="sr-only">{t('dataAudit.title')}</h3>

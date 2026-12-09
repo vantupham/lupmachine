@@ -1,8 +1,11 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useModeStore } from '@/ui/mode-store';
 import { useStepDetailsStore } from '@/features/studio/step-details';
 import { createTestRepository, renderWithRepositories } from '../../../../tests/setup/render';
+
+// Cả bộ kiểm thử chạy song song thì thông báo có thể hiện sau hơn 1 giây mặc định.
+configure({ asyncUtilTimeout: 10_000 });
 
 async function openProject() {
   const repos = createTestRepository();

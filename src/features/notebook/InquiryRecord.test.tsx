@@ -26,6 +26,15 @@ beforeEach(async () => {
 });
 
 describe('Sổ tay và thí nghiệm của một dự án', () => {
+  test('phiếu phân tích lỗi đã ghi vào Sổ tay: hiện riêng, không tính là ghi chép của một bước', () => {
+    render(<InquiryRecord projectType="image" notes={[...notes, { step: 'data-audit', text: 'Sẵn sàng · Đã kiểm 8/8 nhóm\n• Thiếu dữ liệu: Tốt' }]} runs={[]} />);
+    expect(screen.getByTestId('inquiry-summary')).toHaveTextContent('2/6 bước có ghi chép');
+    expect(screen.getAllByTestId(/^inquiry-note-/)).toHaveLength(2);
+    const audit = screen.getByTestId('inquiry-data-audit');
+    expect(within(audit).getByRole('heading', { name: 'Phiếu phân tích lỗi dữ liệu' })).toBeInTheDocument();
+    expect(audit).toHaveTextContent('Sẵn sàng · Đã kiểm 8/8 nhóm');
+  });
+
   test('xem trên màn hình: tóm tắt, ghi chép theo thứ tự bước, bảng các lần chạy', () => {
     render(<InquiryRecord projectType="image" notes={notes} runs={[...runs].reverse()} />);
     expect(screen.getByTestId('inquiry-summary')).toHaveTextContent('2/6 bước có ghi chép · 2 lần chạy · 1 lần đoán trước · 1 lần có kết luận');

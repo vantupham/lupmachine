@@ -1,9 +1,12 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { poseDataset } from '@/core/pose/synthetic-poses';
 import { useModeStore } from '@/ui/mode-store';
 import { useStepDetailsStore } from '@/features/studio/step-details';
 import { createTestRepository, renderWithRepositories } from '../../../../tests/setup/render';
+
+// Cả bộ kiểm thử chạy song song thì thông báo sau khi xóa mẫu có thể hiện sau hơn 1 giây mặc định.
+configure({ asyncUtilTimeout: 10_000 });
 
 const NAMES = { 'arms-up': 'Giơ hai tay', 'arms-out': 'Dang tay', 'hands-on-hips': 'Chống nạnh', 'arms-down': 'Đứng nghiêm' } as const;
 

@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AuditEvidence, AuditFinding, AuditParams, CategoryResult, CategoryStatus } from '@/core/data-audit/types';
+import type { AuditEvidence, AuditFinding, CategoryResult, CategoryStatus } from '@/core/data-audit/types';
 import { ChevronDown, ChevronRight, CircleCheck, CircleDashed, OctagonAlert, TriangleAlert } from '@/ui/icons';
 import { useModeStore } from '@/ui/mode-store';
 import { STATUS_STYLE } from './audit-style';
+import { auditTexts } from './audit-text';
 
 interface AuditCategoryRowProps {
   readonly idPrefix: string;
@@ -23,35 +24,18 @@ const STATUS_ICON: Record<CategoryStatus, typeof CircleCheck> = {
   na: CircleDashed,
 };
 
-/** Số trong lời giải thích viết theo ngôn ngữ đang dùng (5,1 trong tiếng Việt), không nhóm hàng nghìn. */
-export function formatParams(params: AuditParams, language: string): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(params).map(([k, v]) => [k, typeof v === 'number' ? v.toLocaleString(language, { maximumFractionDigits: 2, useGrouping: false }) : v]),
-  );
-}
-
 /** Một nhóm lỗi: dòng tóm tắt (bấm để mở), rồi các phát hiện, bằng chứng, lý do và cách kiểm. */
 export function AuditCategoryRow({ idPrefix, result, renderEvidence, contexts = [] }: AuditCategoryRowProps) {
   const { t, i18n } = useTranslation();
   const isExpert = useModeStore((s) => s.mode) === 'expert';
   const [isOpen, setIsOpen] = useState(result.status === 'error');
-  const { category, status, findings, skip } = result;
+  const { category, status, findings } = result;
   const Icon = STATUS_ICON[status];
   const bodyId = `${idPrefix}-${category}`;
-  /** Ngữ cảnh đầu tiên có câu riêng cho khóa này. */
-  const ctx = (key: string) => {
-    const context = contexts.find((c) => i18n.exists(`${key}_${c}`));
-    return context ? { context } : {};
-  };
-  const say = (key: string, params: AuditParams = {}) => t(key, { ...formatParams(params, i18n.language), ...ctx(key) });
-  const text = (f: AuditFinding) => say(`dataAudit.findings.${f.code}`, f.params);
-  const categoryText = (key: 'ok' | 'why' | 'methodExpert') => say(`dataAudit.categories.${category}.${key}`);
-  const summary =
-    findings[0] !== undefined
-      ? text(findings[0])
-      : skip
-        ? say(`dataAudit.na.${skip.reason}`, skip.params)
-        : categoryText('ok');
+  const texts = auditTexts(t, i18n, contexts);
+  const text = texts.finding;
+  const categoryText = (key: 'why' | 'methodExpert') => texts.category(category, key);
+  const summary = texts.summary(result);
 
   return (
     <li data-testid={`audit-${category}`} data-status={status}>
