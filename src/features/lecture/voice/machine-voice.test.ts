@@ -46,7 +46,7 @@ describe('withDialogue: hỏi–đáp', () => {
 
   test('mỗi cảnh chính mở đầu bằng câu hỏi của bạn nhỏ; mở đầu và cảnh kết không có', () => {
     const d = withDialogue(s, new Set(), vi);
-    expect(d.scenes[1]!.lines[0]).toEqual({ display: 'Máy học bằng gì vậy ạ?', spoken: 'Máy học bằng gì vậy ạ?', speaker: 'child' });
+    expect(d.scenes[1]!.lines[0]).toEqual({ display: 'Máy học bằng gì vậy ạ?', spoken: 'Máy học bằng gì vậy ạ?', speaker: 'asker' });
     expect(d.scenes[2]!.lines[0]!.display).toBe('Sao máy lại đoán sai vậy ạ?');
     expect(d.scenes[0]!.lines).toEqual(s.scenes[0]!.lines);
     expect(d.scenes[3]!.lines).toEqual([]);
@@ -61,7 +61,7 @@ describe('withDialogue: hỏi–đáp', () => {
 
   test('giọng máy đọc theo từng người nói: câu hỏi (trẻ em) rồi lời giảng gộp liền', () => {
     const [data] = machineRequests(withDialogue(s, new Set(), vi), new Set(['title', 'cam']));
-    expect(data).toEqual({ sceneId: 'data', segments: [{ text: 'Máy học bằng gì vậy ạ?', speaker: 'child' }, { text: 'Ba lớp. Mỗi lớp 30 ảnh.' }] });
+    expect(data).toEqual({ sceneId: 'data', segments: [{ text: 'Máy học bằng gì vậy ạ?', speaker: 'asker' }, { text: 'Ba lớp. Mỗi lớp 30 ảnh.' }] });
   });
 });
 

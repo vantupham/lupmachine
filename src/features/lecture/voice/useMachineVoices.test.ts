@@ -123,17 +123,25 @@ describe('useMachineVoices', () => {
     expect(synth.speak).toHaveBeenCalledTimes(2);
   });
 
-  test('hỏi–đáp: câu hỏi của bạn nhỏ đọc giọng kiểu trẻ em, lời giảng giọng đã chọn; ghép thành một cảnh có khoảng lặng', async () => {
+  test('hỏi–đáp: câu hỏi đọc bằng người hỏi (giọng người lớn), lời giảng bằng người đọc; ghép thành một cảnh có khoảng lặng', async () => {
     const synth = fakeSynth();
     loader.loadSynthesizer.mockResolvedValue(synth);
-    const reqs: MachineRequest[] = [{ sceneId: 'cam', segments: [{ text: `Sao vậy ${run}?`, speaker: 'child' }, { text: `Vì máy nhìn nhầm ${run}.` }] }];
-    const { result } = renderHook(() => useMachineVoices(reqs, true, 'adult'));
+    const reqs: MachineRequest[] = [{ sceneId: 'cam', segments: [{ text: `Sao vậy ${run}?`, speaker: 'asker' }, { text: `Vì máy nhìn nhầm ${run}.` }] }];
+    const { result } = renderHook(() => useMachineVoices(reqs, true, 'adult', 'ngoc-lan', 'thu-ha'));
     await waitFor(() => expect(result.current.audio.size).toBe(1));
-    // Câu hỏi đọc kiểu trẻ em chậm hơn chút ('child-question').
-    expect(synth.speak.mock.calls.map(([, style]) => style)).toEqual(['child-question', 'adult']);
+    expect(synth.speak.mock.calls.map(([, style, voice]) => [style, voice])).toEqual([['adult', 'thu-ha'], ['adult', 'ngoc-lan']]);
     const [q, a] = reqs[0]!.segments.map((s) => s.text.length);
     // Hai đoạn + khoảng lặng 0,3 giây giữa người hỏi và người trả lời.
     expect(result.current.audio.get('cam')!.samples.length).toBe(q! + a! + Math.round(0.3 * 22050));
+  });
+
+  test('hỏi–đáp không chọn người hỏi: người hỏi mặc định khác giới với người đọc', async () => {
+    const synth = fakeSynth();
+    loader.loadSynthesizer.mockResolvedValue(synth);
+    const reqs: MachineRequest[] = [{ sceneId: 'cam', segments: [{ text: `Hỏi ${run}?`, speaker: 'asker' }] }];
+    const { result } = renderHook(() => useMachineVoices(reqs, true, 'adult', 'quang-huy'));
+    await waitFor(() => expect(result.current.audio.size).toBe(1));
+    expect(synth.speak.mock.calls.map(([, , voice]) => voice)).toEqual(['ngoc-lan']);
   });
 
   test('hai lượt cùng cần một câu (người dùng đổi lựa chọn giữa chừng): chỉ đọc một lần', async () => {

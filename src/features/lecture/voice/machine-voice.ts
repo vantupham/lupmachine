@@ -14,8 +14,8 @@ export type VoiceMode = 'none' | 'recorded' | 'machine';
 export interface MachineSegment {
   /** Lời đọc (số đã viết bằng chữ). */
   readonly text: string;
-  /** 'child': câu hỏi của bạn nhỏ (hỏi–đáp); không có: lời giảng. */
-  readonly speaker?: 'child';
+  /** 'asker': câu hỏi (hỏi–đáp), đọc bằng giọng người hỏi; không có: lời giảng. */
+  readonly speaker?: 'asker';
 }
 
 export interface MachineRequest {
@@ -47,15 +47,15 @@ export function machineRequests(script: LectureScript, recorded: ReadonlySet<str
     .map((scene) => ({ sceneId: scene.id, segments: segmentsOf(scene) }));
 }
 
-/** Cảnh có câu hỏi của bạn nhỏ trong chế độ hỏi–đáp (câu hỏi ở lecture.dialogue.<cảnh>). */
+/** Cảnh có câu hỏi trong chế độ hỏi–đáp (câu hỏi ở lecture.dialogue.<cảnh>). */
 const DIALOGUE_SCENES = new Set([
   'data', 'pixels', 'quality', 'data-check', 'backgrounds', 'network', 'features', 'embedding', 'training',
   'prototypes', 'experiments', 'evaluation', 'mistakes', 'cam', 'new-image', 'odd-image', 'limits', 'summary',
 ]);
 
 /**
- * Hỏi–đáp: mở đầu mỗi cảnh chính bằng một câu hỏi ngắn của bạn nhỏ (giọng máy kiểu trẻ em),
- * lời giảng là câu trả lời (giọng người lớn). Chỉ thêm vào cảnh chưa có giọng thu: bản thu đã khớp lời cũ.
+ * Hỏi–đáp: mở đầu mỗi cảnh chính bằng một câu hỏi ngắn (giọng máy của người hỏi, khác người đọc),
+ * lời giảng là câu trả lời. Chỉ thêm vào cảnh chưa có giọng thu: bản thu đã khớp lời cũ.
  * Trả về kịch bản mới, không sửa kịch bản cũ.
  */
 export function withDialogue(script: LectureScript, recorded: ReadonlySet<string>, t: TFunction): LectureScript {
@@ -64,7 +64,7 @@ export function withDialogue(script: LectureScript, recorded: ReadonlySet<string
     if (!DIALOGUE_SCENES.has(scene.id) || scene.lines.length === 0 || recorded.has(scene.id)) return scene;
     const question = t(`lecture.dialogue.${scene.id}`, { defaultValue: '' });
     if (question === '') return scene;
-    const line: NarrationLine = { display: question, spoken: question, speaker: 'child' };
+    const line: NarrationLine = { display: question, spoken: question, speaker: 'asker' };
     return { ...scene, lines: [line, ...scene.lines] };
   });
   return { ...script, scenes };

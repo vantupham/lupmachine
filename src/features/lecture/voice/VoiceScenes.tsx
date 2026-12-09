@@ -56,12 +56,12 @@ function SceneRow({ scene, voice, isMachine, recorder, onRecord, onStop, onRemov
       </div>
       {/* Đang thu: lời của cảnh hiện chữ lớn như máy nhắc chữ. */}
       <ul className={isRecording ? 'space-y-2 text-2xl leading-snug' : 'list-disc space-y-1 pl-5 text-sm'}>
-        {/* Câu hỏi của bạn nhỏ (hỏi–đáp) do giọng máy đọc: ghi rõ, không hiện khi đang thu. */}
+        {/* Câu hỏi (hỏi–đáp) do giọng máy đọc: ghi rõ, không hiện khi đang thu. */}
         {scene.lines.map((line, i) =>
-          line.speaker === 'child' ? (
+          line.speaker === 'asker' ? (
             !isRecording && (
               <li key={i} className="italic text-muted">
-                {t('lecture.voice.childAsks', { question: line.display })}
+                {t('lecture.voice.askerAsks', { question: line.display })}
               </li>
             )
           ) : (
