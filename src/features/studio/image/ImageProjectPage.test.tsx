@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { configure, fireEvent, getConfig, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '@/i18n';
 import { useModeStore } from '@/ui/mode-store';
@@ -55,6 +55,12 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
 });
+
+/** Máy CI chạy nhiều tệp kiểm thử cùng lúc: thông báo sau khi tải ảnh có thể hiện sau hơn 1 giây (mặc định chỉ chờ 1 giây). */
+const ASYNC_TIMEOUT = 5000;
+const DEFAULT_ASYNC_TIMEOUT = getConfig().asyncUtilTimeout;
+beforeAll(() => configure({ asyncUtilTimeout: ASYNC_TIMEOUT }));
+afterAll(() => configure({ asyncUtilTimeout: DEFAULT_ASYNC_TIMEOUT }));
 
 describe('Trang dự án ảnh', () => {
   test('dự án không tồn tại', async () => {

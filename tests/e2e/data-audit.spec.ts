@@ -1,0 +1,31 @@
+import { expect, test } from '@playwright/test';
+
+test('Phân tích lỗi bảng số: chim cánh cụt có ô trống và lệch số lượng, bỏ một cột rồi phân tích lại', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('lup.language', 'vi');
+    window.localStorage.setItem('lup.mode', 'expert');
+  });
+  await page.goto('./studio');
+  await page.getByLabel('Tên dự án').fill('Phân tích lỗi E2E');
+  await page.getByRole('button', { name: 'Tạo dự án Bảng số mới', exact: true }).click();
+  await page.getByRole('button', { name: /Chim cánh cụt Palmer/ }).click();
+  await expect(page.getByTestId('table-size')).toHaveText('344 dòng × 7 cột');
+
+  const audit = page.getByTestId('data-audit');
+  await audit.getByRole('button', { name: 'Phân tích lỗi' }).click();
+  await expect(audit.getByTestId('audit-verdict')).toHaveText('Dùng được, nên sửa');
+  await expect(audit.getByText('Đã kiểm 8/8 nhóm')).toBeVisible();
+  await expect(audit.getByTestId('audit-missing')).toHaveAttribute('data-status', 'warn');
+  await expect(audit.getByTestId('audit-imbalance')).toHaveAttribute('data-status', 'warn');
+
+  // bỏ cột Giới tính (thiếu nhiều nhất) ngay từ bằng chứng → phiếu cũ được đánh dấu, phân tích lại thì ít dòng bị bỏ hơn
+  const missing = audit.getByTestId('audit-missing');
+  await missing.getByRole('button', { name: /Thiếu dữ liệu/ }).click();
+  await expect(missing.getByText(/11 dòng \(3 %\) có ô trống/)).toBeVisible();
+  await missing.getByRole('button', { name: /Xem bằng chứng/ }).click();
+  await missing.getByRole('button', { name: 'Bỏ cột này khỏi đặc trưng' }).first().click();
+  await expect(audit.getByText('Dữ liệu đã đổi. Phân tích lại để xem kết quả mới.')).toBeVisible();
+  await audit.getByRole('button', { name: 'Phân tích lại' }).click();
+  await expect(audit.getByText('Dữ liệu đã đổi. Phân tích lại để xem kết quả mới.')).toHaveCount(0);
+  await expect(audit.getByTestId('audit-missing')).toContainText('2 dòng (1 %) có ô trống');
+});
