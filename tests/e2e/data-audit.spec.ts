@@ -30,7 +30,7 @@ test('Phân tích lỗi bảng số: chim cánh cụt có ô trống và lệch 
   await expect(audit.getByTestId('audit-missing')).toContainText('2 dòng (1 %) có ô trống');
 });
 
-test('Phân tích lỗi văn bản: bộ câu căng tin sẵn sàng, cả 8 nhóm đều tốt', async ({ page }) => {
+test('Phân tích lỗi văn bản: bộ câu căng tin sẵn sàng, cả 8 nhóm đều tốt, ghi phiếu vào Sổ tay để in', async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('lup.language', 'vi');
     window.localStorage.setItem('lup.mode', 'expert');
@@ -48,6 +48,14 @@ test('Phân tích lỗi văn bản: bộ câu căng tin sẵn sàng, cả 8 nhó
   for (const category of ['missing', 'noise', 'label', 'imbalance', 'coverage', 'shift', 'shortcut', 'leak']) {
     await expect(audit.getByTestId(`audit-${category}`)).toHaveAttribute('data-status', 'ok');
   }
+
+  // ghi phiếu vào Sổ tay: bản in sổ tay có phiếu
+  await audit.getByRole('button', { name: 'Ghi vào Sổ tay' }).click();
+  await expect(audit.getByText(/Đã ghi phiếu vào Sổ tay/)).toBeVisible();
+  await page.getByRole('link', { name: 'In sổ tay' }).click();
+  const sheet = page.getByTestId('notebook-sheet');
+  await expect(sheet.getByTestId('inquiry-data-audit')).toContainText('Sẵn sàng · Đã kiểm 8/8 nhóm');
+  await expect(sheet.getByTestId('inquiry-data-audit')).toContainText('Rò rỉ dữ liệu: Tốt');
 });
 
 for (const { type, name, sample, count, countText } of [

@@ -2455,7 +2455,8 @@
       "blank": "Blank",
       "filled": "With notes",
       "version": "Printed content"
-    }
+    },
+    "dataAudit": "Data error report"
   },
   "trials": {
     "settings": {
@@ -4094,6 +4095,12 @@
       "measuring": "Measuring pixels: {{done}} / {{total}}",
       "thumb": "Image of class “{{name}}”",
       "featureError": "Could not read image features (see the error in step 3). The report uses pixels only and skips the checks that need the model."
+    },
+    "note": {
+      "save": "Save to notebook",
+      "saved": "Report saved to the notebook. The printed notebook and the submission include it.",
+      "error": "Could not save to the notebook: {{message}}",
+      "heading": "{{verdict}} · {{measured}}"
     }
   }
 }

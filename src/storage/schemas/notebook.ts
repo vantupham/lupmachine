@@ -27,3 +27,6 @@ export const notesFileSchema = z
       .refine((notes) => new Set(notes.map((n) => n.step)).size === notes.length, 'Mỗi bước chỉ có một ghi chép'),
   })
   .strict();
+
+/** Ghi chép riêng chứa bản tóm tắt "Phân tích lỗi" dữ liệu (máy viết khi học sinh bấm "Ghi vào Sổ tay"). */
+export const DATA_AUDIT_NOTE_STEP = 'data-audit';

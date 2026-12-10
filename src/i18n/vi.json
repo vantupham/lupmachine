@@ -2455,7 +2455,8 @@
       "blank": "Bản trống",
       "filled": "Kèm ghi chép",
       "version": "Nội dung bản in"
-    }
+    },
+    "dataAudit": "Phiếu phân tích lỗi dữ liệu"
   },
   "trials": {
     "settings": {
@@ -4094,6 +4095,12 @@
       "measuring": "Đang đo điểm ảnh: {{done}} / {{total}}",
       "thumb": "Ảnh của lớp “{{name}}”",
       "featureError": "Không đọc được đặc trưng ảnh (xem lỗi ở bước 3). Phiếu chỉ dựa vào điểm ảnh, bỏ qua các kiểm tra cần mô hình."
+    },
+    "note": {
+      "save": "Ghi vào Sổ tay",
+      "saved": "Đã ghi phiếu vào Sổ tay. Bản in sổ tay và bài nộp có phiếu này.",
+      "error": "Không ghi được vào Sổ tay: {{message}}",
+      "heading": "{{verdict}} · {{measured}}"
     }
   }
 }
