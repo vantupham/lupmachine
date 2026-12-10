@@ -3919,7 +3919,8 @@
         "why_sample": "Mẫu thu hỏng hay lệch xa các mẫu khác kéo mô hình học sai.",
         "ok_sample": "Không thấy mẫu hỏng hay lệch xa.",
         "methodExpert_audio": "Đoạn có đỉnh dưới 0,01 (im lặng; từ 30 % là lỗi nặng) hoặc chạm 0,999 (vỡ tiếng). Ngoại lệ: khoảng cách tới tâm lớp vượt trung vị hơn 5 lần độ lệch tuyệt đối trung vị (lớp từ 8 mẫu). Mẫu trùng y hệt trong cùng tập.",
-        "methodExpert_pose": "Tư thế có hơn 25 % khớp tin cậy dưới 0,3. Ngoại lệ: khoảng cách tới tâm lớp vượt trung vị hơn 5 lần độ lệch tuyệt đối trung vị (lớp từ 8 mẫu). Mẫu trùng y hệt trong cùng tập."
+        "methodExpert_pose": "Tư thế có hơn 25 % khớp tin cậy dưới 0,3. Ngoại lệ: khoảng cách tới tâm lớp vượt trung vị hơn 5 lần độ lệch tuyệt đối trung vị (lớp từ 8 mẫu). Mẫu trùng y hệt trong cùng tập.",
+        "methodExpert_image": "Ảnh có độ tương phản theo ô dưới 8 (gần như một màu), độ sáng trung bình dưới 30 (quá tối) hoặc trên 240 (quá sáng). Ngoại lệ: khoảng cách tới tâm lớp trên đặc trưng MobileNet vượt trung vị hơn 5 lần độ lệch tuyệt đối trung vị (lớp từ 8 ảnh). Ảnh có dấu vân tay 256 bit lệch không quá 16 bit với ảnh cùng lớp, cùng tập."
       },
       "label": {
         "name": "Sai nhãn",
@@ -3928,7 +3929,8 @@
         "methodExpert": "Láng giềng gần nhất bỏ-một-ra trên các cột đã chuẩn hóa, k = 5. Nghi khi cả 5 láng giềng cùng thuộc một lớp khác.",
         "ok_text": "Không thấy câu nào vừa gắn nhãn này vừa gắn nhãn khác.",
         "methodExpert_text": "Chỉ bắt câu trùng nhau mà khác nhãn. Với vài chục câu, máy không phân biệt được câu gắn nhầm với câu đúng nhưng ít từ, nên không đoán thêm.",
-        "methodExpert_sample": "Láng giềng gần nhất bỏ-một-ra trên đặc trưng đã chuẩn hóa, k = 5. Nghi khi cả 5 láng giềng cùng thuộc một lớp khác (mỗi lớp cần từ 6 mẫu). Hai mẫu y hệt mà khác lớp là lỗi nặng."
+        "methodExpert_sample": "Láng giềng gần nhất bỏ-một-ra trên đặc trưng đã chuẩn hóa, k = 5. Nghi khi cả 5 láng giềng cùng thuộc một lớp khác (mỗi lớp cần từ 6 mẫu). Hai mẫu y hệt mà khác lớp là lỗi nặng.",
+        "methodExpert_image": "Láng giềng gần nhất bỏ-một-ra trên đặc trưng MobileNet (chuẩn hóa độ dài), k = 5. Nghi khi cả 5 láng giềng cùng thuộc một lớp khác (mỗi lớp cần từ 6 ảnh). Hai ảnh gần như y hệt (dấu vân tay lệch không quá 16 bit) mà khác lớp là lỗi nặng."
       },
       "imbalance": {
         "name": "Mất cân bằng",
@@ -3957,7 +3959,10 @@
         "methodExpert_text": "Cho 5 câu giống nhất đoán mỗi câu thuộc tập nào (độ chính xác cân bằng, so tập âm tiết). Từ 75 % là hai tập khác nhau rõ. Máy chưa biết câu khi dùng thật.",
         "why_sample": "Mẫu thu lúc sau khác lúc đầu thì khi dùng thật máy dễ gặp kiểu nó chưa học đủ.",
         "ok_sample": "Trong mỗi lớp, mẫu thêm trước và mẫu thêm sau giống nhau.",
-        "methodExpert_sample": "Trong mỗi lớp từ 12 mẫu, so nửa thêm trước với nửa thêm sau trên từng đặc trưng: thống kê t từ 8 và chênh lệch từ 1 độ lệch chuẩn là khác rõ. Tập Huấn luyện / Kiểm tra chia ngẫu nhiên nên không so."
+        "methodExpert_sample": "Trong mỗi lớp từ 12 mẫu, so nửa thêm trước với nửa thêm sau trên từng đặc trưng: thống kê t từ 8 và chênh lệch từ 1 độ lệch chuẩn là khác rõ. Tập Huấn luyện / Kiểm tra chia ngẫu nhiên nên không so.",
+        "why_image": "Ảnh Kiểm tra chụp khác ảnh Huấn luyện thì điểm không phản ánh đúng khả năng thật.",
+        "ok_image": "Ảnh Huấn luyện và ảnh Kiểm tra giống nhau.",
+        "methodExpert_image": "Cho 5 ảnh giống nhất (cosine trên đặc trưng MobileNet) đoán mỗi ảnh thuộc tập nào (độ chính xác cân bằng; cần từ 10 ảnh Kiểm tra). Từ 75 % là hai tập khác nhau rõ."
       },
       "shortcut": {
         "name": "Tín hiệu giả",
@@ -3968,7 +3973,8 @@
         "methodExpert_text": "Một âm tiết có trong từ 60 % câu của một lớp (lớp từ 8 câu) và không có ở lớp khác. Tên nhãn nằm trong câu được báo riêng.",
         "ok_sample": "Không thấy dấu hiệu tình cờ nào đoán được lớp.",
         "methodExpert_audio": "Nguồn mẫu, và độ to (dB) mỗi đoạn chia 10 khoảng: một mình đoán đúng lớp từ 90 % và hơn đoán theo lớp đông nhất từ 25 điểm.",
-        "methodExpert_pose": "Nguồn mẫu, và số khớp bị khuất (mô hình nhận số 0 ở các khớp này): một mình đoán đúng lớp từ 90 % và hơn đoán theo lớp đông nhất từ 25 điểm."
+        "methodExpert_pose": "Nguồn mẫu, và số khớp bị khuất (mô hình nhận số 0 ở các khớp này): một mình đoán đúng lớp từ 90 % và hơn đoán theo lớp đông nhất từ 25 điểm.",
+        "methodExpert_image": "Nguồn ảnh (chụp, tải lên hay ảnh có sẵn), và độ sáng phần viền ảnh chia 10 khoảng: một mình đoán đúng lớp từ 90 % và hơn đoán theo lớp đông nhất từ 25 điểm (cần từ 30 ảnh)."
       },
       "leak": {
         "name": "Rò rỉ dữ liệu",
@@ -3978,7 +3984,8 @@
         "ok_text": "Không thấy câu trùng hay gần như chép lại giữa hai tập.",
         "methodExpert_text": "Câu Kiểm tra trùng câu Huấn luyện cùng nhãn (từ 10 % là lỗi nặng), hoặc giống từ 85 % (so tập âm tiết).",
         "ok_sample": "Không thấy mẫu trùng hay gần như y hệt giữa hai tập.",
-        "methodExpert_sample": "Mẫu Kiểm tra trùng y hệt, hoặc cách mẫu Huấn luyện gần nhất dưới 6 % khoảng cách thường gặp giữa hai mẫu (từ 10 % mẫu Kiểm tra là lỗi nặng)."
+        "methodExpert_sample": "Mẫu Kiểm tra trùng y hệt, hoặc cách mẫu Huấn luyện gần nhất dưới 6 % khoảng cách thường gặp giữa hai mẫu (từ 10 % mẫu Kiểm tra là lỗi nặng).",
+        "methodExpert_image": "Ảnh Kiểm tra có dấu vân tay 256 bit lệch không quá 16 bit với một ảnh Huấn luyện cùng lớp (từ 10 % ảnh Kiểm tra là lỗi nặng)."
       }
     },
     "findings": {
@@ -4033,7 +4040,15 @@
       "silent-clips": "{{count}} đoạn gần như im lặng.",
       "clipped-clips": "{{count}} đoạn bị vỡ tiếng (âm chạm mức tối đa).",
       "unusable-poses": "{{count}} mẫu không thấy rõ các khớp làm mốc (vai và hông, hoặc cổ tay) nên bị bỏ.",
-      "missing-joints": "{{count}} tư thế có hơn {{percent}} % khớp không thấy rõ."
+      "missing-joints": "{{count}} tư thế có hơn {{percent}} % khớp không thấy rõ.",
+      "flat-images": "{{count}} ảnh gần như một màu (trơn, mờ hẳn hoặc chụp hỏng).",
+      "dark-images": "{{count}} ảnh quá tối, khó thấy vật.",
+      "bright-images": "{{count}} ảnh quá sáng, gần như trắng xóa.",
+      "repeated-images": "{{count}} ảnh gần như y hệt một ảnh cùng lớp trong cùng tập.",
+      "conflict-images": "{{count}} cặp ảnh gần như y hệt nhau nhưng gắn lớp khác nhau.",
+      "duplicate-images-across": "{{count}} trên {{test}} ảnh Kiểm tra gần như y hệt một ảnh Huấn luyện.",
+      "background-predicts": "Chỉ nhìn độ sáng phần viền ảnh (nền) đã đoán đúng lớp {{percent}} %. Máy có thể học theo nền chứ không theo vật.",
+      "split-differs_image": "Máy phân biệt ảnh Huấn luyện với ảnh Kiểm tra đúng {{percent}} %, hai tập khác nhau rõ (khác chỗ chụp, khác ánh sáng…)."
     },
     "na": {
       "regression": "Bài toán dự đoán số không có lớp để so.",
@@ -4044,7 +4059,9 @@
       "not-prepared_text": "Chưa đủ câu hoặc chưa đủ 2 lớp để chia Huấn luyện và Kiểm tra.",
       "few-per-class_sample": "Cần ít nhất {{minimum}} mẫu mỗi lớp.",
       "few-per-class-order": "Cần ít nhất {{minimum}} mẫu trong một lớp để so mẫu thêm trước với mẫu thêm sau.",
-      "not-prepared_sample": "Chưa đủ mẫu hoặc chưa đủ 2 lớp để chia Huấn luyện và Kiểm tra."
+      "not-prepared_sample": "Chưa đủ mẫu hoặc chưa đủ 2 lớp để chia Huấn luyện và Kiểm tra.",
+      "few-test_image": "Cần ít nhất {{minimum}} ảnh Kiểm tra.",
+      "not-prepared_image": "Chưa có đặc trưng ảnh cho ít nhất 2 lớp (mô hình chưa tải được hoặc chưa có ảnh)."
     },
     "tabular": {
       "row": "Dòng {{row}}",
@@ -4070,6 +4087,13 @@
       "deleted": "Đã xóa mẫu. Phân tích lại để xem kết quả mới.",
       "gone": "Mẫu này đã bị xóa.",
       "play": "Nghe một đoạn của lớp “{{name}}”"
+    },
+    "image": {
+      "loadingModel": "Đang tải mô hình nhìn ảnh…",
+      "extracting": "Đang đọc đặc trưng ảnh: {{done}} / {{total}}",
+      "measuring": "Đang đo điểm ảnh: {{done}} / {{total}}",
+      "thumb": "Ảnh của lớp “{{name}}”",
+      "featureError": "Không đọc được đặc trưng ảnh (xem lỗi ở bước 3). Phiếu chỉ dựa vào điểm ảnh, bỏ qua các kiểm tra cần mô hình."
     }
   }
 }

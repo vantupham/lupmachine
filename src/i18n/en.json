@@ -3919,7 +3919,8 @@
         "why_sample": "Broken recordings or samples far from the others pull the model the wrong way.",
         "ok_sample": "No broken or far-off samples found.",
         "methodExpert_audio": "Clips peaking below 0.01 (silent; 30 %+ is serious) or reaching 0.999 (distorted). Outliers: distance to the class centre more than 5 median absolute deviations above the median (classes with 8+ samples). Exact copies within one set.",
-        "methodExpert_pose": "Poses with more than 25 % of joints below 0.3 confidence. Outliers: distance to the class centre more than 5 median absolute deviations above the median (classes with 8+ samples). Exact copies within one set."
+        "methodExpert_pose": "Poses with more than 25 % of joints below 0.3 confidence. Outliers: distance to the class centre more than 5 median absolute deviations above the median (classes with 8+ samples). Exact copies within one set.",
+        "methodExpert_image": "Images with block contrast below 8 (almost one colour), mean brightness below 30 (too dark) or above 240 (too bright). Outliers: distance to the class centre on MobileNet features more than 5 median absolute deviations above the median (classes with 8+ images). Images whose 256-bit fingerprint is within 16 bits of another image of the same class and set."
       },
       "label": {
         "name": "Wrong labels",
@@ -3928,7 +3929,8 @@
         "methodExpert": "Leave-one-out nearest neighbours on the scaled columns, k = 5. Suspected when all 5 neighbours share one other class.",
         "ok_text": "No sentence carries two different labels.",
         "methodExpert_text": "Only catches identical sentences with different labels. With a few dozen sentences the machine cannot tell a mislabelled sentence from a correct one with few words, so it does not guess further.",
-        "methodExpert_sample": "Leave-one-out nearest neighbours on standardised features, k = 5. Suspect when all 5 neighbours share another class (needs 6+ samples per class). Identical samples with different classes are serious."
+        "methodExpert_sample": "Leave-one-out nearest neighbours on standardised features, k = 5. Suspect when all 5 neighbours share another class (needs 6+ samples per class). Identical samples with different classes are serious.",
+        "methodExpert_image": "Leave-one-out nearest neighbours on MobileNet features (length-normalised), k = 5. Suspect when all 5 neighbours share another class (needs 6+ images per class). Near-identical images (fingerprints within 16 bits) with different classes are serious."
       },
       "imbalance": {
         "name": "Imbalance",
@@ -3957,7 +3959,10 @@
         "methodExpert_text": "The 5 most similar sentences guess which set each sentence is in (balanced accuracy, by syllable sets). 75 % or more means the sets clearly differ. Real-use sentences are unknown to the machine.",
         "why_sample": "If later samples differ from earlier ones, in real use the machine easily meets a kind it has not learned enough.",
         "ok_sample": "In every class, earlier and later samples look alike.",
-        "methodExpert_sample": "In each class with 12+ samples, compares the earlier half with the later half on every feature: t ≥ 8 and a difference of at least 1 standard deviation is a clear change. Training / Test are split at random, so they are not compared."
+        "methodExpert_sample": "In each class with 12+ samples, compares the earlier half with the later half on every feature: t ≥ 8 and a difference of at least 1 standard deviation is a clear change. Training / Test are split at random, so they are not compared.",
+        "why_image": "If Test photos are taken differently from Training photos, the score does not show real ability.",
+        "ok_image": "Training and Test images look alike.",
+        "methodExpert_image": "The 5 most similar images (cosine on MobileNet features) guess which set each image is in (balanced accuracy; needs 10+ Test images). 75 % or more means the sets clearly differ."
       },
       "shortcut": {
         "name": "Spurious signals",
@@ -3968,7 +3973,8 @@
         "methodExpert_text": "A syllable in 60 % or more of one class's sentences (classes with 8 or more) and in no other class. The label name inside sentences is reported separately.",
         "ok_sample": "No accidental cue predicts the class.",
         "methodExpert_audio": "Sample source, and each clip’s loudness (dB) in 10 bins: alone predicts the class 90 %+ of the time and beats guessing the largest class by 25+ points.",
-        "methodExpert_pose": "Sample source, and the number of hidden joints (the model gets 0 for them): alone predicts the class 90 %+ of the time and beats guessing the largest class by 25+ points."
+        "methodExpert_pose": "Sample source, and the number of hidden joints (the model gets 0 for them): alone predicts the class 90 %+ of the time and beats guessing the largest class by 25+ points.",
+        "methodExpert_image": "Image source (captured, uploaded or built-in), and the brightness of the image border in 10 bins: alone predicts the class 90 %+ of the time and beats guessing the largest class by 25+ points (needs 30+ images)."
       },
       "leak": {
         "name": "Data leakage",
@@ -3978,7 +3984,8 @@
         "ok_text": "No identical or near-copied sentences across the sets.",
         "methodExpert_text": "Test sentences identical to a Training sentence with the same label (10 % or more is serious), or 85 % alike (by syllable sets).",
         "ok_sample": "No identical or near-identical samples across the two sets.",
-        "methodExpert_sample": "Test samples identical to, or closer to the nearest Training sample than 6 % of the usual distance between two samples (10 %+ of Test samples is serious)."
+        "methodExpert_sample": "Test samples identical to, or closer to the nearest Training sample than 6 % of the usual distance between two samples (10 %+ of Test samples is serious).",
+        "methodExpert_image": "Test images whose 256-bit fingerprint is within 16 bits of a Training image of the same class (10 %+ of Test images is serious)."
       }
     },
     "findings": {
@@ -4033,7 +4040,15 @@
       "silent-clips": "{{count}} clips are almost silent.",
       "clipped-clips": "{{count}} clips are distorted (the sound hits the maximum level).",
       "unusable-poses": "{{count}} samples do not clearly show the anchor joints (shoulders and hips, or the wrist), so they are dropped.",
-      "missing-joints": "{{count}} poses have more than {{percent}} % of joints not clearly visible."
+      "missing-joints": "{{count}} poses have more than {{percent}} % of joints not clearly visible.",
+      "flat-images": "{{count}} images are almost a single colour (blank, heavily blurred or broken).",
+      "dark-images": "{{count}} images are too dark to see the object.",
+      "bright-images": "{{count}} images are too bright, almost white.",
+      "repeated-images": "{{count}} images are near copies of an image of the same class in the same set.",
+      "conflict-images": "{{count}} pairs of near-identical images have different classes.",
+      "duplicate-images-across": "{{count}} of {{test}} Test images are near copies of a Training image.",
+      "background-predicts": "The brightness of the image border (the background) alone predicts the class {{percent}} % of the time. The machine may learn the background, not the object.",
+      "split-differs_image": "The machine tells Training images from Test images {{percent}} % of the time, so the sets clearly differ (another place, other lighting…)."
     },
     "na": {
       "regression": "Number prediction has no classes to compare.",
@@ -4044,7 +4059,9 @@
       "not-prepared_text": "Not enough sentences or classes yet to split into Training and Test.",
       "few-per-class_sample": "Needs at least {{minimum}} samples per class.",
       "few-per-class-order": "Needs at least {{minimum}} samples in a class to compare earlier and later samples.",
-      "not-prepared_sample": "Not enough samples or classes yet to split into Training and Test."
+      "not-prepared_sample": "Not enough samples or classes yet to split into Training and Test.",
+      "few-test_image": "Needs at least {{minimum}} Test images.",
+      "not-prepared_image": "No image features for at least 2 classes yet (the model could not load, or there are no images)."
     },
     "tabular": {
       "row": "Row {{row}}",
@@ -4070,6 +4087,13 @@
       "deleted": "Sample deleted. Run the analysis again to see the new result.",
       "gone": "This sample has been deleted.",
       "play": "Play a clip of class “{{name}}”"
+    },
+    "image": {
+      "loadingModel": "Loading the image model…",
+      "extracting": "Reading image features: {{done}} / {{total}}",
+      "measuring": "Measuring pixels: {{done}} / {{total}}",
+      "thumb": "Image of class “{{name}}”",
+      "featureError": "Could not read image features (see the error in step 3). The report uses pixels only and skips the checks that need the model."
     }
   }
 }

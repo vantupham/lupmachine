@@ -22,7 +22,10 @@ import { decodeStoredImage, videoFrameToStoredImage } from './image-codec.browse
 import { ModelLab } from './lab/ModelLab';
 import { ImageLabProvider } from './lab/ImageLabContext';
 import { QuickWorkspace } from './quick/QuickWorkspace';
-import { useModeSwitch } from '@/ui/mode-store';
+import { useModeStore, useModeSwitch } from '@/ui/mode-store';
+import { useDataAudit } from '@/features/data-audit/useDataAudit';
+import { ImageDataAudit } from './ImageDataAudit';
+import { useImageAuditPrep } from './useImageAuditPrep';
 import { StepDetails } from '@/features/studio/StepDetails';
 import { Plus } from '@/ui/icons';
 import { NotebookPrintLink } from '@/features/notebook/NotebookPrintLink';
@@ -219,15 +222,19 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
       });
     })().catch(logActionError));
 
-  const deleteSample = (sample: SampleRecord, ask = false) =>
-    void (async () => {
-      const isConfirmed = sample.split === 'test' ? await confirmTestChange(sample, 'leakDelete') : !ask || window.confirm(t('project.improve.confirmDelete'));
-      if (!isConfirmed) return;
-      await run(async () => {
-        await dataset.deleteSample(sample.id);
-        return null;
-      });
-    })().catch(logActionError);
+  /** Xóa một ảnh (hỏi lại khi cần); trả về true nếu đã xóa. */
+  const removeSample = async (sample: SampleRecord, ask = false): Promise<boolean> => {
+    const isConfirmed = sample.split === 'test' ? await confirmTestChange(sample, 'leakDelete') : !ask || window.confirm(t('project.improve.confirmDelete'));
+    if (!isConfirmed) return false;
+    let isDeleted = false;
+    await run(async () => {
+      await dataset.deleteSample(sample.id);
+      isDeleted = true;
+      return null;
+    });
+    return isDeleted;
+  };
+  const deleteSample = (sample: SampleRecord, ask = false) => void removeSample(sample, ask).catch(logActionError);
   /** Xóa từ lưới ảnh bước 1 (không hỏi lại, trừ ảnh Kiểm tra). Danh tính cố định cho các ô ảnh đã memo. */
   const deleteSampleFromGrid = useStableCallback((sample: SampleRecord) => deleteSample(sample));
 
@@ -239,6 +246,24 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
     upload: (cls, files) => void upload(cls, files, 'train').catch(logActionError),
     deleteSample: (sample) => deleteSample(sample, true),
   };
+
+  const audit = useDataAudit([classes, samples]);
+  const auditPrep = useImageAuditPrep();
+  const isExpert = useModeStore((s) => s.mode) === 'expert';
+  /** Phiếu "Phân tích lỗi": ở khối làm nhanh (Khám phá) hoặc ở bước 1 (Chuyên sâu), chung một kết quả. */
+  const auditPanel = (idPrefix: string) => (
+    <ImageDataAudit
+      idPrefix={idPrefix}
+      audit={audit}
+      prep={auditPrep}
+      classes={classes}
+      samples={samples}
+      onDelete={async (id) => {
+        const sample = samples.find((s) => s.id === id);
+        return sample ? removeSample(sample) : false;
+      }}
+    />
+  );
 
   const inspectingClass = inspecting ? classes.find((c) => c.id === inspecting.classId) : undefined;
 
@@ -275,6 +300,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
 
       <StepDetails
         quick={
+          <>
           <QuickWorkspace
             classes={classes}
             samples={samples}
@@ -289,6 +315,8 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
             isCapturing={webcam !== null}
             pending={pending}
           />
+          {auditPanel('image-quick-audit')}
+          </>
         }
       >
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -338,6 +366,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
               onDeleteSample={deleteSampleFromGrid}
             />
           ))}
+          {isExpert && auditPanel('image-audit')}
           <StepNotebook step="data" />
         </section>
         <QualityPanel classes={classes} counts={counts} />

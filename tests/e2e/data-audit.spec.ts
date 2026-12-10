@@ -72,3 +72,23 @@ for (const { type, name, sample, count, countText } of [
     await expect(audit.getByTestId('audit-leak')).toHaveAttribute('data-status', 'ok');
   });
 }
+
+test('Phân tích lỗi ảnh: bộ hoa thật sẵn sàng, tự trích đặc trưng, kiểm đủ 8 nhóm', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => {
+    window.localStorage.setItem('lup.language', 'vi');
+    window.localStorage.setItem('lup.mode', 'expert');
+  });
+  await page.goto('./studio');
+  const photos = page.getByRole('list', { name: 'Ảnh thật (giấy phép mở)' });
+  await photos.getByRole('listitem').filter({ hasText: 'Hoa cúc, hướng dương hay hoa hồng?' }).getByRole('button', { name: 'Tạo dự án mẫu' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Hoa cúc, hướng dương hay hoa hồng?' })).toBeVisible({ timeout: 30_000 });
+
+  const audit = page.getByTestId('data-audit');
+  await audit.getByRole('button', { name: 'Phân tích lỗi' }).click();
+  await expect(audit.getByTestId('audit-verdict')).toHaveText('Sẵn sàng', { timeout: 120_000 });
+  await expect(audit.getByText('Đã kiểm 8/8 nhóm')).toBeVisible();
+  await expect(audit.getByTestId('audit-leak')).toHaveAttribute('data-status', 'ok');
+  // đặc trưng vừa trích dùng chung với bước 3
+  await expect(page.getByText('Tất cả ảnh đã có vector đặc trưng.')).toBeVisible();
+});
