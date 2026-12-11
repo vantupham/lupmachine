@@ -15,6 +15,7 @@ import { StepNotebook } from '@/features/notebook/StepNotebook';
 import { StepIntro } from '@/features/studio/StepIntro';
 import { TermText } from '@/ui/term/TermText';
 import { FormulaDetails } from '@/ui/FormulaDetails';
+import { ModePanel } from '@/features/studio/vector/ModePanel';
 
 import { DEFAULT_TRAIN_OPTIONS } from './train-defaults';
 /** Cả lượt phát lại kéo dài chừng này (ms), mỗi epoch không nhanh hơn / chậm hơn giới hạn dưới đây. */
@@ -54,8 +55,10 @@ interface TrainSectionProps {
   readonly afterResult?: ReactNode;
   /** Bản đồ trọng số theo epoch (có ngay khi có epoch đầu tiên). */
   readonly weightMap?: ReactNode;
-  /** Khung "Một bước học" (sau khi huấn luyện xong). */
+  /** Khung "Một bước học" (có từ epoch 1; ẩn khi đang chạy liền một mạch). */
   readonly stepExplorer?: ReactNode;
+  /** Ảnh đang chọn được đoán ra sao ở từng epoch (chạy theo thanh phát lại). */
+  readonly epochPrediction?: ReactNode;
   /** Khung "Mã Python" của bước (đặt cuối bước, trước Sổ tay). */
   readonly codeTrace?: ReactNode;
 }
@@ -159,8 +162,14 @@ export function TrainSection(props: TrainSectionProps) {
       {props.guessResult && <GuessResult {...props.guessResult} />}
       {!isActive && props.afterResult}
       {snapshots.length > 0 && <Charts {...props} />}
+      {snapshots.length > 0 && props.epochPrediction}
       {snapshots.length > 0 && props.weightMap && <FormulaDetails summary={t('formula.weightMap')}>{props.weightMap}</FormulaDetails>}
-      {!isActive && props.stepExplorer && <FormulaDetails summary={t('formula.stepExplorer')}>{props.stepExplorer}</FormulaDetails>}
+      {/* giữ nguyên khung khi đang chạy (chỉ ẩn đi) để không mất epoch, lô, chặng em đang xem */}
+      {props.stepExplorer && (
+        <div hidden={status === 'running'}>
+          <ModePanel title={t('formula.stepExplorer')} testId="step-explorer-panel">{props.stepExplorer}</ModePanel>
+        </div>
+      )}
       {props.codeTrace}
       <StepNotebook step="train" />
     </section>

@@ -1080,9 +1080,17 @@
       "pythonLine": "Mã Python dòng {{n}}:",
       "autoplay": "Tự chạy các chặng",
       "autoplayStop": "Dừng",
-      "inputTop": "{{n}} số lớn nhất trong 1280 số (cột cao: số lớn). Có {{zeros}} số bằng 0.",
       "shiftNote": "Xác suất mỗi lớp của ảnh này trước (vạch) và sau bước cập nhật (thanh):",
-      "adamNote": "Bước đầu, Adam dịch mỗi trọng số gần bằng tốc độ học nên các thanh gần bằng nhau. Về sau bước dịch nhỏ dần."
+      "adamNote": "Bước đầu, Adam dịch mỗi trọng số gần bằng tốc độ học nên các thanh gần bằng nhau. Về sau bước dịch nhỏ dần.",
+      "inputCell": "Ô {{n}} = {{value}}",
+      "inputStrip": "Lưới 64 cột: ô càng đậm thì số càng lớn. Có {{zeros}} số bằng 0. Bấm vào lưới để đọc một ô.",
+      "productsLabel": "Các tích W·x lớn nhất của {{cls}}",
+      "productCell": "ô {{n}}",
+      "weightCell": "W[{{k}}, {{n}}]",
+      "changesLabel": "{{n}} trọng số của {{cls}} đổi nhiều nhất",
+      "weightsBefore": "Trước khi cập nhật",
+      "weightsAfter": "Sau khi cập nhật",
+      "productTag": "W·x"
     },
     "weightMap": {
       "title": "Trọng số của tầng Dense (epoch {{epoch}})",
@@ -4316,6 +4324,15 @@
       "needFeatures": "Ảnh này chưa thành vector. Bấm nút biến ảnh thành số ở Bước 3.",
       "untrainedNote": "Chưa học: đây là trọng số ngẫu nhiên lúc đầu, nên xác suất lúc này chỉ là đoán bừa.",
       "epochNote": "Trọng số ở epoch {{epoch}}. Kéo thanh phát lại để xem xác suất đổi theo."
+    },
+    "epoch": {
+      "title": "Ảnh này được đoán ra sao qua từng epoch",
+      "right": "Epoch {{epoch}}: máy đoán đúng là {{guess}} ({{p}}%).",
+      "wrong": "Epoch {{epoch}}: máy đoán {{guess}} ({{p}}%), nhưng ảnh là {{cls}} ({{pTrue}}%).",
+      "settled": "Từ epoch {{epoch}}, máy luôn đoán đúng ảnh này là {{cls}}.",
+      "neverSettled": "Tới epoch cuối, máy vẫn chưa đoán đúng ảnh này là {{cls}}.",
+      "chart": "Xác suất của {{cls}} (%)",
+      "note": "Đổi ảnh ở sơ đồ mạng phía trên. Kéo thanh phát lại để xem từng epoch."
     }
   }
 }

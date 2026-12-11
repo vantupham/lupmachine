@@ -1080,9 +1080,17 @@
       "pythonLine": "Python code line {{n}}:",
       "autoplay": "Play the stages",
       "autoplayStop": "Stop",
-      "inputTop": "The {{n}} largest of 1280 numbers (tall bar: large number). {{zeros}} numbers are 0.",
       "shiftNote": "Probability of each class for this image before (line) and after the update (bar):",
-      "adamNote": "In the first steps, Adam moves each weight by about the learning rate, so bars are nearly equal. Later the steps shrink."
+      "adamNote": "In the first steps, Adam moves each weight by about the learning rate, so bars are nearly equal. Later the steps shrink.",
+      "inputCell": "Cell {{n}} = {{value}}",
+      "inputStrip": "Grid of 64 columns: the darker the cell, the larger the number. {{zeros}} numbers are 0. Click the grid to read a cell.",
+      "productsLabel": "Largest W·x products for {{cls}}",
+      "productCell": "cell {{n}}",
+      "weightCell": "W[{{k}}, {{n}}]",
+      "changesLabel": "The {{n}} weights of {{cls}} that changed most",
+      "weightsBefore": "Before the update",
+      "weightsAfter": "After the update",
+      "productTag": "W·x"
     },
     "weightMap": {
       "title": "Weights of the Dense layer (epoch {{epoch}})",
@@ -4316,6 +4324,15 @@
       "needFeatures": "This image is not a vector yet. Click the turn-images-into-numbers button in Step 3.",
       "untrainedNote": "Not trained: these are the random starting weights, so the probabilities are just a guess.",
       "epochNote": "Weights at epoch {{epoch}}. Drag the replay slider to watch the probabilities change."
+    },
+    "epoch": {
+      "title": "How this image is guessed at each epoch",
+      "right": "Epoch {{epoch}}: the machine correctly guesses {{guess}} ({{p}}%).",
+      "wrong": "Epoch {{epoch}}: the machine guesses {{guess}} ({{p}}%), but the image is {{cls}} ({{pTrue}}%).",
+      "settled": "From epoch {{epoch}} on, the machine always guesses this image correctly as {{cls}}.",
+      "neverSettled": "By the last epoch, the machine still does not guess this image correctly as {{cls}}.",
+      "chart": "Probability of {{cls}} (%)",
+      "note": "Change the image in the network diagram above. Drag the replay slider to see each epoch."
     }
   }
 }

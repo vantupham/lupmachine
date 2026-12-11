@@ -11,14 +11,18 @@ import { maxAbs, rankOrder } from '@/core/ml/weight-stats';
 import { usePlayback } from '@/ui/usePlayback';
 import { useModeStore } from '@/ui/mode-store';
 import { useObjectUrl } from '../useObjectUrl';
-import { ClassBars, POSITIVE } from './step-visuals';
+import { ClassBars } from './step-visuals';
 import { ProbaShift, STAGES, StepFlow, type Stage } from './StepFlow';
 import { WeightProfile } from './WeightProfile';
+import { VectorStrip } from './VectorStrip';
+import { VectorCells } from '@/features/studio/vector/VectorCells';
+import { formatReadable } from '@/features/studio/vector/format';
+import { topWeightChanges } from '@/core/train-steps/epoch-prediction';
 
 /** Tự chạy: mỗi chặng dừng chừng này (ms). */
 const AUTOPLAY_STEP_MS = 2200;
-/** Số con số lớn nhất của vector ảnh hiện ở chặng 1. */
-const TOP_VALUES = 32;
+/** Số tích W·x lớn nhất (chặng 2) và số trọng số đổi nhiều nhất (chặng 6) viết ra thành ô. */
+const SHOWN_CELLS = 6;
 /** Dòng tương ứng trong softmax_train.py (khung "Mã Python" ngay bên dưới). */
 const PYTHON_ANCHOR: Record<Stage, string> = {
   input: 'X, y = X_train[batch]',
@@ -78,7 +82,7 @@ export function TrainStepExplorer(props: TrainStepExplorerProps) {
       </div>
       <BatchPicker replay={replay} samples={props.samples} position={pos} onPick={setPosition} />
       <StepFlow stage={stage} onPick={setStage} step={step} sample={sample} />
-      <StageView stage={STAGES[stage]!} step={step} replay={replay} classes={props.classes} options={options} />
+      <StageView stage={STAGES[stage]!} step={step} replay={replay} classes={props.classes} options={options} sample={sample} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-ghost" onClick={autoplay.toggle} aria-pressed={autoplay.isPlaying}>
           {autoplay.isPlaying ? <Pause /> : <Play />} {t(autoplay.isPlaying ? 'project.trainStep.autoplayStop' : 'project.trainStep.autoplay')}
@@ -121,9 +125,10 @@ interface StageViewProps {
   readonly replay: ReplayedBatch;
   readonly classes: readonly ClassRecord[];
   readonly options: TrainOptions;
+  readonly sample: SampleRecord;
 }
 
-function StageView({ stage, step, replay, classes, options }: StageViewProps) {
+function StageView({ stage, step, replay, classes, options, sample }: StageViewProps) {
   const { t, i18n } = useTranslation();
   const mode = useModeStore((s) => s.mode);
   const names = classes.map((c) => c.name);
@@ -134,13 +139,14 @@ function StageView({ stage, step, replay, classes, options }: StageViewProps) {
     input: (
       <>
         <p>{t('project.trainStep.inputText', { cls: trueName })}</p>
-        <TopValues vector={step.x} />
+        <InputVector key={sample.id} sample={sample} vector={step.x} />
       </>
     ),
     logits: (
       <>
         <p>{t('project.trainStep.logitsText')}</p>
         <ClassBars classNames={names} values={step.logits} signed highlight={step.label} testId="step-logits" />
+        <TopProducts step={step} replay={replay} cls={trueName} />
         {mode === 'expert' && (
           <p className="font-mono text-xs">
             {t('project.trainStep.topTerms', { cls: trueName })}{' '}
@@ -172,6 +178,7 @@ function StageView({ stage, step, replay, classes, options }: StageViewProps) {
       <>
         <p>{t('project.trainStep.updateText', { cls: trueName, lr: options.learningRate.toLocaleString(i18n.language, { maximumSignificantDigits: 6 }) })}</p>
         <WeightProfile values={step.deltaRow} order={rankOrder(step.deltaRow)} scale={maxAbs(step.deltaRow)} label={t('project.trainStep.deltaLabel', { cls: trueName })} testId="step-delta" />
+        <WeightChanges step={step} replay={replay} cls={trueName} />
         <p className="text-xs text-muted">{t('project.trainStep.adamNote')}</p>
         <p className="text-xs text-muted">{t('project.trainStep.shiftNote')}</p>
         <ProbaShift classNames={names} before={step.proba} after={step.probaAfter} highlight={step.label} />
@@ -197,36 +204,56 @@ function StageView({ stage, step, replay, classes, options }: StageViewProps) {
   );
 }
 
-/** Chặng 1: 32 số lớn nhất của vector ảnh (cột cao = số lớn), và đếm số bằng 0 trong 1280 số. */
-function TopValues({ vector }: { readonly vector: Float32Array }) {
+/** Chặng 1: ảnh và lưới 1.280 số của nó (như Bước 3); bấm vào lưới để đọc một ô. */
+function InputVector({ sample, vector }: { readonly sample: SampleRecord; readonly vector: Float32Array }) {
   const { t, i18n } = useTranslation();
-  const order = rankOrder(vector).slice(0, TOP_VALUES);
-  const max = Math.max(1e-12, vector[order[0]!]!);
+  const url = useObjectUrl(sample.image);
+  const [picked, setPicked] = useState(() => rankOrder(vector)[0] ?? 0);
   const zeros = vector.reduce((n, v) => (v === 0 ? n + 1 : n), 0);
-  const fmt = (v: number) => v.toLocaleString(i18n.language, { maximumFractionDigits: 3 });
-  const W = 640;
-  const H = 96;
-  const slot = W / TOP_VALUES;
   return (
-    <figure>
-      <svg viewBox={`0 0 ${W} ${H + 14}`} className="h-auto w-full max-w-2xl" role="img" aria-label={t('project.trainStep.vector')} data-testid="step-input-top">
-        {order.map((j, r) => {
-          const h = (vector[j]! / max) * (H - 4);
-          return (
-            <g key={j}>
-              <title>{`x[${j}] = ${fmt(vector[j]!)}`}</title>
-              <rect x={r * slot + 2} y={H - h} width={slot - 4} height={Math.max(0.5, h)} rx={1.5} fill={POSITIVE} fillOpacity={0.35 + 0.65 * (vector[j]! / max)} />
-              {r % 4 === 0 && (
-                <text x={r * slot + slot / 2} y={H + 11} textAnchor="middle" className="fill-muted font-mono text-[9px]">
-                  #{j}
-                </text>
-              )}
-            </g>
-          );
-        })}
-      </svg>
-      <figcaption className="text-xs text-muted">{t('project.trainStep.inputTop', { n: TOP_VALUES, zeros })}</figcaption>
-    </figure>
+    <div className="grid items-start gap-3 sm:grid-cols-[auto_1fr]">
+      <img src={url} alt="" width={96} height={96} className="h-24 w-24 rounded-sm border border-rule object-cover" />
+      <div className="space-y-1">
+        <VectorStrip vector={vector} start={picked} windowSize={1} onPick={setPicked} label={t('project.trainStep.vector')} />
+        <p className="font-mono text-xs" data-testid="step-input-cell">
+          {t('project.trainStep.inputCell', { n: (picked + 1).toLocaleString(i18n.language), value: formatReadable(vector[picked] ?? 0, i18n.language, 3) })}
+        </p>
+        <p className="text-xs text-muted">{t('project.trainStep.inputStrip', { zeros: zeros.toLocaleString(i18n.language) })}</p>
+      </div>
+    </div>
   );
 }
 
+/** Chặng 2: các tích W·x lớn nhất của lớp đúng bay vào hàng (số thật của lô đang xem). */
+function TopProducts({ step, replay, cls }: { readonly step: SampleStep; readonly replay: ReplayedBatch; readonly cls: string }) {
+  const { t } = useTranslation();
+  const top = topContributions(replay.before, step.x, step.label, SHOWN_CELLS);
+  return (
+    <div className="space-y-1">
+      <p className="text-xs text-muted">{t('project.trainStep.productsLabel', { cls })}</p>
+      <VectorCells
+        fly
+        digits={3}
+        label={t('project.trainStep.productsLabel', { cls })}
+        cells={top.map((c) => ({ value: c.value, label: t('project.trainStep.productTag') }))}
+        caption={(n) => t('project.trainStep.productCell', { n: (top[n - 1]?.index ?? 0) + 1 })}
+      />
+    </div>
+  );
+}
+
+/** Chặng 6: vài trọng số của lớp đúng đổi nhiều nhất, hàng trước và hàng sau bước cập nhật. */
+function WeightChanges({ step, replay, cls }: { readonly step: SampleStep; readonly replay: ReplayedBatch; readonly cls: string }) {
+  const { t } = useTranslation();
+  const changes = topWeightChanges(replay.before, step.deltaRow, step.label, SHOWN_CELLS);
+  const caption = (n: number) => t('project.trainStep.weightCell', { k: step.label + 1, n: (changes[n - 1]?.index ?? 0) + 1 });
+  return (
+    <div className="space-y-2" data-testid="step-weight-changes">
+      <p className="text-xs text-muted">{t('project.trainStep.changesLabel', { n: changes.length, cls })}</p>
+      <p className="text-xs font-medium">{t('project.trainStep.weightsBefore')}</p>
+      <VectorCells digits={4} label={t('project.trainStep.weightsBefore')} cells={changes.map((c) => ({ value: c.before }))} caption={caption} />
+      <p className="text-xs font-medium">{t('project.trainStep.weightsAfter')}</p>
+      <VectorCells fly digits={4} label={t('project.trainStep.weightsAfter')} cells={changes.map((c) => ({ value: c.after }))} caption={caption} />
+    </div>
+  );
+}
