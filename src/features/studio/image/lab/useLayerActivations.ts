@@ -14,11 +14,12 @@ export type LayersState =
 const LAYER_NAMES = FEATURE_MAP_LAYERS.map((l) => l.name);
 
 /** Kích hoạt các tầng CNN của một ảnh — một lượt chạy mô hình, chỉ khi người dùng mở trình xem. */
-export function useLayerActivations(sample: SampleRecord): { state: LayersState; load: () => void } {
+export function useLayerActivations(sample: SampleRecord | undefined): { state: LayersState; load: () => void } {
   const [state, setState] = useState<{ id: string; value: LayersState } | null>(null);
   const token = useRef(0);
 
   const load = useCallback(() => {
+    if (!sample) return;
     const myToken = ++token.current;
     const update = (value: LayersState) => {
       if (token.current === myToken) setState({ id: sample.id, value });
@@ -33,5 +34,5 @@ export function useLayerActivations(sample: SampleRecord): { state: LayersState;
     );
   }, [sample]);
 
-  return { state: state?.id === sample.id ? state.value : { status: 'idle' }, load };
+  return { state: sample && state?.id === sample.id ? state.value : { status: 'idle' }, load };
 }

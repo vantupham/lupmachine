@@ -4278,5 +4278,44 @@
       "windowPrev": "{{n}} ô trước",
       "windowNext": "{{n}} ô sau"
     }
+  },
+  "trainSteps": {
+    "network": {
+      "stepperLabel": "Ảnh đi qua mạng",
+      "samplePick": "Ảnh đang xem",
+      "noSample": "Chưa có ảnh. Thêm ảnh ở Bước 1 để xem ảnh đi qua mạng.",
+      "inputTitle": "Ảnh vào",
+      "inputBody": "Mạng nhận ảnh 224 × 224 điểm, mỗi điểm 3 số. Bấm Tiếp để xem chính ảnh này biến đổi qua từng nhóm khối.",
+      "inputCount": "224 × 224 × 3 = {{n}} số",
+      "layerTitle": "{{size}} × {{size}}",
+      "layerShape": "Tầng {{layer}}: {{h}} × {{w}} × {{c}}. Mạng tạo ra {{c}} ảnh nhỏ, đây là {{shown}} ảnh sáng nhất. Chỗ sáng là chỗ kênh đó phản ứng mạnh.",
+      "depth": {
+        "early": "Tầng đầu phản ứng với cạnh, góc và vùng màu, nên ảnh nhỏ vẫn còn giống ảnh gốc.",
+        "middle": "Tầng giữa ghép các cạnh thành hình dạng và chi tiết lớn hơn, nên khó nhận ra ảnh gốc hơn.",
+        "late": "Tầng cuối chỉ còn 7 × 7 ô nhưng có 1.280 kênh. Mỗi kênh cho biết một kiểu nội dung có trong ảnh hay không."
+      },
+      "tilesLabel": "Các kênh sáng nhất của tầng {{layer}}",
+      "original": "Ảnh gốc",
+      "channel": "Kênh {{k}}",
+      "loading": "Đang mở bên trong mạng cho ảnh này…",
+      "error": "Chưa mở được bên trong mạng ({{message}}). Em vẫn xem được các chặng khác.",
+      "shrinkNote": "Ảnh nhỏ lại thì số kênh tăng lên: ít vị trí hơn nhưng nhiều kiểu chi tiết hơn.",
+      "poolTitle": "Lấy trung bình",
+      "poolBody": "Mỗi kênh của tầng cuối có 7 × 7 = 49 số. Cộng lại rồi chia 49 được một số. Làm vậy với cả 1.280 kênh được vector 1.280 ô.",
+      "poolGridLabel": "{{cells}} số của kênh {{k}}",
+      "poolSum": "Kênh {{k}}: cộng {{cells}} số = {{sum}}, chia {{cells}} = {{mean}}",
+      "poolCell": "Số này là ô {{n}} của vector.",
+      "poolStrip": "Vector {{n}} ô sau khi lấy trung bình",
+      "poolHint": "Bấm vào lưới để xem phép tính của kênh khác.",
+      "denseTitle": "Tầng Dense",
+      "denseBody": "Với mỗi lớp, máy nhân từng ô của vector với trọng số của lớp đó rồi cộng lại thành điểm. Softmax đổi các điểm thành xác suất.",
+      "classPick": "Tính điểm cho lớp",
+      "denseTerm": "W[{{k}}, {{j}}] · x[{{j}}] = {{w}} × {{x}} = {{p}}",
+      "denseSum": "+ … (đủ {{n}} tích) + b ({{b}}) = điểm của {{cls}}: {{logit}}",
+      "probaTitle": "Xác suất mỗi lớp",
+      "needFeatures": "Ảnh này chưa thành vector. Bấm nút biến ảnh thành số ở Bước 3.",
+      "untrainedNote": "Chưa học: đây là trọng số ngẫu nhiên lúc đầu, nên xác suất lúc này chỉ là đoán bừa.",
+      "epochNote": "Trọng số ở epoch {{epoch}}. Kéo thanh phát lại để xem xác suất đổi theo."
+    }
   }
 }

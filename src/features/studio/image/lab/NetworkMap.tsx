@@ -1,7 +1,11 @@
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FEATURE_DIM } from '@/core/ml/feature-model';
-import { blockLabelKey, denseParams, featureMapLayerOf, MOBILENET_SUMMARY, type FrozenBlock, type LayerKind } from '@/core/ml/network-summary';
+import { blockLabelKey, denseParams, MOBILENET_SUMMARY, type FrozenBlock, type LayerKind } from '@/core/ml/network-summary';
+import { initParams, type SoftmaxParams } from '@/core/ml/softmax-regression';
+import { createRng } from '@/core/random/seeded-rng';
+import { NETWORK_STAGES, stageIndexOfSize } from '@/core/train-steps/image-network';
+import { VectorStepper, type VectorStage } from '@/features/studio/vector/VectorStepper';
 import type { StoredImage } from '@/storage/db';
 import { ExactBadge } from '@/ui/ExactBadge';
 import { Lock } from '@/ui/icons';
@@ -9,6 +13,9 @@ import { useModeStore } from '@/ui/mode-store';
 import { useObjectUrl } from '../useObjectUrl';
 import { colorFor } from './class-style';
 import { funnelLayout, FUNNEL_HEIGHT, INPUT_BOX, type FunnelLayout, type Slab } from './network-funnel';
+import { DenseStage, InputStage, LayerStage, PoolStage, SamplePicker, type NetworkJourneyData } from './NetworkJourney';
+import { DEFAULT_TRAIN_OPTIONS } from './train-defaults';
+import { useLayerActivations } from './useLayerActivations';
 
 const LAYER_ORDER: readonly LayerKind[] = ['ZeroPadding2D', 'Conv2D', 'DepthwiseConv2D', 'BatchNormalization', 'ReLU', 'Add'];
 /** Số chấm tượng trưng cho 1280 số sau lớp trung bình. */
@@ -19,13 +26,18 @@ const MAX_CLASS_NAME = 16;
 const LABEL_Y = FUNNEL_HEIGHT - 8;
 const BRACKET_Y = 14;
 
-type Selection = { readonly kind: 'frozen'; readonly block: FrozenBlock } | { readonly kind: 'dense' };
+/** Chặng: 0 ảnh vào, 1–5 năm nhóm khối (112 → 7), rồi lấy trung bình, rồi tầng Dense. */
+const POOL_STAGE = NETWORK_STAGES.length + 1;
+const DENSE_STAGE = NETWORK_STAGES.length + 2;
+const LAST_LAYER = NETWORK_STAGES.at(-1)!.layer;
 
 interface NetworkMapProps {
   readonly classNames: readonly string[];
   readonly isTraining: boolean;
   /** Một ảnh Huấn luyện của dự án, vẽ ở đầu vào (không có thì vẽ ô trống). */
   readonly inputImage?: StoredImage | undefined;
+  /** Số thật của dự án để xem ảnh đi qua từng nhóm khối. */
+  readonly journey?: NetworkJourneyData | undefined;
 }
 
 /** Enter / Space trên phần tử SVG có role="button" (SVG không tự có hành vi của nút). */
@@ -41,10 +53,14 @@ function shortName(name: string): string {
   return name.length > MAX_CLASS_NAME ? `${name.slice(0, MAX_CLASS_NAME - 1)}…` : name;
 }
 
-/** Bước 4 (Studio ảnh): phễu MobileNetV2 (đóng băng) thu ảnh 224 × 224 thành 1280 số, rồi tầng Dense đang học nối tới các lớp. */
-export function NetworkMap({ classNames, isTraining, inputImage }: NetworkMapProps) {
+/**
+ * Bước 4 (Studio ảnh): phễu MobileNetV2 (đóng băng) thu ảnh 224 × 224 thành 1280 số, rồi tầng Dense đang học nối tới các lớp.
+ * Bên dưới sơ đồ là các chặng "ảnh đi qua mạng" với số thật; bấm một khối thì nhảy tới chặng của nhóm khối đó.
+ */
+export function NetworkMap({ classNames, isTraining, inputImage, journey }: NetworkMapProps) {
   const { t, i18n } = useTranslation();
-  const [selected, setSelected] = useState<Selection>({ kind: 'dense' });
+  const [stageIndex, setStageIndex] = useState(0);
+  const [blockId, setBlockId] = useState<string | null>(null);
   const layout = useMemo(() => funnelLayout(MOBILENET_SUMMARY.blocks), []);
   const fmt = (n: number) => n.toLocaleString(i18n.language);
   const numClasses = classNames.length;
@@ -52,6 +68,39 @@ export function NetworkMap({ classNames, isTraining, inputImage }: NetworkMapPro
     const { key, n } = blockLabelKey(block.id);
     return t(`project.network.blocks.${key}`, { n });
   };
+  const sample = journey?.sample;
+  const activations = useLayerActivations(sample);
+  const needsLayers = stageIndex >= 1 && stageIndex <= POOL_STAGE;
+  const { load } = activations;
+  // Tự mở bên trong mạng khi học sinh tới chặng cần nó (một lượt chạy mô hình cho mỗi ảnh).
+  useEffect(() => {
+    if (needsLayers && activations.state.status === 'idle') load();
+  }, [needsLayers, activations.state.status, load]);
+  const params = useDenseParams(journey?.params ?? null, numClasses);
+  const stageOfBlock = (block: FrozenBlock) => 1 + stageIndexOfSize(block.outShape[0] ?? 0);
+  const selectBlock = (block: FrozenBlock) => {
+    setBlockId(block.id);
+    setStageIndex(stageOfBlock(block));
+  };
+
+  const stages: VectorStage[] = [
+    { key: 'input', title: t('trainSteps.network.inputTitle'), body: <InputStage sample={sample} /> },
+    ...NETWORK_STAGES.map((info) => {
+      const inStage = MOBILENET_SUMMARY.blocks.filter((b) => b.outShape[0] === info.size);
+      const block = inStage.find((b) => b.id === blockId) ?? inStage.at(-1);
+      return {
+        key: info.layer,
+        title: t('trainSteps.network.layerTitle', { size: info.size }),
+        body: <LayerStage info={info} state={activations.state} sample={sample} blockDetail={block && <BlockDetail block={block} label={labelOf(block)} />} />,
+      };
+    }),
+    { key: 'pool', title: t('trainSteps.network.poolTitle'), body: <PoolStage state={activations.state} sample={sample} layer={LAST_LAYER} /> },
+    {
+      key: 'dense',
+      title: t('trainSteps.network.denseTitle'),
+      body: <DenseStage data={journey} classNames={classNames} params={params.value} isInitial={params.isInitial} detail={<DenseDetail numClasses={numClasses} />} />,
+    },
+  ];
 
   return (
     <figure className="space-y-3" data-testid="network-map">
@@ -73,30 +122,34 @@ export function NetworkMap({ classNames, isTraining, inputImage }: NetworkMapPro
               <path d="M0 0 L8 4 L0 8 Z" className="fill-muted" />
             </marker>
           </defs>
-          <InputPlane image={inputImage} centerY={layout.centerY} />
+          <InputPlane image={inputImage} centerY={layout.centerY} isActive={stageIndex === 0} />
           <path d={`M${INPUT_BOX.x + INPUT_BOX.size + 6} ${layout.centerY} H${layout.frozen.x0 - 4}`} className="stroke-muted" strokeOpacity={0.6} markerEnd="url(#network-arrow)" />
           <FrozenBracket layout={layout} label={t('project.network.frozen', { count: fmt(MOBILENET_SUMMARY.totalParams) })} />
-          {layout.stages.map((stage) => (
-            <g key={stage.size}>
-              {stage.slabs.map((slab) => {
-                const isSelected = selected.kind === 'frozen' && selected.block.id === slab.block.id;
-                const label = t('project.network.blockLabel', { name: labelOf(slab.block), shape: slab.block.outShape.join(' × ') });
-                return <SlabShape key={slab.block.id} slab={slab} label={label} isSelected={isSelected} onSelect={() => setSelected({ kind: 'frozen', block: slab.block })} />;
-              })}
-              <text x={(stage.x0 + stage.x1) / 2} y={LABEL_Y - 14} textAnchor="middle" className="fill-ink font-mono text-[11px]">
-                {stage.size} × {stage.size}
-              </text>
-              <text x={(stage.x0 + stage.x1) / 2} y={LABEL_Y} textAnchor="middle" className="fill-muted text-[10px]">
-                {t('project.network.stageBlocks', { count: stage.slabs.length })}
-              </text>
-            </g>
-          ))}
+          {layout.stages.map((stage) => {
+            const isActiveStage = stageIndex === 1 + stageIndexOfSize(stage.size);
+            return (
+              <g key={stage.size}>
+                {stage.slabs.map((slab) => {
+                  const isSelected = isActiveStage && blockId === slab.block.id;
+                  const label = t('project.network.blockLabel', { name: labelOf(slab.block), shape: slab.block.outShape.join(' × ') });
+                  return <SlabShape key={slab.block.id} slab={slab} label={label} isSelected={isSelected} isActiveStage={isActiveStage} onSelect={() => selectBlock(slab.block)} />;
+                })}
+                <text x={(stage.x0 + stage.x1) / 2} y={LABEL_Y - 14} textAnchor="middle" className={`font-mono text-[11px] ${isActiveStage ? 'fill-primary font-semibold' : 'fill-ink'}`}>
+                  {stage.size} × {stage.size}
+                </text>
+                <text x={(stage.x0 + stage.x1) / 2} y={LABEL_Y} textAnchor="middle" className="fill-muted text-[10px]">
+                  {t('project.network.stageBlocks', { count: stage.slabs.length })}
+                </text>
+              </g>
+            );
+          })}
           <DenseFan
             layout={layout}
             classNames={classNames}
             isTraining={isTraining}
-            isSelected={selected.kind === 'dense'}
-            onSelect={() => setSelected({ kind: 'dense' })}
+            isPoolActive={stageIndex === POOL_STAGE}
+            isSelected={stageIndex === DENSE_STAGE}
+            onSelect={() => setStageIndex(DENSE_STAGE)}
           />
         </svg>
       </div>
@@ -104,22 +157,25 @@ export function NetworkMap({ classNames, isTraining, inputImage }: NetworkMapPro
         {t('project.network.legend')}
         <span className="sm:hidden"> {t('project.network.scrollHint')}</span>
       </p>
-      {selected.kind === 'dense' ? (
-        <DenseDetail numClasses={numClasses} />
-      ) : (
-        <BlockDetail block={selected.block} label={labelOf(selected.block)} />
-      )}
+      {journey && <SamplePicker data={journey} />}
+      <VectorStepper label={t('trainSteps.network.stepperLabel')} stages={stages} index={stageIndex} onIndexChange={setStageIndex} />
     </figure>
   );
 }
 
-function InputPlane({ image, centerY }: { readonly image: StoredImage | undefined; readonly centerY: number }) {
+/** Trọng số tầng Dense đang xem; chưa huấn luyện thì dùng đúng trọng số khởi tạo của epoch 0 (cùng seed mặc định). */
+function useDenseParams(params: SoftmaxParams | null, numClasses: number): { readonly value: SoftmaxParams; readonly isInitial: boolean } {
+  const initial = useMemo(() => initParams(FEATURE_DIM, Math.max(1, numClasses), createRng(DEFAULT_TRAIN_OPTIONS.seed)), [numClasses]);
+  return params ? { value: params, isInitial: false } : { value: initial, isInitial: true };
+}
+
+function InputPlane({ image, centerY, isActive }: { readonly image: StoredImage | undefined; readonly centerY: number; readonly isActive: boolean }) {
   const { t } = useTranslation();
   const { x, size } = INPUT_BOX;
   const y = centerY - size / 2;
   return (
     <g>
-      <rect x={x} y={y} width={size} height={size} rx={4} className="fill-rule/40 stroke-rule" />
+      <rect x={x} y={y} width={size} height={size} rx={4} className={isActive ? "fill-rule/40 stroke-primary" : "fill-rule/40 stroke-rule"} strokeWidth={isActive ? 3 : 1} />
       {image && <InputImage image={image} x={x} y={y} size={size} />}
       <text x={x + size / 2} y={LABEL_Y - 14} textAnchor="middle" className="fill-ink font-mono text-[11px]">
         {MOBILENET_SUMMARY.inputShape.join(' × ')}
@@ -159,7 +215,16 @@ function FrozenBracket({ layout, label }: { readonly layout: FunnelLayout; reado
 }
 
 /** Một khối: mặt trước, mặt trên, mặt bên (đậm dần) cho cảm giác khối hộp; bấm để xem chi tiết. */
-function SlabShape({ slab, label, isSelected, onSelect }: { readonly slab: Slab; readonly label: string; readonly isSelected: boolean; readonly onSelect: () => void }) {
+interface SlabShapeProps {
+  readonly slab: Slab;
+  readonly label: string;
+  readonly isSelected: boolean;
+  /** Khối thuộc nhóm đang xem ở các chặng bên dưới. */
+  readonly isActiveStage: boolean;
+  readonly onSelect: () => void;
+}
+
+function SlabShape({ slab, label, isSelected, isActiveStage, onSelect }: SlabShapeProps) {
   const { x, y, w, h, depth: d } = slab;
   return (
     <g
@@ -169,7 +234,7 @@ function SlabShape({ slab, label, isSelected, onSelect }: { readonly slab: Slab;
       aria-label={label}
       onClick={onSelect}
       onKeyDown={onActivate(onSelect)}
-      className={`network-slab cursor-pointer outline-none ${isSelected ? 'text-primary' : 'text-muted'}`}
+      className={`network-slab cursor-pointer outline-none ${isSelected || isActiveStage ? 'text-primary' : 'text-muted'}`}
     >
       <title>{label}</title>
       <path d={`M${x} ${y} L${x + d} ${y - d} H${x + w + d} L${x + w} ${y} Z`} fill="currentColor" fillOpacity={isSelected ? 0.55 : 0.28} />
@@ -183,12 +248,14 @@ interface DenseFanProps {
   readonly layout: FunnelLayout;
   readonly classNames: readonly string[];
   readonly isTraining: boolean;
+  /** Đang xem chặng lấy trung bình: tô đậm cột 1.280 số. */
+  readonly isPoolActive: boolean;
   readonly isSelected: boolean;
   readonly onSelect: () => void;
 }
 
 /** 1280 số (vẽ bằng vài chấm) nối tới từng lớp: chính là các trọng số của tầng Dense. */
-function DenseFan({ layout, classNames, isTraining, isSelected, onSelect }: DenseFanProps) {
+function DenseFan({ layout, classNames, isTraining, isPoolActive, isSelected, onSelect }: DenseFanProps) {
   const { t, i18n } = useTranslation();
   const { centerY } = layout;
   const poolX = layout.pool.x;
@@ -222,7 +289,7 @@ function DenseFan({ layout, classNames, isTraining, isSelected, onSelect }: Dens
           )}
         </g>
         {dots.map((dy, i) => (
-          <circle key={i} cx={poolX} cy={dy} r={i === Math.floor(POOL_DOTS / 2) ? 1.5 : 3.5} className="fill-ink/70" />
+          <circle key={i} cx={poolX} cy={dy} r={i === Math.floor(POOL_DOTS / 2) ? 1.5 : 3.5} className={isPoolActive ? "fill-primary" : "fill-ink/70"} />
         ))}
         <text x={(poolX + outX) / 2} y={bottom - 6} textAnchor="middle" className="fill-muted font-mono text-[10px]">
           {FEATURE_DIM.toLocaleString(i18n.language)} → {classNames.length}
@@ -268,7 +335,6 @@ function BlockDetail({ block, label }: { readonly block: FrozenBlock; readonly l
   const { t, i18n } = useTranslation();
   const mode = useModeStore((s) => s.mode);
   const fmt = (n: number) => n.toLocaleString(i18n.language);
-  const mapLayer = featureMapLayerOf(block);
   return (
     <div className="space-y-2 rounded border border-rule p-3 text-sm" data-testid="network-detail">
       <p className="font-semibold">
@@ -284,7 +350,6 @@ function BlockDetail({ block, label }: { readonly block: FrozenBlock; readonly l
       </ul>
       <p className="text-xs">{t('project.network.blockParams', { params: fmt(block.params), stats: fmt(block.statParams) })}</p>
       <p className="text-xs text-muted">{t('project.network.frozenNote')}</p>
-      {mapLayer && <p className="text-xs text-muted">{t('project.network.featureMapHint', { layer: mapLayer })}</p>}
       {mode === 'expert' && <p className="font-mono text-[10px] text-muted">{block.layerNames.join(' → ')}</p>}
     </div>
   );

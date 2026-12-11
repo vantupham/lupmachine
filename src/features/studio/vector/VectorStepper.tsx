@@ -11,18 +11,25 @@ export interface VectorStage {
 interface VectorStepperProps {
   readonly label: string;
   readonly stages: readonly VectorStage[];
+  /** Điều khiển từ ngoài (ví dụ bấm một khối trên sơ đồ): chặng đang xem và hàm đổi chặng. */
+  readonly index?: number | undefined;
+  readonly onIndexChange?: ((index: number) => void) | undefined;
 }
 
 const FORM_TAGS = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
 
 /** Các chặng xem lần lượt bằng nút Trước / Tiếp, chấm tiến độ hoặc phím ← →. */
-export function VectorStepper({ label, stages }: VectorStepperProps) {
+export function VectorStepper({ label, stages, index: controlled, onIndexChange }: VectorStepperProps) {
   const { t } = useTranslation();
-  const [chosen, setChosen] = useState(0);
-  const index = Math.min(chosen, stages.length - 1);
+  const [own, setOwn] = useState(0);
+  const index = Math.max(0, Math.min(controlled ?? own, stages.length - 1));
   const stage = stages[index];
   if (!stage) return null;
-  const go = (i: number) => setChosen(Math.max(0, Math.min(stages.length - 1, i)));
+  const go = (i: number) => {
+    const next = Math.max(0, Math.min(stages.length - 1, i));
+    setOwn(next);
+    onIndexChange?.(next);
+  };
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     // phím đã được phần bên trong dùng (ô điểm ảnh, hàng ô vector…) hoặc đang gõ trong ô nhập: không đổi chặng
     if (e.defaultPrevented || FORM_TAGS.has((e.target as HTMLElement).tagName)) return;
