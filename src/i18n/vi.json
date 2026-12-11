@@ -4247,6 +4247,36 @@
       "vectorLabel": "Vector của đoạn âm thanh, {{n}} ô",
       "cellLabel": "đoạn {{s}} · dải {{m}}",
       "cellFrom": "Ô {{n}} = {{value}} dB: đoạn {{s}}, dải {{m}} (khoảng {{hz}} Hz)."
+    },
+    "image": {
+      "lead": "Theo một ảnh qua 4 chặng cho tới khi thành vector, rồi so với ảnh giống nhất.",
+      "needFeatures": "Bấm nút biến ảnh thành số ở trên trước, rồi quay lại xem từng bước.",
+      "samplePick": "Ảnh đang xem",
+      "pixelsTitle": "Điểm ảnh",
+      "pixelsBody": "Ảnh 224 × 224 điểm. Mỗi điểm là 3 số đỏ, lục, lam từ 0 đến 255. Bấm vào ảnh để xem một điểm.",
+      "normalized": "Đưa vào mạng: số ÷ 127,5 − 1 = ({{r}}, {{g}}, {{b}})",
+      "pixelsNote": "Quá nhiều số, và chỉ cần dịch ảnh một chút là số ở mỗi vị trí đổi hết.",
+      "funnelTitle": "Mạng MobileNetV2",
+      "funnelBody": "Mạng đã học sẵn trên hàng triệu ảnh đọc 150.528 số qua nhiều tầng, mỗi tầng ảnh nhỏ lại nhưng nhiều kênh hơn.",
+      "funnelLast": "lấy trung bình 7 × 7 → {{c}}",
+      "numbers": "{{n}} số",
+      "funnelNote": "Tầng cuối lấy trung bình mỗi kênh trên 7 × 7 ô, còn lại 1.280 số.",
+      "vectorTitle": "Vector 1.280 ô",
+      "vectorBody": "Ảnh giờ là một hàng {{n}} ô, vẽ thành lưới 64 cột: ô càng đậm, số càng lớn. Bấm vào lưới để phóng to.",
+      "windowLabel": "Ô {{from}} đến {{to}} của vector",
+      "stripHint": "Bấm vào lưới hoặc dùng nút {{n}} ô trước / sau để xem đoạn khác.",
+      "cellFrom": "Ô {{n}} = {{value}}.",
+      "vectorNote": "Các ô này do máy tự học nên không có tên như \"màu đỏ\" hay \"có tai\". Ảnh giống nhau có các ô giống nhau.",
+      "compareTitle": "So với ảnh giống nhất",
+      "compareBody": "Nhân hai vector từng ô một rồi cộng lại. Ô nào cả hai cùng lớn thì tích lớn.",
+      "thisImage": "Ảnh này",
+      "nearest": "Giống nhất: {{name}}",
+      "noNeighbor": "Cần thêm ít nhất một ảnh Huấn luyện khác để so sánh.",
+      "dotSum": "Cộng đủ {{n}} tích = {{dot}}",
+      "cosine": "cosine = {{dot}} ÷ ({{na}} × {{nb}}) = {{cos}}",
+      "compareNote": "Chia cho độ dài hai vector để kết quả nằm trong khoảng −1 đến 1. Càng gần 1, hai ảnh càng giống.",
+      "windowPrev": "{{n}} ô trước",
+      "windowNext": "{{n}} ô sau"
     }
   }
 }

@@ -4247,6 +4247,36 @@
       "vectorLabel": "Vector of the sound clip, {{n}} cells",
       "cellLabel": "segment {{s}} · band {{m}}",
       "cellFrom": "Cell {{n}} = {{value}} dB: segment {{s}}, band {{m}} (about {{hz}} Hz)."
+    },
+    "image": {
+      "lead": "Follow one image through 4 stages until it becomes a vector, then compare it with the most similar image.",
+      "needFeatures": "Press the button above to turn the images into numbers, then come back to see each step.",
+      "samplePick": "Image shown",
+      "pixelsTitle": "Pixels",
+      "pixelsBody": "The image has 224 × 224 points. Each point is 3 numbers for red, green and blue, from 0 to 255. Click the image to inspect a point.",
+      "normalized": "Fed to the network: value ÷ 127.5 − 1 = ({{r}}, {{g}}, {{b}})",
+      "pixelsNote": "That is a lot of numbers, and shifting the image slightly changes the number at every position.",
+      "funnelTitle": "MobileNetV2 network",
+      "funnelBody": "A network pre-trained on millions of images reads the 150,528 numbers through many layers; each layer is smaller but has more channels.",
+      "funnelLast": "average over 7 × 7 → {{c}}",
+      "numbers": "{{n}} numbers",
+      "funnelNote": "The last layer averages each channel over the 7 × 7 cells, leaving 1,280 numbers.",
+      "vectorTitle": "Vector of 1,280 cells",
+      "vectorBody": "The image is now a row of {{n}} cells, drawn as a 64-column grid: darker cells hold larger numbers. Click the grid to zoom in.",
+      "windowLabel": "Cells {{from}} to {{to}} of the vector",
+      "stripHint": "Click the grid or use the previous / next {{n}} cells buttons to see another part.",
+      "cellFrom": "Cell {{n}} = {{value}}.",
+      "vectorNote": "The machine learned these cells by itself, so they have no names like \"red\" or \"has ears\". Similar images have similar cells.",
+      "compareTitle": "Compare with the most similar image",
+      "compareBody": "Multiply the two vectors cell by cell and add up. Where both cells are large, the product is large.",
+      "thisImage": "This image",
+      "nearest": "Most similar: {{name}}",
+      "noNeighbor": "At least one other training image is needed to compare.",
+      "dotSum": "Sum of all {{n}} products = {{dot}}",
+      "cosine": "cosine = {{dot}} ÷ ({{na}} × {{nb}}) = {{cos}}",
+      "compareNote": "Dividing by the two vector lengths keeps the result between −1 and 1. The closer to 1, the more alike the images.",
+      "windowPrev": "Previous {{n}} cells",
+      "windowNext": "Next {{n}} cells"
     }
   }
 }

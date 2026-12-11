@@ -23,6 +23,8 @@ import { CodeTracePanel } from '@/features/code-trace/CodeTracePanel';
 import { HELPERS_PROGRAM } from '@/core/trace/helpers-program';
 import { nearest, REPRESENT_PROGRAM, similarities, traceRepresent, type RepresentInput } from '@/core/trace/represent-trace';
 import { CosineExplainer } from './CosineExplainer';
+import { ImageVectorSteps } from './ImageVectorSteps';
+import { decodeStoredImage } from '../image-codec.browser';
 import { StepIntro } from '@/features/studio/StepIntro';
 import { TermText } from '@/ui/term/TermText';
 
@@ -82,6 +84,14 @@ export function RepresentSection(props: RepresentSectionProps) {
         {status.phase === 'extracting' && <p role="status" className="text-sm">{t('project.represent.extracting', status)}</p>}
         {status.phase === 'error' && <p role="alert" className="text-sm text-danger">{t('project.represent.error', { message: status.message })}</p>}
       </div>
+      <ImageVectorSteps
+        classes={props.classes}
+        samples={props.samples}
+        features={props.features}
+        selected={props.selected}
+        onSelect={props.onSelect}
+        decode={decodeStoredImage}
+      />
       <MapAndDetail {...props} />
       <RepresentCode {...props} />
       <StepNotebook step="represent" />
