@@ -24,7 +24,8 @@ export function VectorStepper({ label, stages }: VectorStepperProps) {
   if (!stage) return null;
   const go = (i: number) => setChosen(Math.max(0, Math.min(stages.length - 1, i)));
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if (FORM_TAGS.has((e.target as HTMLElement).tagName)) return;
+    // phím đã được phần bên trong dùng (ô điểm ảnh, hàng ô vector…) hoặc đang gõ trong ô nhập: không đổi chặng
+    if (e.defaultPrevented || FORM_TAGS.has((e.target as HTMLElement).tagName)) return;
     if (e.key === 'ArrowRight') go(index + 1);
     else if (e.key === 'ArrowLeft') go(index - 1);
     else return;

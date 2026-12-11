@@ -24,6 +24,7 @@ import { TextEvaluateSection } from './TextEvaluateSection';
 import { TextModelSection } from './TextModelSection';
 import { NaiveBayesCode } from './TextCodePanels';
 import { TextRepresentSection } from './TextRepresentSection';
+import { TextVectorSteps } from './TextVectorSteps';
 import { TextSetupSection } from './TextSetupSection';
 import { TextUseSection } from './TextUseSection';
 import { BackLink } from '@/ui/BackLink';
@@ -162,6 +163,7 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
       {data && config && (
         <>
           <Step n={3} id="text-step-represent" notebook="represent" title={t('text.steps.represent')}>
+            <TextVectorSteps data={data} />
             <TextRepresentSection data={data} maxN={config.maxN} onMaxNChange={(maxN) => updateConfig({ ...config, maxN })} />
           </Step>
           <Step n={4} id="text-step-train" notebook="train" title={t('text.steps.train')} done={current !== null}>

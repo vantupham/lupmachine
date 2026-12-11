@@ -4188,6 +4188,37 @@
       "flattenBody": "{{joints}} joints, 2 cells each (x then y), joined into one row of {{n}} cells.",
       "vectorLabel": "Vector of the pose, {{n}} cells",
       "cellFrom": "Cell {{n}} = {{value}}: coordinate {{label}}."
+    },
+    "cellRange": "cells {{from}}–{{to}}",
+    "zerosAria": "Cells {{from}} to {{to}}: {{count}} cells all equal 0",
+    "text": {
+      "lead": "Follow one sentence through 5 stages until it becomes a vector.",
+      "sentence": "Sentence shown (you can edit it)",
+      "tokensTitle": "Split into words",
+      "tokensBody1": "The sentence is lower-cased and cut into {{n}} words.",
+      "tokensBody2": "The sentence is lower-cased and cut into words and pairs of neighbouring words: {{n}} items.",
+      "tokensNote": "Words with a dashed orange border were not seen during training, so they have no cell.",
+      "vocabTitle": "Vocabulary",
+      "vocabBody": "During training the machine collects every word in the {{docs}} training sentences into a vocabulary of {{n}} words, one fixed cell per word.",
+      "noSlot": "no cell",
+      "vocabNote": "Every sentence uses the same cells, so every sentence vector is as long as the vocabulary.",
+      "countTitle": "Count",
+      "countBody": "Each cell records how many times its word appears in the sentence. Words not in the sentence give 0.",
+      "countLabel": "Count vector of the sentence, {{n}} cells",
+      "countSummary": "{{total}} cells: {{nonzero}} non-zero, {{zeros}} equal to 0.",
+      "idfTitle": "Multiply by idf",
+      "idfBody": "Words found in many sentences (like \"is\", \"and\") help little to tell groups apart, so they are multiplied by a smaller number.",
+      "colCount": "Count",
+      "colDocs": "Sentences containing it (of {{n}})",
+      "colWeighted": "Count × idf",
+      "idfNote": "idf = ln((1 + {{n}}) ÷ (1 + sentences containing it)) + 1. Rarer words get a larger idf.",
+      "empty": "This sentence has no word the machine has learned, so its vector is all zeros.",
+      "normTitle": "Normalise the length",
+      "normBody": "Divide every cell by the vector's length so that long and short sentences are compared fairly.",
+      "normFormula": "length = √({{squares}}) = {{norm}}",
+      "vectorLabel": "TF-IDF vector of the sentence, {{n}} cells",
+      "cellFrom": "Cell {{n}} (\"{{term}}\") = {{weighted}} ÷ {{norm}} = {{value}}.",
+      "normNote": "After this step the squares of the cells add up to 1. This is the vector the model receives."
     }
   }
 }
