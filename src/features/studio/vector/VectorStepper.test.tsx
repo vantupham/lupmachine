@@ -52,6 +52,17 @@ describe('VectorCells', () => {
   });
 });
 
+describe('VectorCells gộp số 0', () => {
+  test('đoạn 0 dài thành một ô "0 × n", ô khác 0 giữ đúng số thứ tự', () => {
+    const values = [0, 0, 0, 0, 2, 0, 0, 5, 0, 0, 0];
+    render(<VectorCells label="Câu" collapseZeros cells={values.map((value) => ({ value }))} onActive={() => undefined} />);
+
+    const zeros = screen.getAllByTestId('vector-zeros');
+    expect(zeros.map((z) => z.textContent)).toEqual(['ô 1–40 × 4', 'ô 9–110 × 3']);
+    expect(screen.getAllByTestId('vector-cell').map((c) => c.textContent)).toEqual(['ô 52', 'ô 60', 'ô 70', 'ô 85']);
+  });
+});
+
 describe('VectorCells trong bộ chặng: bàn phím', () => {
   function Row() {
     return <VectorCells label="Hàng" cells={[{ value: 1 }, { value: 2 }, { value: 3 }]} onActive={() => undefined} />;

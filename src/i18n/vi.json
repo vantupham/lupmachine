@@ -4188,6 +4188,37 @@
       "flattenBody": "{{joints}} khớp, mỗi khớp 2 ô (x rồi y), xếp nối nhau thành một hàng {{n}} ô.",
       "vectorLabel": "Vector của tư thế, {{n}} ô",
       "cellFrom": "Ô {{n}} = {{value}}: tọa độ {{label}}."
+    },
+    "cellRange": "ô {{from}}–{{to}}",
+    "zerosAria": "Ô {{from}} đến {{to}}: {{count}} ô đều bằng 0",
+    "text": {
+      "lead": "Theo một câu qua 5 chặng cho tới khi thành vector.",
+      "sentence": "Câu đang xem (sửa thử được)",
+      "tokensTitle": "Tách từ",
+      "tokensBody1": "Câu được viết thường rồi cắt thành {{n}} từ.",
+      "tokensBody2": "Câu được viết thường rồi cắt thành từ và cặp hai từ liền nhau: {{n}} mục.",
+      "tokensNote": "Từ viền cam đứt nét là từ máy chưa gặp khi học, nên không có ô.",
+      "vocabTitle": "Bộ từ vựng",
+      "vocabBody": "Khi học, máy gom mọi từ trong {{docs}} câu Huấn luyện thành bộ từ vựng {{n}} từ, mỗi từ một ô cố định.",
+      "noSlot": "không có ô",
+      "vocabNote": "Mọi câu đều dùng chung bộ ô này, nên vector của câu nào cũng dài bằng bộ từ vựng.",
+      "countTitle": "Đếm",
+      "countBody": "Mỗi ô ghi số lần từ của ô đó xuất hiện trong câu. Từ không có trong câu thì ô bằng 0.",
+      "countLabel": "Vector đếm của câu, {{n}} ô",
+      "countSummary": "{{total}} ô: {{nonzero}} ô khác 0, {{zeros}} ô bằng 0.",
+      "idfTitle": "Nhân idf",
+      "idfBody": "Từ có trong nhiều câu (như \"là\", \"và\") ít giúp phân biệt, nên được nhân với số nhỏ hơn.",
+      "colCount": "Số lần",
+      "colDocs": "Số câu chứa (trên {{n}})",
+      "colWeighted": "Số lần × idf",
+      "idfNote": "idf = ln((1 + {{n}}) ÷ (1 + số câu chứa)) + 1. Từ càng hiếm, idf càng lớn.",
+      "empty": "Câu này không có từ nào máy đã học, nên vector toàn số 0.",
+      "normTitle": "Chuẩn hóa độ dài",
+      "normBody": "Chia mọi ô cho độ dài vector, để câu dài và câu ngắn được so công bằng.",
+      "normFormula": "độ dài = √({{squares}}) = {{norm}}",
+      "vectorLabel": "Vector TF-IDF của câu, {{n}} ô",
+      "cellFrom": "Ô {{n}} (\"{{term}}\") = {{weighted}} ÷ {{norm}} = {{value}}.",
+      "normNote": "Sau bước này, tổng bình phương các ô bằng 1. Đây là vector mô hình nhận."
     }
   }
 }
