@@ -4219,6 +4219,34 @@
       "vectorLabel": "Vector TF-IDF của câu, {{n}} ô",
       "cellFrom": "Ô {{n}} (\"{{term}}\") = {{weighted}} ÷ {{norm}} = {{value}}.",
       "normNote": "Sau bước này, tổng bình phương các ô bằng 1. Đây là vector mô hình nhận."
+    },
+    "audio": {
+      "lead": "Theo một đoạn âm thanh qua 5 chặng cho tới khi thành vector.",
+      "waveTitle": "Mẫu âm thanh",
+      "waveBody": "Micro ghi {{rate}} con số mỗi giây, mỗi số là độ rung của màng micro (từ −1 đến 1).",
+      "samplesLabel": "Các mẫu đầu của khung bắt đầu ở {{ms}} ms",
+      "sample": "mẫu {{n}}",
+      "waveNote": "Một khung dài {{win}} mẫu (25 ms); đây là {{shown}} mẫu đầu. Nói nhanh hay chậm thì các số này lệch hết.",
+      "fftTitle": "Phổ tần số",
+      "fftBody": "Phép biến đổi Fourier tách khung thành các tần số: trầm ở bên trái, bổng ở bên phải.",
+      "peak": "Tần số mạnh nhất của khung: {{hz}} Hz ({{db}} dB)",
+      "fftNote": "Hai âm khác nhau có phổ khác nhau, dù sóng âm trông na ná.",
+      "melTitle": "40 dải mel",
+      "melBody": "Gom phổ thành {{bands}} dải giống cách tai người nghe, rồi đo độ to mỗi dải bằng dB.",
+      "melLabel": "40 dải mel của khung {{n}} (dB)",
+      "band": "dải {{n}}",
+      "melNote": "Làm vậy cho cả {{frames}} khung thì được ảnh phổ: cột là thời gian, hàng là dải tần.",
+      "poolTitle": "Gộp theo đoạn",
+      "poolBody": "Chia đoạn âm thanh thành {{segments}} phần tư. Mỗi dải lấy trung bình trong từng phần tư.",
+      "bandPick": "Dải mel đang theo dấu",
+      "bandValue": "dải {{n}} (khoảng {{hz}} Hz)",
+      "poolFormula": "({{sum}}) ÷ {{k}} = {{mean}} dB  →  ô {{n}}",
+      "poolNote": "Đoạn {{s}} gồm các khung {{from}} đến {{to}}, dải {{band}}.",
+      "flattenTitle": "Duỗi thành vector",
+      "flattenBody": "{{segments}} đoạn × {{bands}} dải xếp nối nhau: hết đoạn 1 rồi tới đoạn 2… thành hàng {{n}} ô.",
+      "vectorLabel": "Vector của đoạn âm thanh, {{n}} ô",
+      "cellLabel": "đoạn {{s}} · dải {{m}}",
+      "cellFrom": "Ô {{n}} = {{value}} dB: đoạn {{s}}, dải {{m}} (khoảng {{hz}} Hz)."
     }
   }
 }

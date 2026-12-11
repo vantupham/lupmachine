@@ -13,6 +13,7 @@ import { StudioStep as Step } from '../StudioStep';
 import { StepBar, studioStepTargets } from '../StepBar';
 import { AudioDataSection } from './AudioDataSection';
 import { AudioInspector } from './AudioInspector';
+import { AudioVectorSteps } from './AudioVectorSteps';
 import { AudioModelLab } from './AudioModelLab';
 import { useAudioProject } from './useAudioProject';
 import { BackLink } from '@/ui/BackLink';
@@ -146,6 +147,7 @@ export function AudioProjectPage({ projectId }: { readonly projectId: string }) 
 
       {state.clips.length > 0 && (
         <Step n={3} id="audio-step-represent" notebook="represent" title={t('audio.steps.represent')}>
+          <AudioVectorSteps classes={state.classes} clips={usable} />
           <AudioInspector classes={state.classes} clips={usable} />
         </Step>
       )}
