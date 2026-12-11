@@ -17,8 +17,6 @@ import { TermText } from '@/ui/term/TermText';
 import { FormulaDetails } from '@/ui/FormulaDetails';
 
 import { DEFAULT_TRAIN_OPTIONS } from './train-defaults';
-
-export { DEFAULT_TRAIN_OPTIONS };
 /** Cả lượt phát lại kéo dài chừng này (ms), mỗi epoch không nhanh hơn / chậm hơn giới hạn dưới đây. */
 const PLAYBACK_TOTAL_MS = 5000;
 const PLAYBACK_STEP_MS: readonly [number, number] = [40, 400];

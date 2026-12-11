@@ -209,9 +209,9 @@ export function DenseStage({ data, classNames, params, isInitial, detail }: Dens
     <>
       <p className="text-sm">{t('trainSteps.network.denseBody')}</p>
       {!sample && <p className="text-sm text-muted">{t('trainSteps.network.noSample')}</p>}
-      {sample && !vector && <p className="text-sm text-warning">{t('trainSteps.network.needFeatures')}</p>}
-      {vector && vector.length === params.dim && (
-        <DenseView key={sample!.id} vector={vector} params={params} classNames={classNames} initialClass={Math.max(0, trueClass)} trueClass={trueClass} />
+      {sample && (!vector || vector.length !== params.dim) && <p className="text-sm text-warning">{t('trainSteps.network.needFeatures')}</p>}
+      {sample && vector && vector.length === params.dim && classNames.length > 0 && (
+        <DenseView key={`${sample.id}:${params.numClasses}`} vector={vector} params={params} classNames={classNames} initialClass={Math.max(0, trueClass)} trueClass={trueClass} />
       )}
       <p className="text-xs text-muted" data-testid="journey-epoch-note">
         {isInitial ? t('trainSteps.network.untrainedNote') : t('trainSteps.network.epochNote', { epoch: data?.epoch ?? 0 })}
@@ -232,7 +232,9 @@ interface DenseViewProps {
 function DenseView({ vector, params, classNames, initialClass, trueClass }: DenseViewProps) {
   const { t, i18n } = useTranslation();
   const fmt = useFmt();
-  const [cls, setCls] = useState(Math.min(initialClass, params.numClasses - 1));
+  const [chosen, setCls] = useState(initialClass);
+  // số lớp có thể giảm khi đang xem: luôn kẹp lại trước khi tính
+  const cls = Math.max(0, Math.min(chosen, params.numClasses - 1));
   const steps = denseSteps(params, vector, cls, SHOWN_TERMS);
   return (
     <div className="space-y-2">

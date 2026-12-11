@@ -78,6 +78,11 @@ export function NetworkMap({ classNames, isTraining, inputImage, journey }: Netw
   }, [needsLayers, activations.state.status, load]);
   const params = useDenseParams(journey?.params ?? null, numClasses);
   const stageOfBlock = (block: FrozenBlock) => 1 + stageIndexOfSize(block.outShape[0] ?? 0);
+  /** Khối hiện chi tiết ở một nhóm: khối vừa bấm nếu thuộc nhóm, không thì khối cuối của nhóm. */
+  const blockOfStage = (size: number) => {
+    const inStage = MOBILENET_SUMMARY.blocks.filter((b) => b.outShape[0] === size);
+    return inStage.find((b) => b.id === blockId) ?? inStage.at(-1);
+  };
   const selectBlock = (block: FrozenBlock) => {
     setBlockId(block.id);
     setStageIndex(stageOfBlock(block));
@@ -86,8 +91,7 @@ export function NetworkMap({ classNames, isTraining, inputImage, journey }: Netw
   const stages: VectorStage[] = [
     { key: 'input', title: t('trainSteps.network.inputTitle'), body: <InputStage sample={sample} /> },
     ...NETWORK_STAGES.map((info) => {
-      const inStage = MOBILENET_SUMMARY.blocks.filter((b) => b.outShape[0] === info.size);
-      const block = inStage.find((b) => b.id === blockId) ?? inStage.at(-1);
+      const block = blockOfStage(info.size);
       return {
         key: info.layer,
         title: t('trainSteps.network.layerTitle', { size: info.size }),
@@ -127,10 +131,11 @@ export function NetworkMap({ classNames, isTraining, inputImage, journey }: Netw
           <FrozenBracket layout={layout} label={t('project.network.frozen', { count: fmt(MOBILENET_SUMMARY.totalParams) })} />
           {layout.stages.map((stage) => {
             const isActiveStage = stageIndex === 1 + stageIndexOfSize(stage.size);
+            const shownBlockId = isActiveStage ? blockOfStage(stage.size)?.id : undefined;
             return (
               <g key={stage.size}>
                 {stage.slabs.map((slab) => {
-                  const isSelected = isActiveStage && blockId === slab.block.id;
+                  const isSelected = shownBlockId === slab.block.id;
                   const label = t('project.network.blockLabel', { name: labelOf(slab.block), shape: slab.block.outShape.join(' × ') });
                   return <SlabShape key={slab.block.id} slab={slab} label={label} isSelected={isSelected} isActiveStage={isActiveStage} onSelect={() => selectBlock(slab.block)} />;
                 })}

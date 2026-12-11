@@ -5,7 +5,7 @@ import type { EpochSnapshot, TrainOptions } from '@/core/ml/softmax-regression';
 import type { ClassRecord, RunRecord, SampleRecord } from '@/storage/db';
 import { getErrorMessage } from '@/ui/error-message';
 import { buildTrainingData, predictSamples, testClassRecall, type TrainingReadiness } from './lab-data';
-import { DEFAULT_TRAIN_OPTIONS } from './TrainSection';
+import { DEFAULT_TRAIN_OPTIONS } from './train-defaults';
 import { useExperiments } from './useExperiments';
 import { useFeatures } from './useFeatures';
 import { useTraining, type TrainingSpeed } from './useTraining';

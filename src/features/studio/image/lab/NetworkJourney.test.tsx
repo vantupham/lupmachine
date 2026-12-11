@@ -103,6 +103,20 @@ describe('Ảnh đi qua mạng (bước 4, dự án ảnh)', () => {
     expect(screen.getByTestId('journey-dense-terms').children).toHaveLength(4);
   });
 
+  test('vào chặng bằng nút Tiếp thì khối cuối của nhóm được đánh dấu, khớp với khung chi tiết', async () => {
+    render(<NetworkMap classNames={['Mèo', 'Chó']} isTraining={false} inputImage={image} journey={journey()} />);
+    await next();
+    const pressed = screen.getAllByRole('button', { pressed: true }).filter((el) => el.getAttribute('aria-label')?.includes('đóng băng'));
+    expect(pressed).toHaveLength(1);
+    expect(screen.getByTestId('network-detail')).toHaveTextContent(pressed[0]!.getAttribute('aria-label')!.split(',')[0]!);
+  });
+
+  test('vector sai độ dài thì cũng nhắc bấm nút ở Bước 3', async () => {
+    render(<NetworkMap classNames={['Mèo', 'Chó']} isTraining={false} inputImage={image} journey={journey({ features: new Map([['s1', new Float32Array(10)]]) })} />);
+    await userEvent.click(screen.getByTestId('network-dense'));
+    expect(screen.getByText(/Ảnh này chưa thành vector/)).toBeInTheDocument();
+  });
+
   test('ảnh chưa thành vector thì nhắc bấm nút ở Bước 3', async () => {
     render(<NetworkMap classNames={['Mèo', 'Chó']} isTraining={false} inputImage={image} journey={journey({ features: new Map() })} />);
     await userEvent.click(screen.getByTestId('network-dense'));
