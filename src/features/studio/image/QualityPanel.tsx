@@ -77,7 +77,7 @@ export function QualityPanel({ classes, counts }: QualityPanelProps) {
   const max = Math.max(1, ...classes.map((c) => (counts[c.id]?.train ?? 0) + (counts[c.id]?.test ?? 0)));
 
   return (
-    <section aria-labelledby="quality-title" className="lab-card h-fit space-y-4 p-4 lg:sticky lg:top-20">
+    <section aria-labelledby="quality-title" className="lab-card h-fit space-y-4 p-4 lg:sticky lg:top-[calc(var(--header-h)+5rem)]">
       <div>
         <h2 id="quality-title" className="flex items-center gap-2 text-lg font-semibold">
           <StepNumber n={2} size="sm" />

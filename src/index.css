@@ -44,6 +44,9 @@
  */
 :root {
   color-scheme: light;
+  /* Chiều cao thanh đầu trang (cố định khi cuộn), do Layout đo và cập nhật; phần dính khác đặt dưới nó. */
+  --header-h: 0px;
+  scroll-padding-top: var(--header-h);
   accent-color: var(--color-primary);
 
   --paper-light: #f7f5ef;
@@ -267,6 +270,13 @@ body {
 [data-laser='on'],
 [data-laser='on'] *:not([data-presentation-bar], [data-presentation-bar] *) {
   cursor: none !important;
+}
+
+/* Thanh điều khiển trình chiếu (nền tối): viền focus tròn theo nút, màu sáng để nổi trên nền thanh. */
+[data-presentation-bar] :focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 1px;
+  border-radius: 9999px;
 }
 
 .laser-pointer {

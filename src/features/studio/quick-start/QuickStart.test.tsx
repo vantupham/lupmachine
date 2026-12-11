@@ -81,7 +81,7 @@ describe('Tạo mô hình nhanh từ trang chủ', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Mới nhất' })).toBeInTheDocument();
   });
 
-  test('thanh điều hướng gọn 5 mục, làm nổi Mô hình, không có dòng phụ đề; Giới thiệu và đổi ngôn ngữ ở chân trang', () => {
+  test('thanh điều hướng gọn 5 mục, làm nổi Mô hình, không có dòng phụ đề; Giới thiệu ở chân trang, đổi ngôn ngữ trên thanh đầu trang', () => {
     renderApp('/', createTestRepository().repository);
     expect(screen.queryByText('Phòng thí nghiệm AI minh bạch')).toBeNull();
     const nav = screen.getByRole('navigation', { name: 'Điều hướng chính' });
@@ -90,7 +90,8 @@ describe('Tạo mô hình nhanh từ trang chủ', () => {
     expect(within(nav).getByRole('link', { name: 'Bài học' })).not.toHaveAttribute('data-featured');
     const footer = screen.getByRole('contentinfo');
     expect(within(footer).getByRole('link', { name: 'Giới thiệu & Quyền riêng tư' })).toHaveAttribute('href', '/gioi-thieu');
-    expect(within(footer).getByRole('button', { name: 'English' })).toBeInTheDocument();
+    expect(within(footer).queryByRole('button', { name: 'English' })).toBeNull();
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'English' })).toBeInTheDocument();
   });
 
   test('trang chủ không còn nút kêu gọi trùng lặp: thẻ loại dữ liệu là lối vào chính', () => {

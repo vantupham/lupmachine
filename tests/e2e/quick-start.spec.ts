@@ -60,9 +60,15 @@ test('trang dự án: đổi tên tại chỗ, thanh 6 bước dính khi cuộn 
 
   await bar.getByRole('button', { name: 'Bước 4: Huấn luyện' }).click();
   await expect(page.getByRole('heading', { level: 2, name: /Huấn luyện/ })).toBeFocused();
-  // Cuộn mượt cần một lúc: chờ thanh dính sát mép trên màn hình.
-  await expect.poll(async () => (await bar.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(0);
-  await expect.poll(async () => (await bar.boundingBox())?.y ?? 99).toBeLessThan(2);
+  // Cuộn mượt cần một lúc: chờ thanh bước dính ngay dưới thanh đầu trang (cũng dính khi cuộn).
+  const header = page.getByRole('banner');
+  await expect(header).toBeInViewport();
+  const headerBottom = async () => {
+    const box = await header.boundingBox();
+    return box ? box.y + box.height : -1;
+  };
+  await expect.poll(async () => (await header.boundingBox())?.y ?? 99).toBeLessThan(1);
+  await expect.poll(async () => Math.abs(((await bar.boundingBox())?.y ?? -99) - (await headerBottom()))).toBeLessThan(2);
 
   await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();
   await expect(bar.getByRole('button', { name: 'Bước 4: Huấn luyện (đã xong)' })).toBeVisible();
