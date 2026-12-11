@@ -7,13 +7,8 @@ import type { ClassRecord, PoseSampleRecord } from '@/storage/db';
 import { ExactBadge } from '@/ui/ExactBadge';
 import { Skeleton } from './Skeleton';
 import { StepNumber } from '@/ui/StepNumber';
+import { normalizedView, VIEW_PX } from './normalized-view';
 
-/** Khung vẽ cho tọa độ đã chuẩn hóa (đơn vị: chiều dài thân / bàn tay). */
-const NORMALIZED_VIEW: Record<PoseKind, { x: number; y: number; w: number; h: number }> = {
-  body: { x: -2.2, y: -2.8, w: 4.4, h: 5 },
-  hand: { x: -2, y: -2.6, w: 4, h: 3.2 },
-};
-const VIEW_PX = 400;
 
 export function PoseInspector({ kind, classes, poses }: { readonly kind: PoseKind; readonly classes: readonly ClassRecord[]; readonly poses: readonly PoseSampleRecord[] }) {
   const { t } = useTranslation();
@@ -28,10 +23,9 @@ export function PoseInspector({ kind, classes, poses }: { readonly kind: PoseKin
   const frame = normalizationFrame(kind, keypoints);
   const features = poseFeatures(kind, keypoints);
   const names = keypointNames(kind);
-  const view = NORMALIZED_VIEW[kind];
-  const toView = (v: number, origin: number, span: number) => ((v - origin) / span) * VIEW_PX;
+  const view = normalizedView(kind);
   const normalized = features
-    ? keypoints.map((k, i) => ({ x: toView(features[2 * i] as number, view.x, view.w), y: toView(features[2 * i + 1] as number, view.y, view.w), score: k.score }))
+    ? keypoints.map((k, i) => ({ x: view.toX(features[2 * i] as number), y: view.toY(features[2 * i + 1] as number), score: k.score }))
     : null;
   const unitEnd = kind === 'body' ? { x: (keypoints[5]!.x + keypoints[6]!.x) / 2, y: (keypoints[5]!.y + keypoints[6]!.y) / 2 } : keypoints[9]!;
   const unit = Math.max(sample.width, sample.height) / 100;
@@ -58,9 +52,9 @@ export function PoseInspector({ kind, classes, poses }: { readonly kind: PoseKin
         <section className="space-y-2" aria-labelledby="pose-norm-title">
           <h3 id="pose-norm-title" className="flex items-center gap-2 font-semibold"><StepNumber n={2} size="sm" />{t('pose.inspector.normTitle')}</h3>
           {normalized ? (
-            <Skeleton kind={kind} keypoints={normalized} width={VIEW_PX} height={toView(view.y + view.h, view.y, view.w)} label={t('pose.inspector.normLabel')} testId="pose-normalized">
-              <line x1={toView(0, view.x, view.w)} x2={toView(0, view.x, view.w)} y1={0} y2={VIEW_PX * 2} className="stroke-rule" />
-              <line x1={0} x2={VIEW_PX} y1={toView(0, view.y, view.w)} y2={toView(0, view.y, view.w)} className="stroke-rule" />
+            <Skeleton kind={kind} keypoints={normalized} width={view.width} height={view.height} label={t('pose.inspector.normLabel')} testId="pose-normalized">
+              <line x1={view.toX(0)} x2={view.toX(0)} y1={0} y2={VIEW_PX * 2} className="stroke-rule" />
+              <line x1={0} x2={VIEW_PX} y1={view.toY(0)} y2={view.toY(0)} className="stroke-rule" />
             </Skeleton>
           ) : (
             <p role="alert" className="text-sm text-warning">{t(`pose.inspector.cannotNormalize.${kind}`)}</p>

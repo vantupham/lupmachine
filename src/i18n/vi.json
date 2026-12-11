@@ -4162,6 +4162,32 @@
       "pointPlot": "Mọi dòng theo hai cột {{a}} và {{b}}, dòng đang xem được phóng to",
       "pointNote": "Máy làm giống vậy với đủ {{n}} ô, tức là trong không gian {{n}} chiều.",
       "needTwoNumeric": "Cần ít nhất hai cột số để vẽ điểm."
+    },
+    "pose": {
+      "lead": "Theo một tư thế qua 5 chặng cho tới khi thành vector.",
+      "jointPick": "Khớp đang theo dấu",
+      "rawTitle": "Tọa độ pixel",
+      "rawBody": "Máy dò khớp cho mỗi khớp một cặp số x, y tính bằng pixel trên khung hình.",
+      "rawNote": "Khung hình rộng {{w}} × cao {{h}} pixel. Em đứng lệch hay xa máy ảnh thì các số này đổi hết.",
+      "rulerTitle": "Tâm và thước đo",
+      "rulerBody": {
+        "body": "Lấy tâm ở giữa hai hông. Thước đo là khoảng cách từ giữa hông lên giữa vai (chiều dài thân).",
+        "hand": "Lấy tâm ở cổ tay. Thước đo là khoảng cách từ cổ tay tới gốc ngón giữa."
+      },
+      "frameValues": "Tâm = ({{cx}}, {{cy}}) px · Thước = {{scale}} px",
+      "rulerNote": "Nhờ tâm và thước, đứng chỗ nào hay xa gần thế nào thì cùng tư thế vẫn cho cùng con số.",
+      "jointTitle": "Tính một khớp",
+      "jointBody": "Dời gốc về tâm rồi chia cho thước đo. Đây là phép tính cho khớp {{joint}}:",
+      "jointBlurred": "Khớp này mờ (độ tin cậy {{score}}), nên được đặt về 0 ở chặng sau.",
+      "jointNote": "Kết quả là số lần chiều dài thước, không còn là pixel. Trục y hướng xuống như ảnh.",
+      "blurredTitle": "Khớp mờ",
+      "blurredBody": "Khớp có độ tin cậy dưới {{min}} coi như không thấy rõ: cả hai ô của khớp đó bằng 0.",
+      "noneBlurred": "Mọi khớp của tư thế này đều thấy rõ.",
+      "blurredNote": "Đặt về 0 để số đoán sai không làm máy hiểu nhầm tư thế.",
+      "flattenTitle": "Duỗi thành vector",
+      "flattenBody": "{{joints}} khớp, mỗi khớp 2 ô (x rồi y), xếp nối nhau thành một hàng {{n}} ô.",
+      "vectorLabel": "Vector của tư thế, {{n}} ô",
+      "cellFrom": "Ô {{n}} = {{value}}: tọa độ {{label}}."
     }
   }
 }
