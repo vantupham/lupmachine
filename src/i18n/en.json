@@ -4162,6 +4162,32 @@
       "pointPlot": "Every row by columns {{a}} and {{b}}, the row shown is enlarged",
       "pointNote": "The machine does the same with all {{n}} cells, in {{n}}-dimensional space.",
       "needTwoNumeric": "At least two number columns are needed to draw a point."
+    },
+    "pose": {
+      "lead": "Follow one pose through 5 stages until it becomes a vector.",
+      "jointPick": "Joint being followed",
+      "rawTitle": "Pixel coordinates",
+      "rawBody": "The joint detector gives each joint a pair of numbers x, y in pixels on the frame.",
+      "rawNote": "The frame is {{w}} × {{h}} pixels. If you stand off to one side or farther away, every number changes.",
+      "rulerTitle": "Centre and ruler",
+      "rulerBody": {
+        "body": "The centre is between the hips. The ruler is the distance from mid-hips up to mid-shoulders (torso length).",
+        "hand": "The centre is the wrist. The ruler is the distance from the wrist to the base of the middle finger."
+      },
+      "frameValues": "Centre = ({{cx}}, {{cy}}) px · Ruler = {{scale}} px",
+      "rulerNote": "With a centre and a ruler, the same pose gives the same numbers wherever you stand.",
+      "jointTitle": "One joint",
+      "jointBody": "Move the origin to the centre, then divide by the ruler. Here is the calculation for joint {{joint}}:",
+      "jointBlurred": "This joint is blurry (confidence {{score}}), so it is set to 0 in the next stage.",
+      "jointNote": "The result counts ruler lengths, not pixels. The y axis points down, as in images.",
+      "blurredTitle": "Blurry joints",
+      "blurredBody": "A joint with confidence below {{min}} counts as not seen clearly: both of its cells become 0.",
+      "noneBlurred": "Every joint of this pose is clear.",
+      "blurredNote": "Setting them to 0 stops wrong guesses from misleading the machine.",
+      "flattenTitle": "Flatten into a vector",
+      "flattenBody": "{{joints}} joints, 2 cells each (x then y), joined into one row of {{n}} cells.",
+      "vectorLabel": "Vector of the pose, {{n}} cells",
+      "cellFrom": "Cell {{n}} = {{value}}: coordinate {{label}}."
     }
   }
 }

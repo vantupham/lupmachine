@@ -14,6 +14,7 @@ import { StudioStep as Step } from '../StudioStep';
 import { StepBar, studioStepTargets } from '../StepBar';
 import { PoseDataSection } from './PoseDataSection';
 import { PoseInspector } from './PoseInspector';
+import { PoseVectorSteps } from './PoseVectorSteps';
 import { PoseModelLab } from './PoseModelLab';
 import { usePoseProject } from './usePoseProject';
 import { BackLink } from '@/ui/BackLink';
@@ -164,6 +165,7 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
 
       {samples.length > 0 && (
         <Step n={3} id="pose-step-represent" notebook="represent" title={t('pose.steps.represent')}>
+          <PoseVectorSteps key={kind} kind={kind} classes={state.classes} poses={samples} />
           <PoseInspector kind={kind} classes={state.classes} poses={samples} />
         </Step>
       )}
