@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EpochSnapshot } from '@/core/ml/softmax-regression';
-import { guessesByEpoch, settledEpoch } from '@/core/train-steps/epoch-prediction';
+import type { EpochSnapshot, SoftmaxParams } from '@/core/ml/softmax-regression';
+import { guessesByEpoch, settledEpoch, type EpochGuess } from '@/core/train-steps/epoch-prediction';
 import type { SampleRecord } from '@/storage/db';
 import { useObjectUrl } from '../useObjectUrl';
 import { LineChart } from './LineChart';
@@ -18,11 +18,29 @@ interface EpochPredictionProps {
   readonly epoch: number | null;
 }
 
+/**
+ * Trọng số của mỗi epoch không đổi sau khi lưu, nên nhớ kết quả theo (trọng số, vector): khi đang huấn luyện,
+ * mảng snapshots mới mỗi epoch mà chỉ phải tính thêm epoch vừa xong.
+ */
+const GUESS_CACHE = new WeakMap<SoftmaxParams, WeakMap<Float32Array, EpochGuess>>();
+
+function cachedGuesses(snapshots: readonly EpochSnapshot[], vector: Float32Array): EpochGuess[] {
+  return snapshots.flatMap((s) => {
+    const byVector = GUESS_CACHE.get(s.params) ?? new WeakMap<Float32Array, EpochGuess>();
+    GUESS_CACHE.set(s.params, byVector);
+    const hit = byVector.get(vector);
+    if (hit) return [hit];
+    const [guess] = guessesByEpoch([s], vector);
+    if (guess) byVector.set(vector, guess);
+    return guess ? [guess] : [];
+  });
+}
+
 /** Bước 4 (dự án ảnh): ảnh đang chọn được tầng Dense đoán ra sao ở từng epoch, chạy theo thanh phát lại. */
 export function EpochPrediction({ sample, vector, label, classNames, snapshots, epoch }: EpochPredictionProps) {
   const { t, i18n } = useTranslation();
   const url = useObjectUrl(sample.image);
-  const guesses = useMemo(() => guessesByEpoch(snapshots, vector), [snapshots, vector]);
+  const guesses = useMemo(() => cachedGuesses(snapshots, vector), [snapshots, vector]);
   const last = guesses.at(-1);
   if (!last) return null;
   const shown = guesses.find((g) => g.epoch === (epoch ?? last.epoch)) ?? last;
@@ -37,7 +55,7 @@ export function EpochPrediction({ sample, vector, label, classNames, snapshots, 
       <div className="grid gap-4 md:grid-cols-[auto_1fr_20rem]">
         <img src={url} alt="" width={96} height={96} className="h-24 w-24 rounded-sm border border-rule object-cover" />
         <div className="space-y-2 text-sm">
-          <p data-testid="epoch-prediction-status" className={isRight ? 'text-accent' : 'text-warning'}>
+          <p data-testid="epoch-prediction-status" aria-live="polite" className={isRight ? 'text-accent' : 'text-warning'}>
             {t(isRight ? 'trainSteps.epoch.right' : 'trainSteps.epoch.wrong', {
               epoch: shown.epoch,
               guess: classNames[shown.predicted] ?? '',

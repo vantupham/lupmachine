@@ -164,7 +164,12 @@ export function TrainSection(props: TrainSectionProps) {
       {snapshots.length > 0 && <Charts {...props} />}
       {snapshots.length > 0 && props.epochPrediction}
       {snapshots.length > 0 && props.weightMap && <FormulaDetails summary={t('formula.weightMap')}>{props.weightMap}</FormulaDetails>}
-      {status !== 'running' && props.stepExplorer && <ModePanel title={t('formula.stepExplorer')} testId="step-explorer-panel">{props.stepExplorer}</ModePanel>}
+      {/* giữ nguyên khung khi đang chạy (chỉ ẩn đi) để không mất epoch, lô, chặng em đang xem */}
+      {props.stepExplorer && (
+        <div hidden={status === 'running'}>
+          <ModePanel title={t('formula.stepExplorer')} testId="step-explorer-panel">{props.stepExplorer}</ModePanel>
+        </div>
+      )}
       {props.codeTrace}
       <StepNotebook step="train" />
     </section>

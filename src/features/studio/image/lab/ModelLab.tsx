@@ -135,7 +135,7 @@ export function ModelLab({ projectName, classes, samples, improve }: ModelLabPro
           ) : undefined
         }
         epochPrediction={
-          journeySample && journeyVector && journeyLabel >= 0 && !isStale ? (
+          journeySample && journeyVector && journeyLabel >= 0 && !isStale && snapshots.at(-1)?.params.numClasses === classes.length ? (
             <EpochPrediction
               sample={journeySample}
               vector={journeyVector}
