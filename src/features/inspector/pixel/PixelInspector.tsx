@@ -88,6 +88,8 @@ interface PixelCanvasProps {
   readonly pos: { x: number; y: number };
   readonly onSelect: (pos: { x: number; y: number }) => void;
   readonly label: string;
+  /** Cạnh khung hiển thị (px). */
+  readonly size?: number;
 }
 
 function clamp(v: number): number {
@@ -101,7 +103,7 @@ const ARROW_DELTAS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-function PixelCanvas({ image, pos, onSelect, label }: PixelCanvasProps) {
+export function PixelCanvas({ image, pos, onSelect, label, size = DISPLAY_SIZE }: PixelCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -125,7 +127,7 @@ function PixelCanvas({ image, pos, onSelect, label }: PixelCanvasProps) {
     onSelect({ x: clamp(pos.x + delta[0] * step), y: clamp(pos.y + delta[1] * step) });
   };
 
-  const cell = DISPLAY_SIZE / MODEL_INPUT_SIZE;
+  const cell = size / MODEL_INPUT_SIZE;
   return (
     <div className="relative h-fit w-fit">
       <canvas
@@ -138,7 +140,7 @@ function PixelCanvas({ image, pos, onSelect, label }: PixelCanvasProps) {
         onClick={handleClick}
         onKeyDown={handleKey}
         className="block cursor-crosshair rounded-sm border border-rule [image-rendering:pixelated]"
-        style={{ width: DISPLAY_SIZE, height: DISPLAY_SIZE }}
+        style={{ width: size, height: size }}
       />
       <span
         aria-hidden="true"
@@ -155,7 +157,7 @@ interface PixelDetailsProps {
   readonly y: number;
 }
 
-function PixelDetails({ image, x, y }: PixelDetailsProps) {
+export function PixelDetails({ image, x, y }: PixelDetailsProps) {
   const { t, i18n } = useTranslation();
   const mode = useModeStore((s) => s.mode);
   const pixel = readPixel(image, x, y);
