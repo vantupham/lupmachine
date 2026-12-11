@@ -42,6 +42,7 @@ describe('ImageVectorSteps', () => {
     expect(screen.getByTestId('image-cell-source')).toHaveTextContent('Ô 1 = 1.');
     await userEvent.click(screen.getByRole('button', { name: '16 ô sau' }));
     expect(screen.getByTestId('window-range')).toHaveTextContent('ô 17–32');
+    expect(screen.getByTestId('image-cell-source')).toHaveTextContent('16 ô trước / sau');
 
     await next();
     expect(screen.getByText('Giống nhất: Mèo')).toBeInTheDocument();

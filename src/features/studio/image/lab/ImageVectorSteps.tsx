@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MODEL_INPUT_SIZE, normalizePixelValue, readPixel, type RgbaImage } from '@/core/image/preprocess';
 import { cosineSteps, funnelCount, MOBILENET_FUNNEL, vectorWindow } from '@/core/represent-steps/image-steps';
@@ -42,6 +42,23 @@ export function ImageVectorSteps({ classes, samples, features, selected, onSelec
   const withFeatures = useMemo(() => samples.filter((s) => features.has(s.id)), [samples, features]);
   const nameOf = (id: string) => classes.find((c) => c.id === id)?.name ?? '?';
   const sample = selected && features.has(selected.id) ? selected : withFeatures[0];
+  // Giữ ảnh đã giải mã, điểm đang chọn và ảnh gần nhất ở đây: VectorStepper chỉ gắn chặng hiện tại nên chặng con mất state khi chuyển chặng.
+  const decoded = useDecoded(sample?.image ?? null, decode);
+  const [picked, setPicked] = useState<{ readonly id: string; readonly pos: { x: number; y: number } } | null>(null);
+  const pos = picked && picked.id === sample?.id ? picked.pos : CENTER;
+  const sampleId = sample?.id;
+  const setPos = useCallback((next: { x: number; y: number }) => {
+    if (sampleId) setPicked({ id: sampleId, pos: next });
+  }, [sampleId]);
+  const best = useMemo(() => (sample ? nearestTrain(sample, withFeatures, features) : null), [sample, withFeatures, features]);
+  const options = useMemo(() => {
+    const seen = new Map<string, number>();
+    return withFeatures.map((s) => {
+      const n = (seen.get(s.classId) ?? 0) + 1;
+      seen.set(s.classId, n);
+      return { value: s.id, label: `${classes.find((c) => c.id === s.classId)?.name ?? '?'} #${n}` };
+    });
+  }, [withFeatures, classes]);
   if (!sample) {
     return (
       <VectorWalkthrough lead={t('vectorSteps.image.lead')}>
@@ -50,13 +67,12 @@ export function ImageVectorSteps({ classes, samples, features, selected, onSelec
     );
   }
   const vector = features.get(sample.id)!;
-  const options = withFeatures.map((s) => ({ value: s.id, label: `${nameOf(s.classId)} #${withFeatures.filter((q) => q.classId === s.classId).indexOf(s) + 1}` }));
 
   const stages: VectorStage[] = [
-    { key: 'pixels', title: t('vectorSteps.image.pixelsTitle'), body: <PixelStage sample={sample} decode={decode} /> },
+    { key: 'pixels', title: t('vectorSteps.image.pixelsTitle'), body: <PixelStage state={decoded} pos={pos} onPos={setPos} /> },
     { key: 'funnel', title: t('vectorSteps.image.funnelTitle'), body: <FunnelStage /> },
-    { key: 'vector', title: t('vectorSteps.image.vectorTitle'), body: <VectorStage vector={vector} /> },
-    { key: 'compare', title: t('vectorSteps.image.compareTitle'), body: <CompareStage sample={sample} vector={vector} samples={withFeatures} features={features} nameOf={nameOf} /> },
+    { key: 'vector', title: t('vectorSteps.image.vectorTitle'), body: <VectorStage key={sample.id} vector={vector} /> },
+    { key: 'compare', title: t('vectorSteps.image.compareTitle'), body: <CompareStage sample={sample} vector={vector} best={best} nameOf={nameOf} /> },
   ];
   return (
     <VectorWalkthrough lead={t('vectorSteps.image.lead')}>
@@ -70,9 +86,12 @@ export function ImageVectorSteps({ classes, samples, features, selected, onSelec
 
 type DecodeState = { readonly status: 'loading' } | { readonly status: 'ready'; readonly image: RgbaImage } | { readonly status: 'error' };
 
-function useDecoded(image: StoredImage, decode: Decode): DecodeState {
-  const [state, setState] = useState<{ readonly image: StoredImage; readonly value: DecodeState }>({ image, value: { status: 'loading' } });
+const CENTER = { x: MODEL_INPUT_SIZE / 2, y: MODEL_INPUT_SIZE / 2 };
+
+function useDecoded(image: StoredImage | null, decode: Decode): DecodeState {
+  const [state, setState] = useState<{ readonly image: StoredImage | null; readonly value: DecodeState }>({ image, value: { status: 'loading' } });
   useEffect(() => {
+    if (!image) return undefined;
     let isActive = true;
     decode(image).then(
       (decoded) => isActive && setState({ image, value: { status: 'ready', image: decoded } }),
@@ -85,10 +104,14 @@ function useDecoded(image: StoredImage, decode: Decode): DecodeState {
   return state.image === image ? state.value : { status: 'loading' };
 }
 
-function PixelStage({ sample, decode }: { readonly sample: SampleRecord; readonly decode: Decode }) {
+interface PixelStageProps {
+  readonly state: DecodeState;
+  readonly pos: { readonly x: number; readonly y: number };
+  readonly onPos: (pos: { x: number; y: number }) => void;
+}
+
+function PixelStage({ state, pos, onPos }: PixelStageProps) {
   const { t, i18n } = useTranslation();
-  const state = useDecoded(sample.image, decode);
-  const [pos, setPos] = useState({ x: MODEL_INPUT_SIZE / 2, y: MODEL_INPUT_SIZE / 2 });
   const total = (MODEL_INPUT_SIZE * MODEL_INPUT_SIZE * 3).toLocaleString(i18n.language);
   return (
     <>
@@ -97,7 +120,7 @@ function PixelStage({ sample, decode }: { readonly sample: SampleRecord; readonl
       {state.status === 'error' && <p role="alert" className="text-sm text-danger">{t('project.inspector.error')}</p>}
       {state.status === 'ready' && (
         <div className="grid items-start gap-4 md:grid-cols-[auto_1fr]">
-          <PixelCanvas image={state.image} pos={pos} onSelect={setPos} label={t('project.inspector.imageLabel')} size={PIXEL_VIEW} />
+          <PixelCanvas image={state.image} pos={pos} onSelect={onPos} label={t('project.inspector.imageLabel')} size={PIXEL_VIEW} />
           <div className="max-w-xs space-y-2">
             <PixelValues image={state.image} x={pos.x} y={pos.y} />
             <PixelGrid image={state.image} x={pos.x} y={pos.y} />
@@ -158,23 +181,20 @@ function VectorStage({ vector }: { readonly vector: Float32Array }) {
   const [focus, setFocus] = useState(0);
   const [active, setActive] = useState<number | null>(null);
   const win = vectorWindow(vector, focus, WINDOW);
-  const rows = Math.ceil(vector.length / STRIP_COLUMNS);
-  const pick = (e: MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width === 0) return;
-    const col = Math.floor(((e.clientX - rect.left) / rect.width) * STRIP_COLUMNS);
-    const row = Math.floor(((e.clientY - rect.top) / rect.height) * rows);
-    setFocus(Math.min(vector.length - 1, Math.max(0, row * STRIP_COLUMNS + col)));
-  };
+  // Đổi cửa sổ thì ô đang trỏ biến mất mà không có mouseleave/blur, nên xoá luôn ô đang trỏ.
+  const moveTo = useCallback((index: number) => {
+    setFocus(index);
+    setActive(null);
+  }, []);
   const cell = active === null ? undefined : vector[active];
   return (
     <>
       <p className="text-sm">{t('vectorSteps.image.vectorBody', { n: vector.length.toLocaleString(i18n.language) })}</p>
-      <VectorStrip vector={vector} start={win.start} onPick={pick} label={t('project.represent.vectorTitle')} />
+      <VectorStrip vector={vector} start={win.start} onPick={moveTo} label={t('project.represent.vectorTitle')} />
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <button type="button" className="btn" onClick={() => setFocus(Math.max(0, win.start - WINDOW))} disabled={win.start === 0}>{t('vectorSteps.image.windowPrev', { n: WINDOW })}</button>
+        <button type="button" className="btn" onClick={() => moveTo(Math.max(0, win.start - WINDOW))} disabled={win.start === 0}>{t('vectorSteps.image.windowPrev', { n: WINDOW })}</button>
         <span className="font-mono" data-testid="window-range">{t('vectorSteps.cellRange', { from: win.start + 1, to: win.start + win.cells.length })}</span>
-        <button type="button" className="btn" onClick={() => setFocus(win.start + WINDOW)} disabled={win.start + WINDOW >= vector.length}>{t('vectorSteps.image.windowNext', { n: WINDOW })}</button>
+        <button type="button" className="btn" onClick={() => moveTo(win.start + WINDOW)} disabled={win.start + WINDOW >= vector.length}>{t('vectorSteps.image.windowNext', { n: WINDOW })}</button>
       </div>
       <VectorCells key={win.start} fly firstIndex={win.start} digits={3} label={t('vectorSteps.image.windowLabel', { from: win.start + 1, to: win.start + win.cells.length })} cells={win.cells} activeIndex={active} onActive={setActive} />
       <p className="min-h-5 text-sm" aria-live="polite" data-testid="image-cell-source">
@@ -186,20 +206,38 @@ function VectorStage({ vector }: { readonly vector: Float32Array }) {
 }
 
 /** Lưới 1.280 ô (64 cột) bấm được; khung viền đánh dấu cửa sổ đang phóng to. */
-function VectorStrip({ vector, start, onPick, label }: { readonly vector: Float32Array; readonly start: number; readonly onPick: (e: MouseEvent<SVGSVGElement>) => void; readonly label: string }) {
+interface VectorStripProps {
+  readonly vector: Float32Array;
+  readonly start: number;
+  readonly onPick: (index: number) => void;
+  readonly label: string;
+}
+
+/** Memo: trỏ chuột vào các ô bên dưới làm VectorStage vẽ lại, không cần vẽ lại 1.280 ô của lưới. */
+const VectorStrip = memo(function VectorStrip({ vector, start, onPick, label }: VectorStripProps) {
   const rows = Math.ceil(vector.length / STRIP_COLUMNS);
-  let min = Infinity;
-  let max = -Infinity;
-  for (const v of vector) {
-    min = Math.min(min, v);
-    max = Math.max(max, v);
-  }
-  const span = max - min || 1;
+  const heat = useMemo(() => {
+    let min = Infinity;
+    let max = -Infinity;
+    for (const v of vector) {
+      min = Math.min(min, v);
+      max = Math.max(max, v);
+    }
+    const span = max - min || 1;
+    return Array.from(vector, (v, i) => (
+      <rect key={i} x={(i % STRIP_COLUMNS) * STRIP_CELL} y={Math.floor(i / STRIP_COLUMNS) * STRIP_CELL} width={STRIP_CELL} height={STRIP_CELL} fill="var(--color-primary)" fillOpacity={0.05 + (0.95 * (v - min)) / span} />
+    ));
+  }, [vector]);
+  const pick = (e: MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const col = Math.floor(((e.clientX - rect.left) / rect.width) * STRIP_COLUMNS);
+    const row = Math.floor(((e.clientY - rect.top) / rect.height) * rows);
+    onPick(Math.min(vector.length - 1, Math.max(0, row * STRIP_COLUMNS + col)));
+  };
   return (
-    <svg viewBox={`0 0 ${STRIP_COLUMNS * STRIP_CELL} ${rows * STRIP_CELL}`} className="h-auto w-full max-w-xl cursor-pointer rounded-sm border border-rule" role="img" aria-label={label} onClick={onPick} data-testid="vector-strip">
-      {Array.from(vector, (v, i) => (
-        <rect key={i} x={(i % STRIP_COLUMNS) * STRIP_CELL} y={Math.floor(i / STRIP_COLUMNS) * STRIP_CELL} width={STRIP_CELL} height={STRIP_CELL} fill="var(--color-primary)" fillOpacity={0.05 + (0.95 * (v - min)) / span} />
-      ))}
+    <svg viewBox={`0 0 ${STRIP_COLUMNS * STRIP_CELL} ${rows * STRIP_CELL}`} className="h-auto w-full max-w-xl cursor-pointer rounded-sm border border-rule" role="img" aria-label={label} onClick={pick} data-testid="vector-strip">
+      {heat}
       <rect
         x={(start % STRIP_COLUMNS) * STRIP_CELL}
         y={Math.floor(start / STRIP_COLUMNS) * STRIP_CELL}
@@ -212,28 +250,37 @@ function VectorStrip({ vector, start, onPick, label }: { readonly vector: Float3
       />
     </svg>
   );
+});
+
+interface Nearest {
+  readonly sample: SampleRecord;
+  readonly steps: ReturnType<typeof cosineSteps>;
+}
+
+/** Ảnh huấn luyện có cosine lớn nhất với ảnh đang xem (bỏ qua chính nó). */
+function nearestTrain(sample: SampleRecord, samples: readonly SampleRecord[], features: ReadonlyMap<string, Float32Array>): Nearest | null {
+  const vector = features.get(sample.id);
+  if (!vector) return null;
+  let found: Nearest | null = null;
+  for (const other of samples) {
+    const otherVector = features.get(other.id);
+    if (other.id === sample.id || other.split !== 'train' || !otherVector) continue;
+    const steps = cosineSteps(vector, otherVector, SHOWN_TERMS);
+    if (!found || steps.cosine > found.steps.cosine) found = { sample: other, steps };
+  }
+  return found;
 }
 
 interface CompareStageProps {
   readonly sample: SampleRecord;
   readonly vector: Float32Array;
-  readonly samples: readonly SampleRecord[];
-  readonly features: ReadonlyMap<string, Float32Array>;
+  readonly best: Nearest | null;
   readonly nameOf: (classId: string) => string;
 }
 
-function CompareStage({ sample, vector, samples, features, nameOf }: CompareStageProps) {
+function CompareStage({ sample, vector, best, nameOf }: CompareStageProps) {
   const { t, i18n } = useTranslation();
   const fmt = useFmt();
-  const best = useMemo(() => {
-    let found: { readonly sample: SampleRecord; readonly steps: ReturnType<typeof cosineSteps> } | null = null;
-    for (const other of samples) {
-      if (other.id === sample.id || other.split !== 'train') continue;
-      const steps = cosineSteps(vector, features.get(other.id)!, SHOWN_TERMS);
-      if (!found || steps.cosine > found.steps.cosine) found = { sample: other, steps };
-    }
-    return found;
-  }, [sample.id, vector, samples, features]);
   if (!best) return <p className="text-sm text-muted">{t('vectorSteps.image.noNeighbor')}</p>;
   const { steps } = best;
   return (
