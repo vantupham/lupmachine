@@ -135,7 +135,7 @@ function RulerStage(props: StageProps) {
       <div className="flex flex-wrap items-start gap-4">
         <RawSkeleton {...props} withRuler />
         <p className="font-mono text-sm" data-testid="pose-frame">
-          {t('vectorSteps.pose.frameValues', { cx: fmt(cx, 0), cy: fmt(cy, 0), scale: fmt(scale, 1) })}
+          {t('vectorSteps.pose.frameValues', { cx: fmt(cx, 2), cy: fmt(cy, 2), scale: fmt(scale, 2) })}
         </p>
       </div>
       <p className="text-xs text-muted">{t('vectorSteps.pose.rulerNote')}</p>
@@ -147,7 +147,8 @@ function NormalizedSkeleton({ steps, active }: { readonly steps: Steps; readonly
   const { t } = useTranslation();
   const view = normalizedView(steps.kind);
   const points = steps.joints.map((j) => ({ x: view.toX(j.nx), y: view.toY(j.ny), score: j.score }));
-  const ring = active === null ? null : points[active];
+  // khớp mờ nằm ở (0, 0) chỉ vì bị đặt về 0: không khoanh tròn tâm để khỏi hiểu nhầm là khớp ở hông
+  const ring = active === null || !steps.joints[active]?.visible ? null : points[active];
   return (
     <div className="w-full max-w-60">
       <Skeleton kind={steps.kind} keypoints={points} width={view.width} height={view.height} label={t('pose.inspector.normLabel')} testId="pose-step-normalized">
@@ -171,8 +172,8 @@ function JointStage({ steps, joint }: StageProps) {
         <NormalizedSkeleton steps={steps} active={joint} />
         {j.visible ? (
           <div className="space-y-1 font-mono text-sm" data-testid="pose-joint-formula">
-            <p>x′ = ({fmt(j.x, 0)} − {fmt(cx, 0)}) ÷ {fmt(scale, 1)} = {fmt(j.nx, 3)}  →  {t('vectorSteps.cell', { n: 2 * joint + 1 })}</p>
-            <p>y′ = ({fmt(j.y, 0)} − {fmt(cy, 0)}) ÷ {fmt(scale, 1)} = {fmt(j.ny, 3)}  →  {t('vectorSteps.cell', { n: 2 * joint + 2 })}</p>
+            <p>x′ = ({fmt(j.x, 2)} − {fmt(cx, 2)}) ÷ {fmt(scale, 2)} = {fmt(j.nx, 3)}  →  {t('vectorSteps.cell', { n: 2 * joint + 1 })}</p>
+            <p>y′ = ({fmt(j.y, 2)} − {fmt(cy, 2)}) ÷ {fmt(scale, 2)} = {fmt(j.ny, 3)}  →  {t('vectorSteps.cell', { n: 2 * joint + 2 })}</p>
           </div>
         ) : (
           <p className="text-sm text-warning" data-testid="pose-joint-formula">{t('vectorSteps.pose.jointBlurred', { score: fmt(j.score) })}</p>

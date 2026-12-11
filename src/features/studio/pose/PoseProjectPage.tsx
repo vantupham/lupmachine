@@ -165,7 +165,7 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
 
       {samples.length > 0 && (
         <Step n={3} id="pose-step-represent" notebook="represent" title={t('pose.steps.represent')}>
-          <PoseVectorSteps kind={kind} classes={state.classes} poses={samples} />
+          <PoseVectorSteps key={kind} kind={kind} classes={state.classes} poses={samples} />
           <PoseInspector kind={kind} classes={state.classes} poses={samples} />
         </Step>
       )}
