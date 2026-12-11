@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AUDIO, FRAME_COUNT, logMelSpectrogram, segmentBounds } from '@/core/audio/features';
-import { audioVectorSteps, type AudioVectorSteps as Steps } from '@/core/represent-steps/audio-steps';
+import { AUDIO, FRAME_COUNT, logMelSpectrogram } from '@/core/audio/features';
+import { audioFrameSteps, audioVectorBase, type AudioFrameSteps as Steps, type AudioVectorBase } from '@/core/represent-steps/audio-steps';
 import { RangeField, SelectField } from '@/features/playground/controls';
 import { formatReadable } from '@/features/studio/vector/format';
 import { VectorCells } from '@/features/studio/vector/VectorCells';
 import { VectorStepper, type VectorStage } from '@/features/studio/vector/VectorStepper';
 import { VectorWalkthrough } from '@/features/studio/vector/VectorWalkthrough';
 import type { AudioClipRecord, ClassRecord } from '@/storage/db';
-import { clipSamples } from '@/storage/repositories/audio-repository';
 import { FeatureGrid, SpectrogramHeat, SpectrumLine, Waveform } from './viz';
 
 /** Dải mel mặc định để theo dấu ở chặng gộp (khoảng 500 Hz, giọng nói rõ). */
@@ -23,6 +22,7 @@ interface AudioVectorStepsProps {
 
 interface StageProps {
   readonly steps: Steps;
+  readonly base: AudioVectorBase;
   readonly clip: Float32Array;
   readonly db: readonly Float64Array[];
 }
@@ -43,12 +43,15 @@ export function AudioVectorSteps({ classes, clips }: AudioVectorStepsProps) {
   const [frame, setFrame] = useState(Math.floor(FRAME_COUNT / 3));
   const [band, setBand] = useState(DEFAULT_BAND);
   const record = clips.find((c) => c.id === clipId) ?? clips[0];
-  const clip = useMemo(() => (record ? clipSamples(record) : null), [record]);
+  // tính lại ảnh phổ chỉ khi đổi sang đoạn âm thanh khác (bản ghi mới cùng dữ liệu thì giữ nguyên)
+  const pcm = record?.pcm;
+  const clip = useMemo(() => (pcm ? new Float32Array(pcm) : null), [pcm]);
   const db = useMemo(() => (clip ? logMelSpectrogram(clip) : null), [clip]);
-  const steps = useMemo(() => (clip && db ? audioVectorSteps(clip, db, frame, band) : null), [clip, db, frame, band]);
-  if (!record || !clip || !db || !steps) return null;
+  const base = useMemo(() => (db ? audioVectorBase(db) : null), [db]);
+  const steps = useMemo(() => (clip && db && base ? audioFrameSteps(clip, db, base, frame, band) : null), [clip, db, base, frame, band]);
+  if (!record || !clip || !db || !base || !steps) return null;
 
-  const props: StageProps = { steps, clip, db };
+  const props: StageProps = { steps, base, clip, db };
   const stages: VectorStage[] = [
     { key: 'wave', title: t('vectorSteps.audio.waveTitle'), body: <WaveStage {...props} /> },
     { key: 'fft', title: t('vectorSteps.audio.fftTitle'), body: <FftStage {...props} /> },
@@ -79,7 +82,7 @@ function WaveStage({ steps, clip }: StageProps) {
   return (
     <>
       <p className="text-sm">{t('vectorSteps.audio.waveBody', { rate: AUDIO.sampleRate.toLocaleString(i18n.language) })}</p>
-      <Waveform samples={clip} label={t('audio.inspector.waveLabel')} marker={{ start: steps.frame * AUDIO.hopLength, length: AUDIO.winLength }} />
+      <Waveform samples={clip} label={t('audio.inspector.waveLabel')} marker={{ start: steps.windowStart, length: AUDIO.winLength }} />
       <VectorCells
         label={t('vectorSteps.audio.samplesLabel', { ms: steps.frameStartMs })}
         caption={(n) => t('vectorSteps.audio.sample', { n })}
@@ -124,7 +127,7 @@ function MelStage({ steps, db }: StageProps) {
   );
 }
 
-function PoolStage({ steps, db, onBand }: StageProps & { readonly onBand: (band: number) => void }) {
+function PoolStage({ steps, base, db, onBand }: StageProps & { readonly onBand: (band: number) => void }) {
   const { t } = useTranslation();
   const fmt = useFmt();
   const { pooling } = steps;
@@ -141,11 +144,11 @@ function PoolStage({ steps, db, onBand }: StageProps & { readonly onBand: (band:
           min={0}
           max={AUDIO.nMels - 1}
           onChange={onBand}
-          format={(v) => t('vectorSteps.audio.bandValue', { n: v + 1, hz: Math.round(steps.bandCenters[v] ?? 0) })}
+          format={(v) => t('vectorSteps.audio.bandValue', { n: v + 1, hz: Math.round(base.bandCenters[v] ?? 0) })}
         />
       </div>
       <div className="max-w-md">
-        <SpectrogramHeat db={db} bounds={segmentBounds()} frame={steps.frame} label={t('audio.inspector.melLabel')} />
+        <SpectrogramHeat db={db} bounds={base.bounds} frame={steps.frame} label={t('audio.inspector.melLabel')} />
       </div>
       <p className="font-mono text-sm" data-testid="audio-pool-formula">
         {t('vectorSteps.audio.poolFormula', { sum, k: pooling.values.length, mean: fmt(pooling.mean, 1), n: pooling.cell + 1 })}
@@ -157,14 +160,14 @@ function PoolStage({ steps, db, onBand }: StageProps & { readonly onBand: (band:
   );
 }
 
-function FlattenStage({ steps }: StageProps) {
+function FlattenStage({ base }: StageProps) {
   const { t } = useTranslation();
   const fmt = useFmt();
   const [active, setActive] = useState<number | null>(null);
   const [flight, setFlight] = useState(0);
   const cells = useMemo(
-    () => steps.cells.map((c, i) => ({ ...c, label: t('vectorSteps.audio.cellLabel', { s: Math.floor(i / AUDIO.nMels) + 1, m: (i % AUDIO.nMels) + 1 }) })),
-    [steps.cells, t],
+    () => base.cells.map((c, i) => ({ ...c, label: t('vectorSteps.audio.cellLabel', { s: Math.floor(i / AUDIO.nMels) + 1, m: (i % AUDIO.nMels) + 1 }) })),
+    [base.cells, t],
   );
   const cell = active === null ? undefined : cells[active];
   return (
@@ -180,13 +183,13 @@ function FlattenStage({ steps }: StageProps) {
                   value: fmt(cell.value, 1),
                   s: Math.floor(active / AUDIO.nMels) + 1,
                   m: (active % AUDIO.nMels) + 1,
-                  hz: Math.round(steps.bandCenters[active % AUDIO.nMels] ?? 0),
+                  hz: Math.round(base.bandCenters[active % AUDIO.nMels] ?? 0),
                 })
               : t('vectorSteps.hoverHint')}
           </p>
           <button type="button" className="btn text-sm" onClick={() => setFlight((f) => f + 1)}>{t('vectorSteps.replay')}</button>
         </div>
-        <FeatureGrid values={cells.map((c) => c.value)} label={t('audio.inspector.poolLabel')} highlight={active} />
+        <FeatureGrid values={base.pooled} label={t('audio.inspector.poolLabel')} highlight={active} />
       </div>
     </>
   );

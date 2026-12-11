@@ -1,4 +1,5 @@
 /** Các hình vẽ của Studio âm thanh (SVG thuần để chạy được cả khi không có canvas). */
+import { memo } from 'react';
 import { AUDIO } from '@/core/audio/features';
 import { powerToDb } from '@/core/audio/spectral';
 
@@ -47,23 +48,34 @@ export function SpectrumLine({ power, label }: { readonly power: Float64Array; r
   );
 }
 
-/** Ảnh phổ: hàng = dải mel (thấp ở dưới), cột = khung thời gian; càng sáng càng to. */
-export function SpectrogramHeat({ db, label, bounds, frame }: { readonly db: readonly Float64Array[]; readonly label: string; readonly bounds?: readonly number[]; readonly frame?: number | null }) {
+/** Các ô của ảnh phổ (hàng nghìn rect); memo theo `db` để khung viền di chuyển không vẽ lại chúng. */
+const HeatCells = memo(function HeatCells({ db, height }: { readonly db: readonly Float64Array[]; readonly height: number }) {
   const bands = db.length;
   const frames = db[0]?.length ?? 0;
-  const height = 160;
   const cw = W / Math.max(1, frames);
   const ch = height / Math.max(1, bands);
   let max = -Infinity;
   for (const row of db) for (const v of row) max = Math.max(max, v);
   const min = max - 80;
   return (
-    <svg viewBox={`0 0 ${W} ${height}`} className="h-auto w-full rounded border border-rule bg-ink" role="img" aria-label={label} data-testid="spectrogram">
+    <g>
       {db.map((row, m) =>
         Array.from(row, (v, t) => (
           <rect key={`${m}-${t}`} x={t * cw} y={height - (m + 1) * ch} width={cw + 0.3} height={ch + 0.3} fill="#E69F00" fillOpacity={Math.max(0, (v - min) / (max - min))} />
         )),
       )}
+    </g>
+  );
+});
+
+/** Ảnh phổ: hàng = dải mel (thấp ở dưới), cột = khung thời gian; càng sáng càng to. */
+export function SpectrogramHeat({ db, label, bounds, frame }: { readonly db: readonly Float64Array[]; readonly label: string; readonly bounds?: readonly number[]; readonly frame?: number | null }) {
+  const frames = db[0]?.length ?? 0;
+  const height = 160;
+  const cw = W / Math.max(1, frames);
+  return (
+    <svg viewBox={`0 0 ${W} ${height}`} className="h-auto w-full rounded border border-rule bg-ink" role="img" aria-label={label} data-testid="spectrogram">
+      <HeatCells db={db} height={height} />
       {bounds?.slice(1, -1).map((b) => <line key={b} x1={b * cw} x2={b * cw} y1={0} y2={height} stroke="#ffffff" strokeOpacity={0.6} strokeDasharray="3 3" />)}
       {frame !== undefined && frame !== null && <rect x={frame * cw} width={cw} y={0} height={height} fill="none" stroke="#ffffff" strokeWidth={1.5} />}
     </svg>
