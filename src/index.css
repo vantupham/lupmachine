@@ -175,12 +175,26 @@ body {
   }
 }
 
+/* Bước 3 "vector từng bước": các ô bay lần lượt từ trên xuống vào hàng vector. */
+.vector-fly {
+  animation: vector-fly 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes vector-fly {
+  from {
+    opacity: 0;
+    transform: translateY(-1.75rem) scale(0.6);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+  .vector-fly {
+    animation: none;
   }
 }
 

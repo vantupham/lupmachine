@@ -22,6 +22,7 @@ import { DataSection } from './DataSection';
 import { EvaluateSection } from './EvaluateSection';
 import { ModelSection } from './ModelSection';
 import { RepresentSection } from './RepresentSection';
+import { TabularVectorSteps } from './TabularVectorSteps';
 import { ScaleCode } from './TabularCodePanels';
 import { SetupSection } from './SetupSection';
 import { initialConfig, isConfigValid } from './tabular-config';
@@ -163,6 +164,7 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
       {data && config && (
         <>
           <Step n={3} id="tab-step-represent" notebook="represent" title={t('tabular.steps.represent')}>
+            <TabularVectorSteps data={data} />
             <RepresentSection data={data} />
             <ScaleCode data={data} />
           </Step>
