@@ -90,14 +90,14 @@ function LayerView({ sample, tensor, depth }: LayerViewProps) {
   );
 }
 
-interface ChannelCanvasProps {
+export interface ChannelCanvasProps {
   readonly plane: Float32Array;
   readonly width: number;
   readonly height: number;
   readonly label: string;
 }
 
-function ChannelCanvas({ plane, width, height, label }: ChannelCanvasProps) {
+export function ChannelCanvas({ plane, width, height, label }: ChannelCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');

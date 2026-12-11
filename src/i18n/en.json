@@ -4278,5 +4278,44 @@
       "windowPrev": "Previous {{n}} cells",
       "windowNext": "Next {{n}} cells"
     }
+  },
+  "trainSteps": {
+    "network": {
+      "stepperLabel": "Image through the network",
+      "samplePick": "Image shown",
+      "noSample": "No images yet. Add images in Step 1 to follow one through the network.",
+      "inputTitle": "Input image",
+      "inputBody": "The network takes a 224 × 224 image, 3 numbers per pixel. Click Next to see this very image change through each group of blocks.",
+      "inputCount": "224 × 224 × 3 = {{n}} numbers",
+      "layerTitle": "{{size}} × {{size}}",
+      "layerShape": "Layer {{layer}}: {{h}} × {{w}} × {{c}}. The network makes {{c}} small images; here are the {{shown}} brightest. Bright spots are where that channel reacts strongly.",
+      "depth": {
+        "early": "Early layers react to edges, corners and patches of color, so the small images still look like the original.",
+        "middle": "Middle layers combine edges into shapes and larger details, so the original is harder to recognize.",
+        "late": "The last layer is only 7 × 7 but has 1,280 channels. Each channel says whether one kind of content is in the image."
+      },
+      "tilesLabel": "Brightest channels of layer {{layer}}",
+      "original": "Original",
+      "channel": "Channel {{k}}",
+      "loading": "Opening the inside of the network for this image…",
+      "error": "Could not open the inside of the network ({{message}}). You can still view the other stages.",
+      "shrinkNote": "As the image shrinks, the channels grow: fewer positions but more kinds of detail.",
+      "poolTitle": "Average",
+      "poolBody": "Each channel of the last layer has 7 × 7 = 49 numbers. Add them and divide by 49 to get one number. Doing that for all 1,280 channels gives the 1,280-cell vector.",
+      "poolGridLabel": "{{cells}} numbers of channel {{k}}",
+      "poolSum": "Channel {{k}}: sum of {{cells}} numbers = {{sum}}, divided by {{cells}} = {{mean}}",
+      "poolCell": "This number is cell {{n}} of the vector.",
+      "poolStrip": "{{n}}-cell vector after averaging",
+      "poolHint": "Click the grid to see the calculation for another channel.",
+      "denseTitle": "Dense layer",
+      "denseBody": "For each class, the machine multiplies every cell of the vector by that class's weight and adds them up into a score. Softmax turns the scores into probabilities.",
+      "classPick": "Score for class",
+      "denseTerm": "W[{{k}}, {{j}}] · x[{{j}}] = {{w}} × {{x}} = {{p}}",
+      "denseSum": "+ … (all {{n}} products) + b ({{b}}) = score of {{cls}}: {{logit}}",
+      "probaTitle": "Probability of each class",
+      "needFeatures": "This image is not a vector yet. Click the turn-images-into-numbers button in Step 3.",
+      "untrainedNote": "Not trained: these are the random starting weights, so the probabilities are just a guess.",
+      "epochNote": "Weights at epoch {{epoch}}. Drag the replay slider to watch the probabilities change."
+    }
   }
 }

@@ -18,21 +18,22 @@ describe('NetworkMap (bước 4, Studio ảnh)', () => {
     expect(within(map).getAllByRole('button', { name: /đóng băng/ })).toHaveLength(19);
   });
 
-  test('mặc định mở tầng Dense: công thức và đếm trọng số', () => {
+  test('mặc định ở chặng Ảnh vào; bấm tầng Dense mở chặng Dense: công thức và đếm trọng số', async () => {
     render(<NetworkMap classNames={['Mèo', 'Chó', 'Gà']} isTraining={false} />);
+    expect(screen.getByTestId('journey-input-count')).toHaveTextContent('224 × 224 × 3 = 150.528 số');
+    await userEvent.click(screen.getByTestId('network-dense'));
     const detail = screen.getByTestId('network-detail');
     expect(detail).toHaveTextContent('1.280 × 3 = 3.840 trọng số + 3 độ lệch = 3.843 số.');
     expect(screen.getByTestId('network-dense')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('bấm một khối: các loại tầng, kích thước, số tham số, gợi ý bản đồ đặc trưng', async () => {
+  test('bấm một khối: các loại tầng, kích thước, số tham số', async () => {
     render(<NetworkMap classNames={['Mèo', 'Chó']} isTraining={false} />);
     await userEvent.click(screen.getByRole('button', { name: 'Khối 3: đầu ra 28 × 28 × 16, đóng băng' }));
     const detail = screen.getByTestId('network-detail');
     expect(detail).toHaveTextContent('Khối 3: đầu ra 28 × 28 × 16');
     expect(detail).toHaveTextContent('DepthwiseConv2D × 1');
     expect(detail).toHaveTextContent('2.032 số đã học sẵn');
-    expect(detail).toHaveTextContent('block_3_expand_relu');
     expect(detail).toHaveTextContent('không đổi khi em huấn luyện');
   });
 

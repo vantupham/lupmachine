@@ -69,6 +69,8 @@ export function ModelLab({ projectName, classes, samples, improve }: ModelLabPro
     const { train, test } = readiness.data;
     return () => traceSoftmaxTraining(train, test, lastOptions);
   }, [hasRun, lastOptions, readiness]);
+  const journeySample = selectedSample ?? samplesBySplit.train[0] ?? samples[0];
+  const journeyParams = snapshot && !isStale && snapshot.params.numClasses === classes.length ? snapshot : null;
   const guessResult =
     training.status === 'done' && !isStale && lab.guess !== null && finalTest !== undefined ? { guess: lab.guess, actual: finalTest } : null;
 
@@ -90,7 +92,16 @@ export function ModelLab({ projectName, classes, samples, improve }: ModelLabPro
       <TrainSection
         readiness={readiness}
         classNames={classes.map((c) => c.name)}
-        inputImage={(selectedSample ?? samplesBySplit.train[0] ?? samples[0])?.image}
+        inputImage={journeySample?.image}
+        journey={{
+          sample: journeySample,
+          samples,
+          classes,
+          features: lab.features,
+          params: journeyParams?.params ?? null,
+          epoch: journeyParams?.epoch ?? null,
+          onSelect: setSelected,
+        }}
         snapshots={snapshots}
         status={isStale ? 'idle' : training.status}
         selectedEpoch={lab.shownEpoch}

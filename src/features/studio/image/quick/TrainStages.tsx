@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StageList, type StageState } from '@/features/studio/quick/StageList';
 import { stageStates } from '@/features/studio/quick/stage-states';
-import { DEFAULT_TRAIN_OPTIONS } from '../lab/TrainSection';
+import { DEFAULT_TRAIN_OPTIONS } from '../lab/train-defaults';
 import type { ImageLab } from '../lab/useImageLab';
 
 /** Các chặng của "Huấn luyện nhanh", theo đúng thứ tự máy làm. */

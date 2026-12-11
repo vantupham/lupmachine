@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MODEL_INPUT_SIZE, normalizePixelValue, readPixel, type RgbaImage } from '@/core/image/preprocess';
 import { cosineSteps, funnelCount, MOBILENET_FUNNEL, vectorWindow } from '@/core/represent-steps/image-steps';
@@ -11,11 +11,10 @@ import { VectorStepper, type VectorStage } from '@/features/studio/vector/Vector
 import { VectorWalkthrough } from '@/features/studio/vector/VectorWalkthrough';
 import type { ClassRecord, SampleRecord, StoredImage } from '@/storage/db';
 import { useObjectUrl } from '../useObjectUrl';
+import { VectorStrip } from './VectorStrip';
 
 /** Số ô trong một cửa sổ phóng to của vector 1.280 ô (một phần tư hàng của lưới 64 cột). */
 const WINDOW = 16;
-const STRIP_COLUMNS = 64;
-const STRIP_CELL = 6;
 /** Số tích a × b đầu tiên viết ra trước khi cộng gộp. */
 const SHOWN_TERMS = 4;
 const PIXEL_VIEW = 224;
@@ -205,52 +204,6 @@ function VectorStage({ vector }: { readonly vector: Float32Array }) {
   );
 }
 
-/** Lưới 1.280 ô (64 cột) bấm được; khung viền đánh dấu cửa sổ đang phóng to. */
-interface VectorStripProps {
-  readonly vector: Float32Array;
-  readonly start: number;
-  readonly onPick: (index: number) => void;
-  readonly label: string;
-}
-
-/** Memo: trỏ chuột vào các ô bên dưới làm VectorStage vẽ lại, không cần vẽ lại 1.280 ô của lưới. */
-const VectorStrip = memo(function VectorStrip({ vector, start, onPick, label }: VectorStripProps) {
-  const rows = Math.ceil(vector.length / STRIP_COLUMNS);
-  const heat = useMemo(() => {
-    let min = Infinity;
-    let max = -Infinity;
-    for (const v of vector) {
-      min = Math.min(min, v);
-      max = Math.max(max, v);
-    }
-    const span = max - min || 1;
-    return Array.from(vector, (v, i) => (
-      <rect key={i} x={(i % STRIP_COLUMNS) * STRIP_CELL} y={Math.floor(i / STRIP_COLUMNS) * STRIP_CELL} width={STRIP_CELL} height={STRIP_CELL} fill="var(--color-primary)" fillOpacity={0.05 + (0.95 * (v - min)) / span} />
-    ));
-  }, [vector]);
-  const pick = (e: MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width === 0) return;
-    const col = Math.floor(((e.clientX - rect.left) / rect.width) * STRIP_COLUMNS);
-    const row = Math.floor(((e.clientY - rect.top) / rect.height) * rows);
-    onPick(Math.min(vector.length - 1, Math.max(0, row * STRIP_COLUMNS + col)));
-  };
-  return (
-    <svg viewBox={`0 0 ${STRIP_COLUMNS * STRIP_CELL} ${rows * STRIP_CELL}`} className="h-auto w-full max-w-xl cursor-pointer rounded-sm border border-rule" role="img" aria-label={label} onClick={pick} data-testid="vector-strip">
-      {heat}
-      <rect
-        x={(start % STRIP_COLUMNS) * STRIP_CELL}
-        y={Math.floor(start / STRIP_COLUMNS) * STRIP_CELL}
-        width={WINDOW * STRIP_CELL}
-        height={STRIP_CELL}
-        fill="none"
-        stroke="var(--color-warning)"
-        strokeWidth={2}
-        data-testid="strip-window"
-      />
-    </svg>
-  );
-});
 
 interface Nearest {
   readonly sample: SampleRecord;

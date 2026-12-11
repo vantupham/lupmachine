@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ClassRecord, SampleRecord } from '@/storage/db';
-import { DEFAULT_TRAIN_OPTIONS } from '../lab/TrainSection';
+import { DEFAULT_TRAIN_OPTIONS } from '../lab/train-defaults';
 import type { ImageLab } from '../lab/useImageLab';
 import { ArrowDown } from '@/ui/icons';
 import { revealHeading } from '@/features/studio/quick/reveal-heading';

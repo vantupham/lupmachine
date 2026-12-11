@@ -4,6 +4,7 @@ import type { EpochSnapshot, TrainOptions } from '@/core/ml/softmax-regression';
 import { useModeStore } from '@/ui/mode-store';
 import { LineChart } from './LineChart';
 import { NetworkMap } from './NetworkMap';
+import type { NetworkJourneyData } from './NetworkJourney';
 import type { StoredImage } from '@/storage/db';
 import type { TrainingReadiness } from './lab-data';
 import type { TrainingSpeed, TrainingStatus } from './useTraining';
@@ -15,7 +16,7 @@ import { StepIntro } from '@/features/studio/StepIntro';
 import { TermText } from '@/ui/term/TermText';
 import { FormulaDetails } from '@/ui/FormulaDetails';
 
-export const DEFAULT_TRAIN_OPTIONS: TrainOptions = { epochs: 50, learningRate: 0.001, batchSize: 16, seed: 42 };
+import { DEFAULT_TRAIN_OPTIONS } from './train-defaults';
 /** Cả lượt phát lại kéo dài chừng này (ms), mỗi epoch không nhanh hơn / chậm hơn giới hạn dưới đây. */
 const PLAYBACK_TOTAL_MS = 5000;
 const PLAYBACK_STEP_MS: readonly [number, number] = [40, 400];
@@ -33,6 +34,8 @@ interface TrainSectionProps {
   readonly classNames: readonly string[];
   /** Ảnh vẽ ở đầu vào sơ đồ mạng (ảnh đang chọn hoặc ảnh Huấn luyện đầu tiên). */
   readonly inputImage?: StoredImage | undefined;
+  /** Số thật để xem ảnh đi qua mạng ngay trong sơ đồ. */
+  readonly journey?: NetworkJourneyData | undefined;
   readonly snapshots: readonly EpochSnapshot[];
   readonly status: TrainingStatus;
   readonly selectedEpoch: number | null;
@@ -88,7 +91,7 @@ export function TrainSection(props: TrainSectionProps) {
       </div>
       <StepIntro step="train" />
 
-      <NetworkMap classNames={props.classNames} isTraining={isActive} inputImage={props.inputImage} />
+      <NetworkMap classNames={props.classNames} isTraining={isActive} inputImage={props.inputImage} journey={props.journey} />
 
       {readiness.readiness !== 'ready' ? (
         <p className="text-sm text-warning">{t(readiness.readiness === 'need-features' ? 'project.train.needFeatures' : 'project.train.needClasses')}</p>
