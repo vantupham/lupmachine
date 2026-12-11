@@ -62,9 +62,9 @@ function VocabStage({ steps, data }: { readonly steps: Steps; readonly data: Tex
   return (
     <>
       <p className="text-sm">{t('vectorSteps.text.vocabBody', { n: steps.vocabSize, docs: steps.numDocuments })}</p>
-      <p className="font-mono text-xs text-muted" data-testid="vocab-preview">
+      {steps.vocabSize > 0 && <p className="font-mono text-xs text-muted" data-testid="vocab-preview">
         {data.vocab.terms.slice(0, VOCAB_PREVIEW).map((term, i) => `${t('vectorSteps.cell', { n: i + 1 })}: ${term}`).join(' · ')} · … · {t('vectorSteps.cell', { n: steps.vocabSize })}: {data.vocab.terms.at(-1)}
-      </p>
+      </p>}
       <ul className="space-y-0.5 font-mono text-sm" data-testid="text-step-slots">
         {unique.map((tok) => (
           <li key={tok.term}>
@@ -130,7 +130,10 @@ function IdfStage({ steps }: { readonly steps: Steps }) {
 function NormStage({ steps }: { readonly steps: Steps }) {
   const { t } = useTranslation();
   const fmt = useFmt();
-  const [active, setActive] = useState<number | null>(null);
+  // ô đang trỏ gắn với đúng câu lúc trỏ: sửa câu thì bỏ chọn, để không đọc nhầm ô của câu cũ
+  const [pointed, setPointed] = useState<{ readonly steps: Steps; readonly index: number | null } | null>(null);
+  const active = pointed?.steps === steps ? pointed.index : null;
+  const setActive = (index: number | null) => setPointed({ steps, index });
   if (steps.rows.length === 0) return <p className="text-sm text-muted">{t('vectorSteps.text.empty')}</p>;
   const squares = steps.rows.map((r) => `${fmt(r.weighted, 2)}²`).join(' + ');
   const cell = active === null ? undefined : steps.values[active];

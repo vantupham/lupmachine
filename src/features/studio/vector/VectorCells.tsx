@@ -123,7 +123,8 @@ export function VectorCells({ cells, label, fly = false, firstIndex = 0, activeI
             style={cellStyle(cell.value, max, delay)}
             fly={fly}
             onActive={onActive}
-            onFocusCell={() => setFocusIndex(item.pos)}
+            pos={item.pos}
+            onFocusCell={setFocusIndex}
           />
         );
       })}
@@ -144,11 +145,13 @@ interface CellProps {
   readonly style: CSSProperties;
   readonly fly: boolean;
   readonly onActive: ((index: number | null) => void) | undefined;
-  readonly onFocusCell: () => void;
+  /** Thứ tự của ô giữa các ô thật (bỏ qua đoạn số 0 đã gộp), dùng cho điểm dừng Tab. */
+  readonly pos: number;
+  readonly onFocusCell: (pos: number) => void;
 }
 
 /** Một ô; memo để trỏ chuột qua vector dài (1.280 ô) chỉ vẽ lại vài ô đổi trạng thái. */
-const Cell = memo(function Cell({ index, label, text, aria, caption, active, tabStop, style, fly, onActive, onFocusCell }: CellProps) {
+const Cell = memo(function Cell({ index, label, text, aria, caption, active, tabStop, style, fly, onActive, pos, onFocusCell }: CellProps) {
   const interactive = onActive !== undefined && tabStop !== null;
   return (
     <li
@@ -156,7 +159,7 @@ const Cell = memo(function Cell({ index, label, text, aria, caption, active, tab
       onMouseEnter={interactive ? () => onActive(index) : undefined}
       onMouseLeave={interactive ? () => onActive(null) : undefined}
       onClick={interactive ? () => onActive(index) : undefined}
-      onFocus={interactive ? () => { onFocusCell(); onActive(index); } : undefined}
+      onFocus={interactive ? () => { onFocusCell(pos); onActive(index); } : undefined}
       aria-label={aria}
       data-testid="vector-cell"
       data-active={active || undefined}
@@ -171,5 +174,5 @@ const Cell = memo(function Cell({ index, label, text, aria, caption, active, tab
     </li>
   );
 }, (a, b) =>
-  a.index === b.index && a.text === b.text && a.label === b.label && a.active === b.active && a.tabStop === b.tabStop &&
+  a.index === b.index && a.pos === b.pos && a.onFocusCell === b.onFocusCell && a.text === b.text && a.label === b.label && a.active === b.active && a.tabStop === b.tabStop &&
   a.fly === b.fly && a.onActive === b.onActive && a.aria === b.aria && a.style.background === b.style.background && a.style.animationDelay === b.style.animationDelay);
