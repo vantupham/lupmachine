@@ -2224,7 +2224,9 @@
     "size": "{{percent}}%",
     "laser": "Laser (L)",
     "fullscreen": "Full screen (F)",
-    "exit": "Exit (Esc)"
+    "exit": "Exit (Esc)",
+    "expand": "Show presentation controls",
+    "collapse": "Collapse controls"
   },
   "notebook": {
     "title": "Notebook",

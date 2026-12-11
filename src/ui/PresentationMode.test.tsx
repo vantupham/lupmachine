@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import i18n from '@/i18n';
 import { createTestRepository, renderApp } from '../../tests/setup/render';
 import { PRESENTATION_SCALES, usePresentationStore } from './presentation-store';
+import { AUTO_COLLAPSE_MS } from './use-auto-collapse';
 
 const root = document.documentElement;
 
@@ -58,6 +59,11 @@ describe('Chế độ trình chiếu', () => {
     fireEvent.pointerMove(window, { clientX: 120, clientY: 80 });
     expect(root.dataset.laser).toBe('on');
     expect(screen.getByTestId('laser-pointer').style.transform).toBe('translate(120px, 80px)');
+    // trên thanh điều khiển thì ẩn chấm laser, dùng con trỏ chuột thường để bấm nút
+    fireEvent.pointerMove(screen.getByRole('button', { name: 'Laser (L)' }), { clientX: 900, clientY: 20 });
+    expect(screen.getByTestId('laser-pointer').style.opacity).toBe('0');
+    fireEvent.pointerMove(window, { clientX: 300, clientY: 300 });
+    expect(screen.getByTestId('laser-pointer').style.opacity).toBe('1');
     await user.keyboard('L');
     expect(screen.queryByTestId('laser-pointer')).toBeNull();
     expect(root.dataset.laser).toBeUndefined();
@@ -102,5 +108,97 @@ describe('Chế độ trình chiếu', () => {
     await user.keyboard('f');
     expect(request).toHaveBeenCalled();
     expect(root.dataset.presentation).toBe('on');
+  });
+});
+
+describe('Thanh điều khiển trình chiếu tự thu gọn', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('vi');
+    act(() => usePresentationStore.setState({ isOn: false, isLaserOn: false, scaleIndex: 1 }));
+    window.localStorage.clear();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    act(() => usePresentationStore.getState().exit());
+    vi.useRealTimers();
+  });
+
+  const bar = () => screen.getByRole('group', { name: 'Điều khiển trình chiếu' });
+  const controls = () => screen.getByTestId('presentation-controls');
+  const idle = () => act(() => vi.advanceTimersByTime(AUTO_COLLAPSE_MS + 50));
+
+  async function start() {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderApp('/bai-hoc', createTestRepository().repository);
+    await user.click(screen.getByRole('button', { name: 'Trình chiếu' }));
+    return user;
+  }
+
+  test('mở khi vừa bật, để yên thì thu lại còn nút tròn; các nút ẩn không bấm được bằng Tab', async () => {
+    await start();
+    expect(bar()).toHaveAttribute('data-expanded', 'true');
+    expect(controls()).not.toHaveAttribute('inert');
+    idle();
+    expect(bar()).toHaveAttribute('data-expanded', 'false');
+    expect(controls()).toHaveAttribute('inert');
+    expect(screen.getByRole('button', { name: 'Mở thanh điều khiển trình chiếu' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('rê chuột vào thì mở và giữ mở; rời chuột thì thu lại sau một lúc', async () => {
+    await start();
+    idle();
+    fireEvent.pointerEnter(bar());
+    expect(bar()).toHaveAttribute('data-expanded', 'true');
+    idle();
+    expect(bar()).toHaveAttribute('data-expanded', 'true');
+    fireEvent.pointerLeave(bar());
+    idle();
+    expect(bar()).toHaveAttribute('data-expanded', 'false');
+  });
+
+  test('dùng phím tắt thì thanh mở lại để thấy cỡ chữ mới', async () => {
+    const user = await start();
+    idle();
+    await user.keyboard('+');
+    expect(bar()).toHaveAttribute('data-expanded', 'true');
+    expect(screen.getByTestId('presentation-scale')).toHaveTextContent('150%');
+  });
+
+  test('bấm nút tròn để mở / thu gọn; laser đang bật thì nút tròn có chấm đỏ', async () => {
+    const user = await start();
+    await user.click(screen.getByRole('button', { name: 'Thu gọn thanh điều khiển' }));
+    expect(bar()).toHaveAttribute('data-expanded', 'false');
+    act(() => usePresentationStore.getState().toggleLaser());
+    expect(screen.getByTestId('laser-on-dot')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mở thanh điều khiển trình chiếu' }));
+    expect(bar()).toHaveAttribute('data-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Laser (L)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByTestId('laser-on-dot')).toBeNull();
+  });
+
+  test('đang dùng Tab trong thanh thì không tự thu gọn', async () => {
+    const user = await start();
+    await user.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Toàn màn hình (F)' })).toHaveFocus();
+    expect(bar()).toHaveAttribute('data-expanded', 'true');
+    idle();
+    expect(bar()).toHaveAttribute('data-expanded', 'true');
+  });
+
+  test('nút toàn màn hình hiện đúng trạng thái khi trình duyệt vào / ra toàn màn hình', async () => {
+    await start();
+    const fullscreen = screen.getByRole('button', { name: 'Toàn màn hình (F)' });
+    expect(fullscreen).toHaveAttribute('aria-pressed', 'false');
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: root });
+    act(() => {
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    expect(fullscreen).toHaveAttribute('aria-pressed', 'true');
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null });
+    act(() => {
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    expect(fullscreen).toHaveAttribute('aria-pressed', 'false');
   });
 });

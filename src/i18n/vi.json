@@ -2224,7 +2224,9 @@
     "size": "{{percent}}%",
     "laser": "Laser (L)",
     "fullscreen": "Toàn màn hình (F)",
-    "exit": "Thoát (Esc)"
+    "exit": "Thoát (Esc)",
+    "expand": "Mở thanh điều khiển trình chiếu",
+    "collapse": "Thu gọn thanh điều khiển"
   },
   "notebook": {
     "title": "Sổ tay",

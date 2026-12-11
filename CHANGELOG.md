@@ -4,6 +4,15 @@
 
 ## [Chưa phát hành]
 
+### Đổi (thanh đầu trang)
+
+- Thanh đầu trang **dính ở trên cùng** khi cuộn; thanh 6 bước của dự án dính ngay bên dưới, cuộn tới bước hay tới mục Thuật ngữ / Hỏi đáp không bị che.
+- Khám phá / Chuyên sâu và Trình chiếu đổi thành **icon** (la bàn, kính hiển vi, màn chiếu); rê chuột thấy tên và giải thích, trình đọc màn hình vẫn đọc tên.
+- **Nút đổi ngôn ngữ** (icon + EN / VI) chuyển từ chân trang lên thanh đầu trang.
+- **Thanh điều khiển trình chiếu** làm lại: viên tối gọn ở góc phải, toàn icon (thu nhỏ / phóng to chữ, laser, toàn màn hình, thoát) có chú thích khi rê chuột. Cỡ thanh **cố định**, không còn phóng to theo cỡ chữ trình chiếu (trước đây ở 175% các nút to quá, xuống dòng và đè lên tiêu đề). Nút toàn màn hình hiện đúng trạng thái.
+- Thanh **tự thu gọn** sau 2,5 giây không dùng, còn một nút tròn mờ (có chấm đỏ khi laser đang bật); rê chuột, chạm hoặc Tab vào là mở lại. Dùng phím tắt (+ / − / L / F) thì thanh mở ra một lúc để thấy kết quả. Không thu gọn khi đang rê chuột hay Tab trong thanh.
+- Chấm laser ẩn khi con trỏ ở trên thanh điều khiển.
+
 ### Thêm (chia sẻ và khoe kết quả)
 
 - **Nút Chia sẻ** ở trang bài học, trang thuật toán, Thuật ngữ, Hỏi đáp: điện thoại mở bảng chia sẻ của máy (Zalo, Messenger…), máy tính có Sao chép link / Facebook / X. Link là địa chỉ trang tạo sẵn (có ảnh xem trước riêng). Không tải script của bên thứ ba.

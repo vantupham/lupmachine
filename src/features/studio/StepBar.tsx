@@ -62,6 +62,13 @@ function useStepStates(targets: StepTargets): StepState[] {
 /** Khoảng chừa thêm dưới thanh bước khi cuộn tới một phần. */
 const SCROLL_GAP_PX = 12;
 
+/** Chiều cao bị che ở đầu màn hình khi thanh bước đã dính: thanh đầu trang (cố định) cộng thanh bước. */
+function stuckBottom(bar: HTMLElement | null): number {
+  if (!bar) return 0;
+  const top = Number.parseFloat(getComputedStyle(bar).top);
+  return (Number.isFinite(top) ? top : 0) + bar.offsetHeight;
+}
+
 /**
  * Thanh 6 bước dính ở đầu trang dự án: bấm để nhảy tới bước, thấy bước nào đã xong / chưa mở,
  * và nút "Bước tiếp" dẫn tới bước kế tiếp đã mở.
@@ -89,7 +96,7 @@ export function StepBar({ targets }: { readonly targets: StepTargets }) {
     const onScroll = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const offset = (barRef.current?.offsetHeight ?? 0) + SCROLL_GAP_PX * 2;
+        const offset = stuckBottom(barRef.current) + SCROLL_GAP_PX * 2;
         if (pinned.current) {
           const rect = document.getElementById(targets[pinned.current])?.closest('section')?.getBoundingClientRect();
           const visible = rect !== undefined && rect.top < window.innerHeight && rect.bottom > offset;
@@ -126,7 +133,7 @@ export function StepBar({ targets }: { readonly targets: StepTargets }) {
       if (!heading) return;
       ensureStepVisible(heading);
       const section = heading.closest('section') ?? heading;
-      const barHeight = barRef.current?.offsetHeight ?? 0;
+      const barHeight = stuckBottom(barRef.current);
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - barHeight - SCROLL_GAP_PX, behavior: reduceMotion ? 'auto' : 'smooth' });
       heading.setAttribute('tabindex', '-1');
@@ -155,7 +162,7 @@ export function StepBar({ targets }: { readonly targets: StepTargets }) {
       ref={barRef}
       data-step-bar
       aria-label={t('project.steps.label')}
-      className="sticky top-0 z-30 -mx-4 border-b border-rule bg-paper/95 px-4 py-2 backdrop-blur print:hidden"
+      className="sticky top-(--header-h) z-30 -mx-4 border-b border-rule bg-paper/95 px-4 py-2 backdrop-blur print:hidden"
     >
       <div className="flex items-center gap-3">
         <ol className="flex min-w-0 flex-1 gap-1 overflow-x-auto">

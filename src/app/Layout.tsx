@@ -1,17 +1,18 @@
+import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ModeSwitch } from '@/ui/ModeSwitch';
 import { useModeSwitchStore } from '@/ui/mode-store';
 import { PresentationController, PresentationToggle } from '@/ui/PresentationMode';
 import { ThemeToggle } from '@/ui/ThemeToggle';
+import { LanguageToggle } from '@/ui/LanguageToggle';
 import { useOfflineStore } from '@/ui/offline';
-import { rememberLanguage, type Language } from '@/i18n';
 import { Check } from '@/ui/icons';
 import { PATHS } from './paths';
 import { usePageMeta } from './seo/usePageMeta';
 import { SOCIAL_HANDLE, SOCIAL_LINKS } from './seo/site';
 
-/** Logo dẫn về trang chủ; Giới thiệu và đổi ngôn ngữ nằm ở chân trang. */
+/** Logo dẫn về trang chủ; Giới thiệu nằm ở chân trang. */
 const NAV_ITEMS = [
   { to: PATHS.studio, key: 'nav.studio', end: false, featured: true },
   { to: PATHS.playground, key: 'nav.playground', end: false },
@@ -20,25 +21,43 @@ const NAV_ITEMS = [
   { to: PATHS.teacher, key: 'nav.teacher', end: false },
 ] as const;
 
+/**
+ * Thanh đầu trang dính khi cuộn: đo chiều cao thật (thay đổi khi xuống dòng trên màn hình hẹp,
+ * bằng 0 khi trình chiếu ẩn đi) vào biến CSS --header-h để các phần dính khác đặt ngay bên dưới.
+ */
+function useHeaderHeightVar() {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = ref.current;
+    const root = document.documentElement;
+    if (!header) return undefined;
+    const update = () => root.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    update();
+    if (typeof ResizeObserver === 'undefined') return () => root.style.removeProperty('--header-h');
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--header-h');
+    };
+  }, []);
+  return ref;
+}
+
 export function Layout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const headerRef = useHeaderHeightVar();
   usePageMeta();
   const offline = useOfflineStore((s) => s.status);
   /** Chỉ trang có nội dung đổi theo chế độ học (Studio ảnh, Đạo đức AI) mới hiện công tắc. */
   const showModeSwitch = useModeSwitchStore((s) => s.users > 0);
 
-  const toggleLanguage = () => {
-    const next: Language = i18n.language === 'vi' ? 'en' : 'vi';
-    void i18n.changeLanguage(next);
-    rememberLanguage(next);
-  };
-
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-rule bg-surface/90 backdrop-blur print:hidden presentation:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-rule bg-surface/90 backdrop-blur print:hidden presentation:hidden">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:gap-x-6 sm:py-3">
           <NavLink to="/" className="group flex items-baseline gap-2">
-            <span className="font-display text-2xl font-bold tracking-tight">
+            <span className="font-display text-xl font-bold sm:text-2xl tracking-tight">
               LUP<span className="text-primary">·</span>Machine
             </span>
           </NavLink>
@@ -68,9 +87,10 @@ export function Layout() {
             </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-3">
-            {showModeSwitch && <ModeSwitch />}
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+            {showModeSwitch && <div className="mr-1"><ModeSwitch /></div>}
             <PresentationToggle />
+            <LanguageToggle />
             <ThemeToggle />
           </div>
         </div>
@@ -100,9 +120,6 @@ export function Layout() {
           <Link to={PATHS.faq} className="text-primary hover:underline">
             {t('nav.faq')}
           </Link>
-          <button type="button" onClick={toggleLanguage} className="text-primary hover:underline" lang={i18n.language === 'vi' ? 'en' : 'vi'}>
-            {t('nav.switchTo')}
-          </button>
         </p>
         {offline !== 'off' && (
           <p role="status" className={`mt-1 ${offline === 'error' ? 'text-warning' : offline === 'ready' ? 'text-accent' : ''}`} data-testid="offline-status">

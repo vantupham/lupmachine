@@ -15,7 +15,7 @@ export function ThemeToggle() {
       aria-pressed={isDark}
       aria-label={t('theme.dark')}
       title={t(isDark ? 'theme.toLight' : 'theme.toDark')}
-      className="btn btn-ghost px-2.5 py-1.5 text-sm"
+      className="btn btn-ghost px-2 py-1.5 text-sm sm:px-2.5"
     >
       {isDark ? <Sun /> : <Moon />}
     </button>
