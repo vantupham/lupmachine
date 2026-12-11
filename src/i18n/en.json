@@ -4219,6 +4219,34 @@
       "vectorLabel": "TF-IDF vector of the sentence, {{n}} cells",
       "cellFrom": "Cell {{n}} (\"{{term}}\") = {{weighted}} ÷ {{norm}} = {{value}}.",
       "normNote": "After this step the squares of the cells add up to 1. This is the vector the model receives."
+    },
+    "audio": {
+      "lead": "Follow one sound clip through 5 stages until it becomes a vector.",
+      "waveTitle": "Audio samples",
+      "waveBody": "The microphone records {{rate}} numbers per second; each is how far the membrane moves (from −1 to 1).",
+      "samplesLabel": "First samples of the frame starting at {{ms}} ms",
+      "sample": "sample {{n}}",
+      "waveNote": "A frame is {{win}} samples long (25 ms); these are the first {{shown}}. Speaking faster or slower shifts every number.",
+      "fftTitle": "Frequency spectrum",
+      "fftBody": "The Fourier transform splits the frame into frequencies: low on the left, high on the right.",
+      "peak": "Strongest frequency of the frame: {{hz}} Hz ({{db}} dB)",
+      "fftNote": "Two different sounds have different spectra, even if their waves look alike.",
+      "melTitle": "40 mel bands",
+      "melBody": "The spectrum is grouped into {{bands}} bands the way human hearing works, and the loudness of each band is measured in dB.",
+      "melLabel": "40 mel bands of frame {{n}} (dB)",
+      "band": "band {{n}}",
+      "melNote": "Doing this for all {{frames}} frames gives the spectrogram: columns are time, rows are bands.",
+      "poolTitle": "Average per segment",
+      "poolBody": "The clip is split into {{segments}} quarters. Each band is averaged within each quarter.",
+      "bandPick": "Mel band being followed",
+      "bandValue": "band {{n}} (about {{hz}} Hz)",
+      "poolFormula": "({{sum}}) ÷ {{k}} = {{mean}} dB  →  cell {{n}}",
+      "poolNote": "Segment {{s}} covers frames {{from}} to {{to}}, band {{band}}.",
+      "flattenTitle": "Flatten into a vector",
+      "flattenBody": "{{segments}} segments × {{bands}} bands joined in order: all of segment 1, then segment 2… into a row of {{n}} cells.",
+      "vectorLabel": "Vector of the sound clip, {{n}} cells",
+      "cellLabel": "segment {{s}} · band {{m}}",
+      "cellFrom": "Cell {{n}} = {{value}} dB: segment {{s}}, band {{m}} (about {{hz}} Hz)."
     }
   }
 }

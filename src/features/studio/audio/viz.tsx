@@ -77,6 +77,7 @@ export function FeatureGrid({
   diverging = false,
   testId,
   colors = ['#D55E00', '#0072B2'],
+  highlight = null,
 }: {
   readonly values: ArrayLike<number>;
   readonly label: string;
@@ -84,6 +85,8 @@ export function FeatureGrid({
   readonly testId?: string;
   /** Màu [dương, âm] khi `diverging`. */
   readonly colors?: readonly [string, string];
+  /** Vị trí ô được tô viền (đoạn × 40 + dải). */
+  readonly highlight?: number | null;
 }) {
   const bands = AUDIO.nMels;
   const segments = AUDIO.timeSegments;
@@ -101,6 +104,18 @@ export function FeatureGrid({
         const opacity = diverging ? Math.abs(v) / maxAbs : (v - min) / Math.max(1e-9, max - min);
         return <rect key={i} x={s * cell * 3} y={(bands - 1 - m) * cell} width={cell * 3 - 0.5} height={cell - 0.5} fill={fill} fillOpacity={opacity} data-value={v.toFixed(4)} />;
       })}
+      {highlight !== null && (
+        <rect
+          x={Math.floor(highlight / bands) * cell * 3}
+          y={(bands - 1 - (highlight % bands)) * cell}
+          width={cell * 3 - 0.5}
+          height={cell - 0.5}
+          fill="none"
+          stroke="var(--color-ink)"
+          strokeWidth={1.5}
+          data-testid="grid-highlight"
+        />
+      )}
     </svg>
   );
 }

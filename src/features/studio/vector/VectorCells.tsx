@@ -24,12 +24,35 @@ interface VectorCellsProps {
   readonly collapseZeros?: boolean;
   /** Nhãn nhỏ phía trên mỗi ô (mặc định "ô n"), cho các hàng số chưa phải vector cuối, ví dụ "dải n". */
   readonly caption?: (n: number) => string;
+  /** Mặc định `signed`; dùng `range` cho các số cùng dấu như dB, để số lớn nhất đậm nhất. */
+  readonly scale?: CellScale;
 }
 
-function cellStyle(value: number, max: number, delayMs: number | null): CSSProperties {
-  const strength = Number.isFinite(value) ? Math.round(8 + (50 * Math.min(1, Math.abs(value) / max))) : 0;
+/** Cách tô màu: `signed` theo độ lớn có dấu (xanh dương dương, cam âm); `range` một màu, càng gần giá trị lớn nhất càng đậm. */
+export type CellScale = 'signed' | 'range';
+
+interface ColorScale {
+  readonly kind: CellScale;
+  readonly min: number;
+  readonly max: number;
+}
+
+function colorScale(cells: readonly VectorCell[], kind: CellScale): ColorScale {
+  const finite = cells.filter((c) => Number.isFinite(c.value));
+  if (kind === 'signed') return { kind, min: 0, max: maxAbsValue(finite) };
+  const values = finite.map((c) => c.value);
+  return { kind, min: Math.min(...values), max: Math.max(...values) };
+}
+
+function cellStyle(value: number, scale: ColorScale, delayMs: number | null): CSSProperties {
+  const ratio = !Number.isFinite(value)
+    ? 0
+    : scale.kind === 'signed'
+      ? Math.min(1, Math.abs(value) / scale.max)
+      : (value - scale.min) / Math.max(1e-9, scale.max - scale.min);
+  const color = scale.kind === 'range' || value >= 0 ? POSITIVE : NEGATIVE;
   return {
-    background: `color-mix(in srgb, ${value >= 0 ? POSITIVE : NEGATIVE} ${strength}%, transparent)`,
+    background: `color-mix(in srgb, ${color} ${Math.round(8 + 50 * ratio)}%, transparent)`,
     ...(delayMs === null ? {} : { animationDelay: `${delayMs}ms` }),
   };
 }
@@ -60,15 +83,17 @@ function layoutItems(cells: readonly VectorCell[], collapseZeros: boolean): Item
 }
 
 /** Một vector vẽ thành hàng ô có đánh số: ô nào đậm thì số lớn (xanh dương: dương, cam: âm). */
-export function VectorCells({ cells, label, fly = false, firstIndex = 0, activeIndex = null, onActive, digits = DEFAULT_DIGITS, collapseZeros = false, caption }: VectorCellsProps) {
+export function VectorCells({ cells, label, fly = false, firstIndex = 0, activeIndex = null, onActive, digits = DEFAULT_DIGITS, collapseZeros = false, caption, scale = 'signed' }: VectorCellsProps) {
   const { t, i18n } = useTranslation();
   const listRef = useRef<HTMLOListElement>(null);
   const [focusIndex, setFocusIndex] = useState(0);
   const items = useMemo(() => layoutItems(cells, collapseZeros), [cells, collapseZeros]);
   const cellCount = items.reduce((n, it) => n + (it.kind === 'cell' ? 1 : 0), 0);
-  const max = maxAbsValue(cells.filter((c) => Number.isFinite(c.value)));
+  const colors = useMemo(() => colorScale(cells, scale), [cells, scale]);
   const step = Math.min(FLY_STEP_MAX_MS, FLY_TOTAL_MS / Math.max(1, items.length));
-  const format = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: digits });
+  const formatter = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: digits });
+  // số làm tròn về 0 hiện "0" chứ không "-0"
+  const format = { format: (v: number) => formatter.format(Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v) };
   const stop = Math.min(focusIndex, cellCount - 1);
 
   const moveFocus = (to: number) => {
@@ -120,7 +145,7 @@ export function VectorCells({ cells, label, fly = false, firstIndex = 0, activeI
             caption={caption ? caption(n + 1) : t('vectorSteps.cell', { n: n + 1 })}
             active={activeIndex === n}
             tabStop={onActive ? item.pos === stop : null}
-            style={cellStyle(cell.value, max, delay)}
+            style={cellStyle(cell.value, colors, delay)}
             fly={fly}
             onActive={onActive}
             pos={item.pos}

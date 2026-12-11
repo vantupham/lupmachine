@@ -52,6 +52,26 @@ describe('VectorCells', () => {
   });
 });
 
+describe('VectorCells tô màu và định dạng', () => {
+  const strength = (el: HTMLElement) => Number(/(\d+)%/.exec(el.style.background)?.[1]);
+
+  test('range: số lớn nhất (dB ít âm nhất) đậm nhất; signed: số có độ lớn lớn nhất đậm nhất', () => {
+    const { unmount } = render(<VectorCells label="dB" scale="range" cells={[{ value: -35 }, { value: -2 }]} />);
+    const [loud, quiet] = screen.getAllByTestId('vector-cell').reverse();
+    expect(strength(loud!)).toBeGreaterThan(strength(quiet!));
+    unmount();
+
+    render(<VectorCells label="z" cells={[{ value: -35 }, { value: -2 }]} />);
+    const [big, small] = screen.getAllByTestId('vector-cell');
+    expect(strength(big!)).toBeGreaterThan(strength(small!));
+  });
+
+  test('số gần 0 làm tròn thành "0", không thành "-0"', () => {
+    render(<VectorCells label="Hàng" digits={0} cells={[{ value: -0.3 }]} />);
+    expect(screen.getByTestId('vector-cell')).toHaveTextContent(/^ô 10$/);
+  });
+});
+
 describe('VectorCells gộp số 0', () => {
   test('đoạn 0 dài thành một ô "0 × n", ô khác 0 giữ đúng số thứ tự', () => {
     const values = [0, 0, 0, 0, 2, 0, 0, 5, 0, 0, 0];
