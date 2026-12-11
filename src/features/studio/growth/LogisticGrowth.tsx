@@ -4,6 +4,8 @@ import { fitLogisticHistory, predictLogisticProba, type LogisticIterate } from '
 import { ExactBadge } from '@/ui/ExactBadge';
 import { LineChart } from '@/features/studio/image/lab/LineChart';
 import { POSITIVE, NEGATIVE } from '@/features/studio/image/lab/step-visuals';
+import { ModePanel } from '@/features/studio/vector/ModePanel';
+import { SampleFollow } from './SampleFollow';
 
 /** Số đặc trưng nặng ký nhất hiện cho mỗi lớp. */
 const TOP_FEATURES = 6;
@@ -18,17 +20,20 @@ export interface LogisticGrowthProps {
   readonly featureNames: readonly string[];
   /** Vẽ một hàng trọng số theo hình dạng tự nhiên của dữ liệu (phổ âm, khung xương, từ). `cls`: lớp mà hàng này nghiêng về. */
   readonly renderRow?: ((row: readonly number[], cls: number, title: string) => ReactNode) | undefined;
+  /** Tên ngắn của mẫu Huấn luyện thứ i để chọn theo dõi (mặc định "Mẫu i"). */
+  readonly sampleLabel?: ((index: number) => string) | undefined;
 }
 
-/** Bước 4 (hồi quy logistic): phát lại từng vòng lặp L-BFGS. Chỉ tính khi mở mục này (huấn luyện lại một lần). */
+/**
+ * Bước 4 (hồi quy logistic): phát lại từng vòng lặp L-BFGS và theo một mẫu qua các vòng.
+ * Mở sẵn ở chế độ Khám phá; chỉ tính (huấn luyện lại một lần) khi khung đang mở.
+ */
 export function LogisticGrowth(props: LogisticGrowthProps) {
   const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
   return (
-    <details className="rounded border border-rule p-3 text-sm" onToggle={(e) => setIsOpen(e.currentTarget.open)} data-testid="logistic-growth">
-      <summary className="cursor-pointer font-semibold">{t('growth.logistic.title')}</summary>
-      {isOpen && <LogisticHistory {...props} />}
-    </details>
+    <ModePanel title={t('growth.logistic.title')} testId="logistic-growth">
+      <LogisticHistory {...props} />
+    </ModePanel>
   );
 }
 
@@ -43,7 +48,7 @@ function accuracyOf(history: readonly LogisticIterate[], xs: LogisticGrowthProps
   });
 }
 
-function LogisticHistory({ xs, ys, numClasses, c, classNames, featureNames, renderRow }: LogisticGrowthProps) {
+function LogisticHistory({ xs, ys, numClasses, c, classNames, featureNames, renderRow, sampleLabel }: LogisticGrowthProps) {
   const { t, i18n } = useTranslation();
   const { history } = useMemo(() => fitLogisticHistory(xs, ys, numClasses, { c }), [xs, ys, numClasses, c]);
   const accuracy = useMemo(() => accuracyOf(history, xs, ys), [history, xs, ys]);
@@ -56,7 +61,7 @@ function LogisticHistory({ xs, ys, numClasses, c, classNames, featureNames, rend
   const rowNames = numClasses === 2 ? [t('growth.logistic.towards', { cls: classNames[1] })] : classNames;
 
   return (
-    <div className="mt-3 space-y-3">
+    <div className="space-y-3 text-sm">
       <p className="flex flex-wrap items-center gap-2 text-muted">
         {t('growth.logistic.lead', { count: last })}
         <ExactBadge label={t('playground.exact')} hint={t('growth.logistic.exactHint')} />
@@ -70,6 +75,15 @@ function LogisticHistory({ xs, ys, numClasses, c, classNames, featureNames, rend
         <input type="range" min={0} max={last} value={shown} onChange={(e) => setAt(Number(e.target.value))} className="mt-1 block w-full" />
       </label>
       <p data-testid="logistic-iterate">{t('growth.logistic.status', { n: shown, objective: fmt(it.objective), accuracy: fmt(accuracy[shown]! * 100, 1) })}</p>
+      <SampleFollow
+        history={history}
+        iteration={shown}
+        xs={xs}
+        ys={ys}
+        classNames={classNames}
+        featureNames={featureNames}
+        sampleLabel={sampleLabel ?? ((i) => t('growth.sample.defaultLabel', { n: i + 1 }))}
+      />
       <div className="grid gap-4 md:grid-cols-2">
         {it.model.weights.map((row, k) => (
           <div key={k} className="space-y-2">

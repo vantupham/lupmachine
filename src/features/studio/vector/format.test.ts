@@ -9,6 +9,11 @@ describe('formatReadable', () => {
   });
 });
 
+test('formatReadable: −0 hiện là 0', () => {
+  expect(formatReadable(-0, 'vi')).toBe('0');
+  expect(formatReadable(-1 * 0, 'vi', 3)).toBe('0');
+});
+
 describe('digitsForStep', () => {
   test('đủ chữ số để các vạch khác nhau', () => {
     expect(digitsForStep(5.36)).toBe(1);

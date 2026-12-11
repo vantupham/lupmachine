@@ -6,17 +6,26 @@ import { keypointNames, type PoseKind } from '@/core/pose/features';
 import type { TrainedModel } from '@/core/tabular/models';
 import type { PreparedData } from '@/core/tabular/prepare';
 import { encodeText, type TextData, type TrainedText } from '@/core/text/text-model';
+import { LinearGrowth } from './LinearGrowth';
 import { LogisticGrowth } from './LogisticGrowth';
 import { TreeGrowth } from './TreeGrowth';
 import { WordWeights } from './WordWeights';
 
-/** Bảng số: cây mọc từng nút, hoặc các vòng lặp của hồi quy logistic (trên dữ liệu đã chuẩn hóa, như khi huấn luyện). */
+/**
+ * Bảng số: cây mọc từng nút, các vòng lặp của hồi quy logistic (trên dữ liệu đã chuẩn hóa, như khi huấn luyện),
+ * hoặc một dòng đi qua hồi quy tuyến tính (giá trị gốc).
+ */
 export function TabularGrowth({ trained, data, c }: { readonly trained: TrainedModel; readonly data: PreparedData; readonly c: number }) {
+  const { t } = useTranslation();
+  const rowLabel = (i: number) => t('growth.sample.row', { n: data.train.rowNumbers[i] ?? i + 1 });
   if (trained.kind === 'tree') {
     return <TreeGrowth tree={trained.tree} xs={data.train.raw} ys={data.train.y} featureNames={data.featureNames} classNames={data.classNames} />;
   }
   if (trained.kind === 'logistic') {
-    return <LogisticGrowth xs={data.train.scaled} ys={data.train.y} numClasses={data.classNames.length} c={c} classNames={data.classNames} featureNames={data.featureNames} />;
+    return <LogisticGrowth xs={data.train.scaled} ys={data.train.y} numClasses={data.classNames.length} c={c} classNames={data.classNames} featureNames={data.featureNames} sampleLabel={rowLabel} />;
+  }
+  if (trained.kind === 'linear') {
+    return <LinearGrowth model={trained.model} xs={data.train.raw} ys={data.train.y} featureNames={data.featureNames} target={data.target} sampleLabel={rowLabel} />;
   }
   return null;
 }
@@ -34,21 +43,44 @@ export function TextGrowth({ trained, data, c }: { readonly trained: TrainedText
       classNames={data.classNames}
       featureNames={data.vocab.terms}
       renderRow={(row, _cls, title) => <WordWeights weights={row} terms={data.vocab.terms} label={title} />}
+      sampleLabel={(i) => quote(data.train.texts[i] ?? '')}
     />
   );
 }
 
 /** Âm thanh / tư thế: các vòng lặp của hồi quy logistic trên đặc trưng đã chuẩn hóa. */
-export function VectorGrowth({ trained, data, c, featureNames, renderRow }: {
+export function VectorGrowth({ trained, data, c, featureNames, renderRow, sampleNoun }: {
   readonly trained: TrainedVectorModel | null;
   readonly data: VectorData;
   readonly c: number;
   readonly featureNames: readonly string[];
   /** Hình dạng tự nhiên của một hàng trọng số (ảnh phổ, khung xương). */
   readonly renderRow?: (row: readonly number[], cls: number, title: string) => ReactNode;
+  /** Gọi một mẫu là gì khi chọn để theo dõi: đoạn âm hay tư thế. */
+  readonly sampleNoun: 'clip' | 'pose';
 }) {
+  const { t } = useTranslation();
   if (trained?.kind !== 'logistic') return null;
-  return <LogisticGrowth xs={data.train.xs} ys={data.train.ys} numClasses={data.classNames.length} c={c} classNames={data.classNames} featureNames={featureNames} renderRow={renderRow} />;
+  return (
+    <LogisticGrowth
+      xs={data.train.xs}
+      ys={data.train.ys}
+      numClasses={data.classNames.length}
+      c={c}
+      classNames={data.classNames}
+      featureNames={featureNames}
+      renderRow={renderRow}
+      sampleLabel={(i) => t(`growth.sample.${sampleNoun}`, { n: i + 1 })}
+    />
+  );
+}
+
+const QUOTE_LENGTH = 40;
+
+/** Câu ngắn gọn để chọn trong danh sách. */
+function quote(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return `"${flat.length > QUOTE_LENGTH ? `${flat.slice(0, QUOTE_LENGTH - 1)}…` : flat}"`;
 }
 
 /** Tên 160 đặc trưng âm thanh: số thứ s·40 + m là "dải m, phần s". */

@@ -2563,7 +2563,33 @@
       "legend": "Class colors",
       "listTitle": "Nodes in the order the machine built them"
     },
-    "audioFeature": "band {{band}}, part {{part}}"
+    "audioFeature": "band {{band}}, part {{part}}",
+    "sample": {
+      "title": "Follow one sample through the iterations",
+      "pick": "Training sample to follow",
+      "option": "{{label}} ({{cls}})",
+      "defaultLabel": "Sample {{n}}",
+      "row": "Row {{n}}",
+      "clip": "Clip {{n}}",
+      "pose": "Pose {{n}}",
+      "body": "At the iteration shown, each feature is multiplied by its weight. Blue cells pull the sample towards {{cls}}, orange cells push it away.",
+      "allTerms": "All {{n}} products, one cell per feature.",
+      "topTerms": "The {{shown}} largest of {{n}} products.",
+      "termsLabel": "Feature × weight products leaning towards {{cls}}",
+      "score": "Iteration {{iteration}}: bias ({{b}}) + sum of all products = score towards {{cls}}: {{score}}",
+      "probaTitle": "Probability of each class for this sample",
+      "curve": "Probability it is {{cls}} (%)",
+      "note": "A positive score means the right class gets more than half. Drag the iteration slider to watch the cells change.",
+      "termTag": "w·x"
+    },
+    "linear": {
+      "title": "See how the machine computes one row",
+      "lead": "Linear regression does not iterate: the machine solves for every weight at once.",
+      "termsLabel": "Feature × weight products that predict {{target}}",
+      "prediction": "bias ({{b}}) + sum of all products = predicted {{target}}: {{value}}",
+      "error": "Actual value {{actual}}, error {{error}}, squared error {{squared}}",
+      "note": "The machine picks the weights that make the sum of squared errors over all training rows as small as possible."
+    }
   },
   "lecture": {
     "unknown": "unknown",
