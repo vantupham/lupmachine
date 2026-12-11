@@ -20,6 +20,7 @@ import type { ImproveActions } from './improve-actions';
 import { RotateCcw } from '@/ui/icons';
 import { TrainStepExplorer } from './TrainStepExplorer';
 import { WeightMap } from './WeightMap';
+import { EpochPrediction } from './EpochPrediction';
 
 interface ModelLabProps {
   readonly projectName: string;
@@ -70,6 +71,8 @@ export function ModelLab({ projectName, classes, samples, improve }: ModelLabPro
     return () => traceSoftmaxTraining(train, test, lastOptions);
   }, [hasRun, lastOptions, readiness]);
   const journeySample = selectedSample ?? samplesBySplit.train[0] ?? samples[0];
+  const journeyVector = journeySample ? lab.features.get(journeySample.id) : undefined;
+  const journeyLabel = journeySample ? classes.findIndex((c) => c.id === journeySample.classId) : -1;
   const journeyParams = snapshot && !isStale && snapshot.params.numClasses === classes.length ? snapshot : null;
   const guessResult =
     training.status === 'done' && !isStale && lab.guess !== null && finalTest !== undefined ? { guess: lab.guess, actual: finalTest } : null;
@@ -128,6 +131,18 @@ export function ModelLab({ projectName, classes, samples, improve }: ModelLabPro
               samples={readiness.trainSamples}
               options={lastOptions}
               isTraining={training.status === 'running' || training.status === 'waiting-step'}
+            />
+          ) : undefined
+        }
+        epochPrediction={
+          journeySample && journeyVector && journeyLabel >= 0 && !isStale ? (
+            <EpochPrediction
+              sample={journeySample}
+              vector={journeyVector}
+              label={journeyLabel}
+              classNames={classes.map((c) => c.name)}
+              snapshots={snapshots}
+              epoch={lab.shownEpoch}
             />
           ) : undefined
         }
