@@ -42,6 +42,13 @@ describe('Studio văn bản tiếng Việt', () => {
     expect(await screen.findByTestId('tabular-confusion')).toBeInTheDocument();
     expect(within(screen.getByTestId('text-top-terms')).getByText(/thời tiết:/)).toBeInTheDocument();
 
+    // Bước 4 với Naive Bayes: bảng đếm từ, làm trơn, cộng log xác suất của một câu Kiểm tra
+    const nb = screen.getByTestId('nb-growth');
+    await userEvent.click(within(nb).getByText('Xem máy Naive Bayes đếm từ'));
+    expect(within(nb).getByRole('table', { name: 'Số lần mỗi từ xuất hiện trong mỗi lớp' })).toBeInTheDocument();
+    await userEvent.click(within(nb).getByRole('button', { name: /Thử một câu/ }));
+    expect(within(nb).getByTestId('nb-result')).toHaveTextContent(/^Lớp có tổng lớn nhất: .+\. Lớp thật: .+\.$/);
+
     fireEvent.change(screen.getByLabelText('Gõ một câu'), { target: { value: 'Hôm nay trời nắng, gió mát.' } });
     expect(screen.getByTestId('text-prediction')).toHaveTextContent('Máy đoán: thời tiết');
     const marks = screen.getByTestId('text-highlight').querySelectorAll('mark');

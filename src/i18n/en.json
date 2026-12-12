@@ -2633,6 +2633,44 @@
         "clip": "Test clip {{n}}",
         "pose": "Test pose {{n}}"
       }
+    },
+    "nb": {
+      "title": "See Naive Bayes count words",
+      "lead": "Naive Bayes has no loop: it counts words once, then computes probabilities.",
+      "count": {
+        "title": "Count words",
+        "body": "The machine reads each Training sentence and counts how often every word appears in each class.",
+        "play": "Play",
+        "pause": "Pause",
+        "read": "Read {{n}} of {{total}} Training sentences",
+        "sentence": "Sentence just read: {{label}} ({{cls}})",
+        "tableLabel": "How often each word appears in each class",
+        "word": "Word",
+        "total": "Total words",
+        "note": "The vocabulary has {{n}} words; the table shows the {{shown}} most frequent."
+      },
+      "smooth": {
+        "title": "Smoothing",
+        "body": "A word never seen in a class still needs a probability above 0, so the machine adds α to every count.",
+        "pick": "Word to inspect",
+        "formula": "{{cls}}: ({{count}} + {{alpha}}) ÷ ({{total}} + {{alpha}} × {{vocab}}) = {{prob}}",
+        "note": "{{vocab}} is the vocabulary size and α is the smoothing you chose."
+      },
+      "score": {
+        "title": "Try a sentence",
+        "body": "For each class, the machine adds the log class share and the log probability of every word in the sentence.",
+        "pick": "Test sentence to try",
+        "empty": "There is no Test sentence to try yet.",
+        "noKnown": "This sentence has no vocabulary words, only the class share is left.",
+        "tableLabel": "Adding log probabilities for each class",
+        "part": "Part",
+        "prior": "log class share",
+        "word": "{{word}} × {{n}}",
+        "rest": "Other words",
+        "total": "Total",
+        "result": "Class with the largest total: {{predicted}}. True class: {{actual}}.",
+        "note": "Log probabilities are always negative, so the least negative total wins."
+      }
     }
   },
   "lecture": {

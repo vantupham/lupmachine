@@ -2633,6 +2633,44 @@
         "clip": "Đoạn âm Kiểm tra {{n}}",
         "pose": "Tư thế Kiểm tra {{n}}"
       }
+    },
+    "nb": {
+      "title": "Xem máy Naive Bayes đếm từ",
+      "lead": "Naive Bayes không lặp: máy đếm từ một lần rồi tính xác suất.",
+      "count": {
+        "title": "Đếm từ",
+        "body": "Máy đọc từng câu Huấn luyện và đếm mỗi từ xuất hiện bao nhiêu lần trong mỗi lớp.",
+        "play": "Phát",
+        "pause": "Dừng",
+        "read": "Đã đọc {{n}} trên {{total}} câu Huấn luyện",
+        "sentence": "Câu vừa đọc: {{label}} ({{cls}})",
+        "tableLabel": "Số lần mỗi từ xuất hiện trong mỗi lớp",
+        "word": "Từ",
+        "total": "Tổng số từ",
+        "note": "Bộ từ vựng có {{n}} từ, bảng hiện {{shown}} từ hay gặp nhất."
+      },
+      "smooth": {
+        "title": "Làm trơn",
+        "body": "Một từ chưa gặp ở lớp nào đó vẫn cần xác suất lớn hơn 0, nên máy cộng thêm α vào mỗi số đếm.",
+        "pick": "Từ đang xem",
+        "formula": "{{cls}}: ({{count}} + {{alpha}}) ÷ ({{total}} + {{alpha}} × {{vocab}}) = {{prob}}",
+        "note": "{{vocab}} là số từ trong bộ từ vựng, α là độ làm trơn em đã chọn."
+      },
+      "score": {
+        "title": "Thử một câu",
+        "body": "Với mỗi lớp, máy cộng log tỉ lệ lớp với log xác suất của từng từ trong câu.",
+        "pick": "Câu Kiểm tra đem đi thử",
+        "empty": "Chưa có câu Kiểm tra nào để thử.",
+        "noKnown": "Câu này không có từ nào trong bộ từ vựng, chỉ còn tỉ lệ lớp.",
+        "tableLabel": "Cộng log xác suất cho mỗi lớp",
+        "part": "Phần",
+        "prior": "log tỉ lệ lớp",
+        "word": "{{word}} × {{n}}",
+        "rest": "Các từ khác",
+        "total": "Tổng",
+        "result": "Lớp có tổng lớn nhất: {{predicted}}. Lớp thật: {{actual}}.",
+        "note": "Log của xác suất luôn âm, nên lớp có tổng ít âm nhất là lớp thắng."
+      }
     }
   },
   "lecture": {
