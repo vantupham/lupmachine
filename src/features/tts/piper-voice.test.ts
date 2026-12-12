@@ -5,11 +5,13 @@ import * as ort from 'onnxruntime-web';
 import type { Synthesizer } from '@/core/tts/speech-protocol';
 import { createPiperSynthesizer, parseVoiceConfig, SENTENCE_GAP_SECONDS, type OrtLike } from './piper-voice';
 import { VOICE_MODEL_BYTES, VOICE_MODEL_URL } from './voice-files';
-import { MACHINE_VOICES } from '@/core/tts/machine-voices';
+import { MACHINE_VOICES, type MachineVoiceId } from '@/core/tts/machine-voices';
 import voiceConfig from '@/core/tts/vi_VN-csa-voice-piper-v3-medium.onnx.json';
 
 const MODEL_FILE = new URL(`../../../public/tts/${VOICE_MODEL_URL.split('/').at(-1) ?? ''}`, import.meta.url);
 const CONFIG = parseVoiceConfig(voiceConfig);
+/** Số lần đọc để lấy cao độ trung bình của một giọng. */
+const PITCH_RUNS = 3;
 
 test('tên tệp mô hình mang 8 ký tự đầu mã băm SHA-256 của chính nó (đổi mô hình là đổi tên)', () => {
   const hash = createHash('sha256').update(readFileSync(MODEL_FILE)).digest('hex');
@@ -112,10 +114,18 @@ describe('createPiperSynthesizer với mô hình thật', () => {
     for (const samples of all) expect(rms(samples)).toBeGreaterThan(0.01);
     const fingerprints = all.map((x) => `${x.length}:${x[Math.floor(x.length / 2)]}`);
     expect(new Set(fingerprints).size).toBe(MACHINE_VOICES.length);
-    const lan = await synth.speak(text, 'adult', 'ngoc-lan');
-    const huy = await synth.speak(text, 'adult', 'quang-huy');
-    expect(pitchHz(huy)).toBeLessThan(pitchHz(lan) * 0.8);
-  }, 90_000);
+    // Mô hình tự thêm nhiễu ngẫu nhiên: cao độ một lần đọc dao động. Đo 12 lần tại máy:
+    // Quang Huy / Ngọc Lan từ 0,65 đến 0,80 (khoảng 150 Hz so với 210 Hz). Lấy trung bình vài lần
+    // và chặn ở 0,85 để không lỗi chập chờn (CI từng ra đúng 0,80).
+    const meanPitch = async (voice: MachineVoiceId) => {
+      let sum = 0;
+      for (let r = 0; r < PITCH_RUNS; r++) sum += pitchHz(await synth.speak(text, 'adult', voice));
+      return sum / PITCH_RUNS;
+    };
+    const lan = await meanPitch('ngoc-lan');
+    const huy = await meanPitch('quang-huy');
+    expect(huy).toBeLessThan(lan * 0.85);
+  }, 120_000);
 
   test('chữ không đọc được: âm thanh rỗng, không lỗi', async () => {
     expect((await synth.speak('😀 …')).length).toBe(0);

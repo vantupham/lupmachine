@@ -58,8 +58,9 @@ vi.mock('../feature-loader.browser', () => ({
 }));
 
 // Huấn luyện 50 epoch trong jsdom mất vài giây, và lâu hơn nhiều khi cả bộ kiểm thử chạy song song.
-vi.setConfig({ testTimeout: 40_000 });
-const SLOW_WAIT = { timeout: 25_000 };
+// Trên CI chậm, ba test chạy lại / khôi phục từng quá 25 giây chờ "Xong 50 lượt học." (2026-12-12).
+vi.setConfig({ testTimeout: 120_000 });
+const SLOW_WAIT = { timeout: 60_000 };
 // Mỗi lần render ModelLab có ~1000 nút DOM: trên CI (nhiều tệp chạy song song) một lượt findBy/waitFor
 // có thể quá 1 giây mặc định dù giao diện không sai. Đã lỗi chập chờn 3 lần ở 3 test khác nhau
 // ("tất cả ảnh đã có vector", "các lớp đã đổi", "Chạy lại lần 1"): cho mọi lượt chờ 10 giây.
