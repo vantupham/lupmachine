@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FEATURE_LENGTH, AUDIO } from '@/core/audio/features';
 import type { TrainedVectorModel, VectorData } from '@/core/ml/vector-classifier';
@@ -17,7 +17,7 @@ import { WordWeights } from './WordWeights';
  */
 export function TabularGrowth({ trained, data, c }: { readonly trained: TrainedModel; readonly data: PreparedData; readonly c: number }) {
   const { t } = useTranslation();
-  const rowLabel = (i: number) => t('growth.sample.row', { n: data.train.rowNumbers[i] ?? i + 1 });
+  const rowLabel = useCallback((i: number) => t('growth.sample.row', { n: data.train.rowNumbers[i] ?? i + 1 }), [t, data]);
   if (trained.kind === 'tree') {
     return <TreeGrowth tree={trained.tree} xs={data.train.raw} ys={data.train.y} featureNames={data.featureNames} classNames={data.classNames} />;
   }
@@ -33,6 +33,7 @@ export function TabularGrowth({ trained, data, c }: { readonly trained: TrainedM
 /** Văn bản: các vòng lặp của hồi quy logistic trên TF-IDF (Naive Bayes chỉ đếm một lần, không có vòng lặp). */
 export function TextGrowth({ trained, data, c }: { readonly trained: TrainedText | null; readonly data: TextData; readonly c: number }) {
   const xs = useMemo(() => (trained?.kind === 'logistic' ? data.train.texts.map((text) => encodeText(data, text).tfidf) : null), [trained, data]);
+  const textLabel = useCallback((i: number) => quote(data.train.texts[i] ?? ''), [data]);
   if (!xs) return null;
   return (
     <LogisticGrowth
@@ -43,7 +44,7 @@ export function TextGrowth({ trained, data, c }: { readonly trained: TrainedText
       classNames={data.classNames}
       featureNames={data.vocab.terms}
       renderRow={(row, _cls, title) => <WordWeights weights={row} terms={data.vocab.terms} label={title} />}
-      sampleLabel={(i) => quote(data.train.texts[i] ?? '')}
+      sampleLabel={textLabel}
     />
   );
 }
@@ -60,6 +61,7 @@ export function VectorGrowth({ trained, data, c, featureNames, renderRow, sample
   readonly sampleNoun: 'clip' | 'pose';
 }) {
   const { t } = useTranslation();
+  const vectorLabel = useCallback((i: number) => t(`growth.sample.${sampleNoun}`, { n: i + 1 }), [t, sampleNoun]);
   if (trained?.kind !== 'logistic') return null;
   return (
     <LogisticGrowth
@@ -70,7 +72,7 @@ export function VectorGrowth({ trained, data, c, featureNames, renderRow, sample
       classNames={data.classNames}
       featureNames={featureNames}
       renderRow={renderRow}
-      sampleLabel={(i) => t(`growth.sample.${sampleNoun}`, { n: i + 1 })}
+      sampleLabel={vectorLabel}
     />
   );
 }

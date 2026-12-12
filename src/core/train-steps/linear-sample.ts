@@ -13,14 +13,20 @@ export interface SampleTerm {
   readonly product: number;
 }
 
-/** Các tích lớn nhất theo trị tuyệt đối; `count` ≥ số đặc trưng thì lấy hết (giữ thứ tự đặc trưng). */
+/**
+ * Các tích lớn nhất theo trị tuyệt đối; `count` ≥ số đặc trưng thì lấy hết (giữ thứ tự đặc trưng).
+ * Khi chỉ lấy một phần thì bỏ các tích bằng 0 (vector thưa như câu: không hiện những từ câu không có).
+ */
 function topTerms(weights: readonly number[], x: Vector, count: number): SampleTerm[] {
   const all = weights.map((weight, index) => {
     const value = x[index] as number;
     return { index, x: value, weight, product: weight * value };
   });
   if (count >= all.length) return all;
-  return [...all].sort((a, b) => Math.abs(b.product) - Math.abs(a.product) || a.index - b.index).slice(0, Math.max(0, count));
+  return all
+    .filter((term) => term.product !== 0)
+    .sort((a, b) => Math.abs(b.product) - Math.abs(a.product) || a.index - b.index)
+    .slice(0, Math.max(0, count));
 }
 
 export interface LogisticSampleSteps {

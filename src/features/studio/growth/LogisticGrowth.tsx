@@ -9,6 +9,11 @@ import { SampleFollow } from './SampleFollow';
 
 /** Số đặc trưng nặng ký nhất hiện cho mỗi lớp. */
 const TOP_FEATURES = 6;
+/**
+ * Mở sẵn (tức là huấn luyện lại ngay để ghi từng vòng) chỉ khi số mẫu × số đặc trưng nhỏ như bảng số, âm thanh, tư thế.
+ * Văn bản nhiều từ thì để em bấm mở, như trước.
+ */
+const EAGER_CELLS = 200_000;
 
 export interface LogisticGrowthProps {
   /** Đúng dữ liệu (đã mã hóa) và C mà mô hình vừa huấn luyện dùng. */
@@ -30,8 +35,9 @@ export interface LogisticGrowthProps {
  */
 export function LogisticGrowth(props: LogisticGrowthProps) {
   const { t } = useTranslation();
+  const cells = props.xs.length * (props.xs[0]?.length ?? 0);
   return (
-    <ModePanel title={t('growth.logistic.title')} testId="logistic-growth">
+    <ModePanel title={t('growth.logistic.title')} testId="logistic-growth" openInExplore={cells <= EAGER_CELLS}>
       <LogisticHistory {...props} />
     </ModePanel>
   );

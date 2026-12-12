@@ -4,7 +4,7 @@ import type { LinearModel } from '@/core/algorithms/linear-regression';
 import { linearSampleSteps } from '@/core/train-steps/linear-sample';
 import { formatReadable } from '@/features/studio/vector/format';
 import { ModePanel } from '@/features/studio/vector/ModePanel';
-import { SHOWN_TERMS, TermCells } from './SampleFollow';
+import { SamplePicker, SHOWN_TERMS, TermCells } from './SampleFollow';
 
 interface LinearGrowthProps {
   readonly model: LinearModel;
@@ -28,25 +28,19 @@ export function LinearGrowth(props: LinearGrowthProps) {
 
 function LinearSample({ model, xs, ys, featureNames, target, sampleLabel }: LinearGrowthProps) {
   const { t, i18n } = useTranslation();
-  const [index, setIndex] = useState(0);
-  const at = Math.min(index, xs.length - 1);
+  const [pick, setPick] = useState({ xs, index: 0 });
+  const at = Math.min(pick.xs === xs ? pick.index : 0, xs.length - 1);
   const x = xs[at];
-  if (!x) return null;
+  // mô hình cũ chưa huấn luyện lại với cột mới: không tính (tránh lỗi lệch số đặc trưng)
+  if (!x || x.length !== model.weights.length) return null;
   const steps = linearSampleSteps(model, x, ys[at] ?? 0, SHOWN_TERMS);
   const fmt = (v: number) => formatReadable(v, i18n.language, 3);
   return (
     <div className="space-y-3 text-sm" data-testid="linear-sample">
       <p className="text-muted">{t('growth.linear.lead')}</p>
-      <label className="flex max-w-md flex-col text-xs text-muted">
-        {t('growth.sample.pick')}
-        <select value={at} onChange={(e) => setIndex(Number(e.target.value))} className="mt-1 rounded border border-rule bg-surface px-2 py-1 text-sm text-ink">
-          {xs.map((_, i) => (
-            <option key={i} value={i}>{sampleLabel(i)}</option>
-          ))}
-        </select>
-      </label>
+      <SamplePicker value={at} count={xs.length} labelOf={sampleLabel} onChange={(index) => setPick({ xs, index })} deps={[sampleLabel]} />
       <p className="text-xs text-muted">
-        {steps.terms.length === x.length ? t('growth.sample.allTerms', { n: x.length }) : t('growth.sample.topTerms', { shown: steps.terms.length, n: x.length })}
+        {x.length <= SHOWN_TERMS ? t('growth.sample.allTerms', { n: x.length }) : t('growth.sample.topTerms', { shown: steps.terms.length, n: x.length })}
       </p>
       <TermCells key={at} terms={steps.terms} featureNames={featureNames} label={t('growth.linear.termsLabel', { target })} />
       <p className="font-mono" data-testid="linear-prediction">{t('growth.linear.prediction', { b: fmt(steps.intercept), target, value: fmt(steps.prediction) })}</p>
