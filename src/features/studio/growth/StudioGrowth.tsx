@@ -9,6 +9,7 @@ import { encodeText, type TextData, type TrainedText } from '@/core/text/text-mo
 import { KnnGrowth } from './KnnGrowth';
 import { LinearGrowth } from './LinearGrowth';
 import { LogisticGrowth } from './LogisticGrowth';
+import { NaiveBayesGrowth } from './NaiveBayesGrowth';
 import { TreeGrowth } from './TreeGrowth';
 import { WordWeights } from './WordWeights';
 
@@ -48,10 +49,30 @@ export function TabularGrowth({ trained, data, c }: { readonly trained: TrainedM
   return null;
 }
 
-/** Văn bản: các vòng lặp của hồi quy logistic trên TF-IDF (Naive Bayes chỉ đếm một lần, không có vòng lặp). */
+/** Văn bản: các vòng lặp của hồi quy logistic trên TF-IDF, hoặc Naive Bayes đếm từ một lần (không có vòng lặp). */
 export function TextGrowth({ trained, data, c }: { readonly trained: TrainedText | null; readonly data: TextData; readonly c: number }) {
   const xs = useMemo(() => (trained?.kind === 'logistic' ? data.train.texts.map((text) => encodeText(data, text).tfidf) : null), [trained, data]);
+  // chỉ mã hóa khi em mở khung Naive Bayes
+  const loadRows = useCallback(
+    () => ({ trainRows: data.train.texts.map((text) => encodeText(data, text).counts), testRows: data.test.texts.map((text) => encodeText(data, text).counts) }),
+    [data],
+  );
   const textLabel = useCallback((i: number) => quote(data.train.texts[i] ?? ''), [data]);
+  const testTextLabel = useCallback((i: number) => quote(data.test.texts[i] ?? ''), [data]);
+  if (trained?.kind === 'naive-bayes') {
+    return (
+      <NaiveBayesGrowth
+        model={trained.model}
+        loadRows={loadRows}
+        trainYs={data.train.y}
+        testYs={data.test.y}
+        classNames={data.classNames}
+        terms={data.vocab.terms}
+        trainLabel={textLabel}
+        testLabel={testTextLabel}
+      />
+    );
+  }
   if (!xs) return null;
   return (
     <LogisticGrowth
