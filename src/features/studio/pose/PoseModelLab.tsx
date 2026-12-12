@@ -169,6 +169,7 @@ export function PoseModelLab({ kind, projectName, lab, data, sampleOf }: PoseMod
         </div>
         <TrialAfter log={trial.log} isCurrent={current !== null} />
         <VectorGrowth
+          sampleNoun="pose"
           trained={current}
           data={data}
           c={settings.c}

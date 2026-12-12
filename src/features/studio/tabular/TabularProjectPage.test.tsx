@@ -115,6 +115,11 @@ describe('Studio dữ liệu bảng', () => {
     fireEvent.change(within(logistic).getByRole('slider'), { target: { value: '0' } });
     // Vòng 0: mọi trọng số bằng 0, ba lớp bằng điểm nhau nên máy đoán cùng một lớp: đúng 1/3 tập Huấn luyện.
     expect(within(logistic).getByTestId('logistic-iterate')).toHaveTextContent('Vòng 0: hàm mục tiêu 131,833, đúng 33,3% tập Huấn luyện.');
+    // theo một dòng của bảng: 4 cột là 4 tích, vòng 0 ba lớp đều 1/3
+    const follow = within(logistic).getByTestId('sample-follow');
+    expect(within(follow).getByRole('combobox')).toHaveTextContent(/^Dòng \d+ \(/);
+    expect(within(follow).getAllByTestId('vector-cell')).toHaveLength(4);
+    expect(within(follow).getByTestId('sample-follow-proba')).toHaveTextContent('0,333');
   });
 
   test('Penguins: báo dòng thiếu và mất cân bằng; đổi sang hồi quy cân nặng có phương trình', async () => {
@@ -131,6 +136,9 @@ describe('Studio dữ liệu bảng', () => {
     expect(await screen.findByTestId('linear-equation')).toHaveTextContent(/^Cân nặng \(g\) ≈/);
     expect(screen.getByText('R² tập Kiểm tra')).toBeInTheDocument();
     expect(screen.getByTestId('tabular-prediction')).toHaveTextContent(/Máy đoán Cân nặng \(g\) ≈/);
+    await userEvent.click(screen.getByRole('button', { name: 'Xem máy tính ra giá trị của một dòng' }));
+    expect(screen.getByTestId('linear-prediction')).toHaveTextContent(/= Cân nặng \(g\) dự đoán: [\d.,-]+$/);
+    expect(screen.getByTestId('linear-error')).toHaveTextContent(/^Giá trị thật [\d.,]+, sai số /);
 
     // đổi cấu hình thì kết quả cũ bị ẩn cho tới khi huấn luyện lại
     await userEvent.click(screen.getByRole('radio', { name: /k láng giềng/ }));

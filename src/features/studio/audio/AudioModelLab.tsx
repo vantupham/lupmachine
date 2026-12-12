@@ -181,6 +181,7 @@ export function AudioModelLab({ projectName, lab, data, trainSamples }: AudioMod
         </div>
         <TrialAfter log={trial.log} isCurrent={current !== null} />
         <VectorGrowth
+          sampleNoun="clip"
           trained={current}
           data={data}
           c={settings.c}

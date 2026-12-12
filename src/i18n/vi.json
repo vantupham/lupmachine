@@ -2563,7 +2563,33 @@
       "legend": "Màu các lớp",
       "listTitle": "Danh sách nút theo thứ tự máy dựng"
     },
-    "audioFeature": "dải {{band}}, phần {{part}}"
+    "audioFeature": "dải {{band}}, phần {{part}}",
+    "sample": {
+      "title": "Theo một mẫu qua các vòng lặp",
+      "pick": "Mẫu Huấn luyện đang theo",
+      "option": "{{label}} ({{cls}})",
+      "defaultLabel": "Mẫu {{n}}",
+      "row": "Dòng {{n}}",
+      "clip": "Đoạn âm {{n}}",
+      "pose": "Tư thế {{n}}",
+      "body": "Ở vòng đang xem, mỗi đặc trưng nhân với trọng số của nó. Ô xanh kéo mẫu về {{cls}}, ô cam đẩy ra xa.",
+      "allTerms": "Đủ {{n}} tích, mỗi ô một đặc trưng.",
+      "topTerms": "{{shown}} tích lớn nhất trong {{n}} tích.",
+      "termsLabel": "Các tích đặc trưng × trọng số nghiêng về {{cls}}",
+      "score": "Vòng {{iteration}}: độ lệch ({{b}}) + tổng mọi tích = điểm nghiêng về {{cls}}: {{score}}",
+      "probaTitle": "Xác suất mỗi lớp của mẫu này",
+      "curve": "Xác suất đúng là {{cls}} (%)",
+      "note": "Điểm dương thì xác suất lớp đúng trên một nửa. Kéo thanh vòng lặp để xem các ô đổi màu.",
+      "termTag": "w·x"
+    },
+    "linear": {
+      "title": "Xem máy tính ra giá trị của một dòng",
+      "lead": "Hồi quy tuyến tính không lặp: máy giải một lần ra mọi trọng số.",
+      "termsLabel": "Các tích đặc trưng × trọng số để dự đoán {{target}}",
+      "prediction": "độ lệch ({{b}}) + tổng mọi tích = {{target}} dự đoán: {{value}}",
+      "error": "Giá trị thật {{actual}}, sai số {{error}}, bình phương sai số {{squared}}",
+      "note": "Máy chọn trọng số để tổng bình phương sai số trên mọi dòng Huấn luyện nhỏ nhất."
+    }
   },
   "lecture": {
     "unknown": "không rõ",
