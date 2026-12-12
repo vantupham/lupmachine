@@ -66,6 +66,12 @@ describe('Studio âm thanh', () => {
     expect(screen.getByText(/bấm Huấn luyện để cập nhật/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Huấn luyện' }));
     expect(await screen.findByText(/k-NN không học trọng số/)).toBeInTheDocument();
+    const knnGrowth = screen.getByTestId('knn-growth');
+    await userEvent.click(within(knnGrowth).getByText('Xem máy kNN ghi nhớ và bỏ phiếu'));
+    expect(within(knnGrowth).getByTestId('knn-store')).toHaveTextContent('Mỗi mẫu có 160 ô, đây là 12 ô đầu.');
+    await userEvent.click(within(knnGrowth).getByRole('button', { name: /Đo khoảng cách/ }));
+    expect(within(knnGrowth).getByTestId('knn-distance')).toHaveTextContent('12 ô chênh nhiều nhất trong 160 ô.');
+    expect(within(knnGrowth).getByRole('combobox', { name: 'Mẫu Kiểm tra đem đi hỏi' })).toHaveDisplayValue('Đoạn âm Kiểm tra 1');
     const knnCode = document.querySelector<HTMLElement>('[data-program="knn_predict.py"]')!;
     await userEvent.click(within(knnCode).getByText('Mã Python'));
     expect(within(knnCode).getByText('Thu hoặc tải một đoạn âm thanh để chạy mã với đoạn đó.')).toBeInTheDocument();

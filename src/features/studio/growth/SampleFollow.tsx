@@ -94,15 +94,17 @@ interface SamplePickerProps {
   readonly onChange: (index: number) => void;
   /** Những gì tên mẫu phụ thuộc vào: đổi thì mới dựng lại danh sách (không dựng lại mỗi lần kéo thanh vòng lặp). */
   readonly deps: readonly unknown[];
+  /** Nhãn của ô chọn; mặc định là mẫu Huấn luyện. */
+  readonly label?: string;
 }
 
 /** Ô chọn mẫu: danh sách có thể dài (cả nghìn dòng), nên chỉ dựng lại khi dữ liệu hay vị trí chọn đổi. */
 export const SamplePicker = memo(
-  function SamplePicker({ value, count, labelOf, onChange }: SamplePickerProps) {
+  function SamplePicker({ value, count, labelOf, onChange, label }: SamplePickerProps) {
     const { t } = useTranslation();
     return (
       <label className="flex max-w-md flex-col text-xs text-muted">
-        {t('growth.sample.pick')}
+        {label ?? t('growth.sample.pick')}
         <select value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-1 rounded border border-rule bg-surface px-2 py-1 text-sm text-ink">
           {Array.from({ length: count }, (_, i) => (
             <option key={i} value={i}>{labelOf(i)}</option>
@@ -111,5 +113,5 @@ export const SamplePicker = memo(
       </label>
     );
   },
-  (a, b) => a.value === b.value && a.count === b.count && a.deps.length === b.deps.length && a.deps.every((d, i) => d === b.deps[i]),
+  (a, b) => a.value === b.value && a.count === b.count && a.label === b.label && a.deps.length === b.deps.length && a.deps.every((d, i) => d === b.deps[i]),
 );

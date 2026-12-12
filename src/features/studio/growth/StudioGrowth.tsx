@@ -6,6 +6,7 @@ import { keypointNames, type PoseKind } from '@/core/pose/features';
 import type { TrainedModel } from '@/core/tabular/models';
 import type { PreparedData } from '@/core/tabular/prepare';
 import { encodeText, type TextData, type TrainedText } from '@/core/text/text-model';
+import { KnnGrowth } from './KnnGrowth';
 import { LinearGrowth } from './LinearGrowth';
 import { LogisticGrowth } from './LogisticGrowth';
 import { TreeGrowth } from './TreeGrowth';
@@ -13,11 +14,12 @@ import { WordWeights } from './WordWeights';
 
 /**
  * Bảng số: cây mọc từng nút, các vòng lặp của hồi quy logistic (trên dữ liệu đã chuẩn hóa, như khi huấn luyện),
- * hoặc một dòng đi qua hồi quy tuyến tính (giá trị gốc).
+ * một dòng đi qua hồi quy tuyến tính (giá trị gốc), hoặc k-NN ghi nhớ và bỏ phiếu (dữ liệu đã chuẩn hóa).
  */
 export function TabularGrowth({ trained, data, c }: { readonly trained: TrainedModel; readonly data: PreparedData; readonly c: number }) {
   const { t } = useTranslation();
   const rowLabel = useCallback((i: number) => t('growth.sample.row', { n: data.train.rowNumbers[i] ?? i + 1 }), [t, data]);
+  const testRowLabel = useCallback((i: number) => t('growth.sample.row', { n: data.test.rowNumbers[i] ?? i + 1 }), [t, data]);
   if (trained.kind === 'tree') {
     return <TreeGrowth tree={trained.tree} xs={data.train.raw} ys={data.train.y} featureNames={data.featureNames} classNames={data.classNames} />;
   }
@@ -26,6 +28,22 @@ export function TabularGrowth({ trained, data, c }: { readonly trained: TrainedM
   }
   if (trained.kind === 'linear') {
     return <LinearGrowth model={trained.model} xs={data.train.raw} ys={data.train.y} featureNames={data.featureNames} target={data.target} sampleLabel={rowLabel} />;
+  }
+  if (trained.kind === 'knn' || trained.kind === 'knn-regression') {
+    return (
+      <KnnGrowth
+        trainXs={trained.train.scaled}
+        trainYs={trained.train.y}
+        testXs={data.test.scaled}
+        testYs={data.test.y}
+        k={trained.k}
+        classNames={trained.kind === 'knn' ? data.classNames : undefined}
+        target={data.target}
+        featureNames={data.featureNames}
+        trainLabel={rowLabel}
+        testLabel={testRowLabel}
+      />
+    );
   }
   return null;
 }
@@ -49,7 +67,7 @@ export function TextGrowth({ trained, data, c }: { readonly trained: TrainedText
   );
 }
 
-/** Âm thanh / tư thế: các vòng lặp của hồi quy logistic trên đặc trưng đã chuẩn hóa. */
+/** Âm thanh / tư thế: các vòng lặp của hồi quy logistic trên đặc trưng đã chuẩn hóa, hoặc k-NN trên đúng vector nó đo. */
 export function VectorGrowth({ trained, data, c, featureNames, renderRow, sampleNoun }: {
   readonly trained: TrainedVectorModel | null;
   readonly data: VectorData;
@@ -62,6 +80,22 @@ export function VectorGrowth({ trained, data, c, featureNames, renderRow, sample
 }) {
   const { t } = useTranslation();
   const vectorLabel = useCallback((i: number) => t(`growth.sample.${sampleNoun}`, { n: i + 1 }), [t, sampleNoun]);
+  const testVectorLabel = useCallback((i: number) => t(`growth.knn.test.${sampleNoun}`, { n: i + 1 }), [t, sampleNoun]);
+  if (trained?.kind === 'knn') {
+    return (
+      <KnnGrowth
+        trainXs={trained.train.raw}
+        trainYs={trained.train.ys}
+        testXs={data.test.raw}
+        testYs={data.test.ys}
+        k={trained.k}
+        classNames={data.classNames}
+        featureNames={featureNames}
+        trainLabel={vectorLabel}
+        testLabel={testVectorLabel}
+      />
+    );
+  }
   if (trained?.kind !== 'logistic') return null;
   return (
     <LogisticGrowth
