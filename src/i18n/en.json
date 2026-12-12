@@ -2589,6 +2589,50 @@
       "prediction": "bias ({{b}}) + sum of all products = predicted {{target}}: {{value}}",
       "error": "Actual value {{actual}}, error {{error}}, squared error {{squared}}",
       "note": "The machine picks the weights that make the sum of squared errors over all training rows as small as possible."
+    },
+    "knn": {
+      "title": "See kNN remember and vote",
+      "lead": "kNN has no loop and no weights: it only remembers the samples.",
+      "pick": "Test sample to ask about",
+      "targetValue": "{{target}} {{value}}",
+      "sampleOutcome": "{{label}}: {{outcome}}",
+      "store": {
+        "title": "Remember",
+        "body": "Training kNN only means storing {{n}} Training samples, each with its answer.",
+        "countsLabel": "Stored samples per class",
+        "count": "{{cls}}: {{n}} samples",
+        "firstCells": "Each sample has {{n}} cells; these are the first {{shown}}.",
+        "more": "And {{n}} more samples in the store."
+      },
+      "distance": {
+        "title": "Measure distance",
+        "body": "The machine measures the distance from the Test sample to all {{n}} stored samples. Below is the one to the nearest sample.",
+        "nearest": "Nearest sample: {{label}} ({{outcome}})",
+        "topCells": "The {{shown}} most different cells out of {{n}}.",
+        "aRow": "a: Test sample {{label}}",
+        "bRow": "b: stored sample {{label}}",
+        "squaredRow": "(a−b)²: squared difference per cell",
+        "squaredTag": "(a−b)²",
+        "sum": "Sum of all (a−b)² = {{sum}}",
+        "sumWithRest": "Cells above + other cells ({{rest}}) = {{sum}}",
+        "root": "Distance = √{{sum}} = {{distance}}",
+        "note": "The darker a cell, the more the two samples differ on that feature."
+      },
+      "vote": {
+        "title": "Vote",
+        "averageTitle": "Average",
+        "body": "The machine sorts the store by distance and takes the {{k}} nearest samples.",
+        "distance": "distance {{value}}",
+        "votesLabel": "Votes per class",
+        "votes": "{{cls}}: {{n}} votes",
+        "result": "Prediction: {{predicted}}. True class: {{actual}}.",
+        "average": "Average of {{k}} values = {{value}}. True value: {{actual}}.",
+        "note": "On a tie the machine picks the class listed first."
+      },
+      "test": {
+        "clip": "Test clip {{n}}",
+        "pose": "Test pose {{n}}"
+      }
     }
   },
   "lecture": {

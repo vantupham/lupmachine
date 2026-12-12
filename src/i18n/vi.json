@@ -2589,6 +2589,50 @@
       "prediction": "độ lệch ({{b}}) + tổng mọi tích = {{target}} dự đoán: {{value}}",
       "error": "Giá trị thật {{actual}}, sai số {{error}}, bình phương sai số {{squared}}",
       "note": "Máy chọn trọng số để tổng bình phương sai số trên mọi dòng Huấn luyện nhỏ nhất."
+    },
+    "knn": {
+      "title": "Xem máy kNN ghi nhớ và bỏ phiếu",
+      "lead": "kNN không lặp, không có trọng số: máy chỉ nhớ các mẫu.",
+      "pick": "Mẫu Kiểm tra đem đi hỏi",
+      "targetValue": "{{target}} {{value}}",
+      "sampleOutcome": "{{label}}: {{outcome}}",
+      "store": {
+        "title": "Ghi nhớ",
+        "body": "Huấn luyện kNN chỉ là cất {{n}} mẫu Huấn luyện vào kho, kèm đáp án của từng mẫu.",
+        "countsLabel": "Số mẫu mỗi lớp trong kho",
+        "count": "{{cls}}: {{n}} mẫu",
+        "firstCells": "Mỗi mẫu có {{n}} ô, đây là {{shown}} ô đầu.",
+        "more": "Và {{n}} mẫu nữa trong kho."
+      },
+      "distance": {
+        "title": "Đo khoảng cách",
+        "body": "Máy đo khoảng cách từ mẫu Kiểm tra tới cả {{n}} mẫu trong kho. Dưới đây là phép đo tới mẫu gần nhất.",
+        "nearest": "Mẫu gần nhất: {{label}} ({{outcome}})",
+        "topCells": "{{shown}} ô chênh nhiều nhất trong {{n}} ô.",
+        "aRow": "a: mẫu Kiểm tra {{label}}",
+        "bRow": "b: mẫu trong kho {{label}}",
+        "squaredRow": "(a−b)²: bình phương chênh lệch từng ô",
+        "squaredTag": "(a−b)²",
+        "sum": "Tổng mọi (a−b)² = {{sum}}",
+        "sumWithRest": "Tổng các ô trên + các ô khác ({{rest}}) = {{sum}}",
+        "root": "Khoảng cách = √{{sum}} = {{distance}}",
+        "note": "Ô càng đậm, hai mẫu càng khác nhau ở đặc trưng đó."
+      },
+      "vote": {
+        "title": "Bỏ phiếu",
+        "averageTitle": "Lấy trung bình",
+        "body": "Máy xếp kho theo khoảng cách rồi lấy {{k}} mẫu gần nhất.",
+        "distance": "khoảng cách {{value}}",
+        "votesLabel": "Số phiếu mỗi lớp",
+        "votes": "{{cls}}: {{n}} phiếu",
+        "result": "Dự đoán: {{predicted}}. Lớp thật: {{actual}}.",
+        "average": "Trung bình {{k}} giá trị = {{value}}. Giá trị thật: {{actual}}.",
+        "note": "Hòa phiếu thì máy chọn lớp đứng trước trong danh sách."
+      },
+      "test": {
+        "clip": "Đoạn âm Kiểm tra {{n}}",
+        "pose": "Tư thế Kiểm tra {{n}}"
+      }
     }
   },
   "lecture": {

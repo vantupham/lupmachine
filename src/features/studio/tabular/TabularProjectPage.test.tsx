@@ -81,6 +81,14 @@ describe('Studio dữ liệu bảng', () => {
     expect(knnLines).toHaveLength(6);
     expect(knnLines.at(-1)).toMatch(/^Phiếu: \[5, 0, 0\] → Máy đoán: setosa$/);
     expect(screen.getByTestId('tabular-prediction')).toHaveTextContent('Máy đoán: setosa');
+
+    // Bước 4 với k-NN: kho các mẫu Huấn luyện, rồi đo khoảng cách và bỏ phiếu
+    const knn = screen.getByTestId('knn-growth');
+    await userEvent.click(within(knn).getByText('Xem máy kNN ghi nhớ và bỏ phiếu'));
+    expect(within(knn).getByTestId('knn-store')).toHaveTextContent(/cất \d+ mẫu Huấn luyện vào kho/);
+    await userEvent.click(within(knn).getByRole('button', { name: /Bỏ phiếu/ }));
+    expect(within(knn).getAllByTestId('knn-neighbor')).toHaveLength(5);
+    expect(within(knn).getByTestId('knn-prediction')).toHaveTextContent(/^Dự đoán: \S+\. Lớp thật: \S+\.$/);
   });
 
   test('cây mọc từng nút và các vòng lặp L-BFGS của hồi quy logistic (Iris)', async () => {
