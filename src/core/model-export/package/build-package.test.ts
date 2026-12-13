@@ -3,7 +3,7 @@ import { EMPTY_MODEL_CARD } from '@/storage/schemas/model-card';
 import { parseModelFile } from '../schema';
 import { packageFileName } from '../package-name';
 import { buildModelPackage, packageFiles } from './build-package';
-import { tabularModel, textModel } from './fixtures.test-util';
+import { audioModel, tabularModel, textModel } from './fixtures.test-util';
 
 const RUNTIME = '/* lup-runtime */';
 const CARD = { ...EMPTY_MODEL_CARD, authors: 'Nhóm 3', purpose: 'Phân loại câu theo chủ đề', limitations: 'Câu quá ngắn' };
@@ -20,6 +20,18 @@ describe('packageFiles', () => {
     const sandbox: { LUP_MODEL?: unknown } = {};
     new Function('window', `${files['model-data.js']!}\nwindow.LUP_MODEL = LUP_MODEL;`)(sandbox);
     expect(sandbox.LUP_MODEL).toEqual(file);
+  });
+
+  test('gói âm thanh: trang thu âm riêng, không kèm mã mẫu bảng số / Python; README nói rõ 16 kHz và quyền riêng tư k-NN', () => {
+    const { file } = audioModel('knn');
+    const files = packageFiles({ file, runtime: RUNTIME, modelCard: null });
+    expect(Object.keys(files).sort()).toEqual(['NOTICE.txt', 'README.md', 'index.html', 'lup-model.json', 'lup-runtime.js', 'model-data.js'].sort());
+    expect(files['index.html']).toContain('Thu âm 1,5 giây');
+    expect(files['index.html']).not.toContain('innerHTML');
+    expect(files['README.md']).toContain('phân loại âm thanh');
+    expect(files['README.md']).toContain('16 kHz');
+    expect(files['README.md']).toContain('không chứa âm thanh gốc');
+    expect(files['README.md']).not.toContain('predict.py');
   });
 
   test('trang index.html không chứa chữ nào lấy từ mô hình (dựng bằng textContent khi chạy)', () => {

@@ -63,6 +63,32 @@ test('Studio âm thanh: âm thanh mẫu, thu bằng micro (giả), tải tệp W
   expect(await use.getByRole('img', { name: 'Dạng sóng của đoạn âm thanh' }).innerHTML()).not.toBe(before);
   await expect(page.getByTestId('audio-prediction')).toBeVisible();
 
+  // Tải gói mô hình, mở index.html trực tiếp (file://): tiếng huýt 1800 Hz vẫn là còi; thu bằng micro giả cũng ra kết quả.
+  const panel = page.getByRole('region', { name: /Mang mô hình ra ngoài/ });
+  const [download] = await Promise.all([page.waitForEvent('download'), panel.getByRole('button', { name: 'Tải gói mô hình (.zip)' }).click()]);
+  const { readFileSync, mkdirSync, writeFileSync } = await import('node:fs');
+  const { dirname, join } = await import('node:path');
+  const { pathToFileURL } = await import('node:url');
+  const { unzipSync } = await import('fflate');
+  const dir = test.info().outputPath('goi-am-thanh');
+  for (const [name, bytes] of Object.entries(unzipSync(readFileSync((await download.path())!)))) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), bytes);
+  }
+  const standalone = await page.context().newPage();
+  const errors: string[] = [];
+  standalone.on('pageerror', (e) => errors.push(e.message));
+  await standalone.goto(pathToFileURL(join(dir, 'index.html')).href);
+  await expect(standalone.locator('#subtitle')).toContainText('Phân loại âm thanh:');
+  await standalone.getByLabel('Chọn tệp âm thanh').setInputFiles({ name: 'thu.wav', mimeType: 'audio/wav', buffer: wav(1800, 0.6) });
+  await expect(standalone.locator('#result')).toHaveText(/^Mô hình đoán: Còi/, { timeout: 15_000 });
+  await standalone.locator('#result').evaluate((el) => (el.textContent = ''));
+  await standalone.getByRole('button', { name: 'Thu âm 1,5 giây' }).click();
+  await expect(standalone.locator('#result')).toHaveText(/^Mô hình đoán: /, { timeout: 15_000 });
+  await expect(standalone.getByRole('button', { name: 'Thu âm 1,5 giây' })).toBeEnabled();
+  expect(errors).toEqual([]);
+  await standalone.close();
+
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/audio-studio.png`, fullPage: true });
 });
 

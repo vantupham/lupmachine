@@ -3,6 +3,7 @@
  * Tệp được kiểm bằng Zod khi nạp lại, kể cả kích thước các mảng có khớp nhau không, vì hàm dự đoán tin vào chúng.
  */
 import { z } from 'zod';
+import { AUDIO, FEATURE_LENGTH as AUDIO_FEATURE_LENGTH } from '@/core/audio/features';
 
 export const MODEL_FORMAT = 'lup-model';
 export const MODEL_FORMAT_VERSION = 1;
@@ -101,11 +102,42 @@ export const tabularModelFileSchema = z
   })
   .strict();
 
+/** Chuẩn hóa theo tập Huấn luyện: (giá trị − trung bình) / độ lệch chuẩn. */
+const scalerShape = { mean: vector.max(MAX_FEATURES), std: z.array(z.number().min(MIN_STD).finite()).max(MAX_FEATURES) };
+
+/** Hồi quy logistic dùng số đã chuẩn hóa; k-NN dùng số gốc (ví dụ dB của âm thanh), như trong Studio. */
+const vectorModelSchema = z.discriminatedUnion('type', [logisticSchema, knnSchema('knn')]);
+
+/** Cách biến âm thanh thành 160 con số: cố định theo LUP Machine (runtime chỉ hiểu đúng các giá trị này). */
+const audioFeatureSchema = z
+  .object({
+    sampleRate: z.literal(AUDIO.sampleRate),
+    clipSamples: z.literal(AUDIO.clipSamples),
+    nFft: z.literal(AUDIO.nFft),
+    winLength: z.literal(AUDIO.winLength),
+    hopLength: z.literal(AUDIO.hopLength),
+    nMels: z.literal(AUDIO.nMels),
+    timeSegments: z.literal(AUDIO.timeSegments),
+  })
+  .strict();
+
+export const audioModelFileSchema = z
+  .object({
+    ...headerShape,
+    kind: z.literal('audio'),
+    task: z.literal('classification'),
+    audio: audioFeatureSchema,
+    ...scalerShape,
+    model: vectorModelSchema,
+  })
+  .strict();
+
 export type TextModelFile = z.infer<typeof textModelFileSchema>;
 export type TabularModelFile = z.infer<typeof tabularModelFileSchema>;
-export type ModelFile = TextModelFile | TabularModelFile;
+export type AudioModelFile = z.infer<typeof audioModelFileSchema>;
+export type ModelFile = TextModelFile | TabularModelFile | AudioModelFile;
 
-const modelFileSchema = z.discriminatedUnion('kind', [textModelFileSchema, tabularModelFileSchema]);
+const modelFileSchema = z.discriminatedUnion('kind', [textModelFileSchema, tabularModelFileSchema, audioModelFileSchema]);
 
 /** Số đặc trưng sau khi mã hóa: cột số → 1, cột phân loại → mỗi giá trị một cột 0/1. */
 export function encodedWidth(columns: TabularModelFile['columns']): number {
@@ -203,6 +235,23 @@ function checkTabular(file: TabularModelFile): string | null {
   }
 }
 
+function checkAudio(file: AudioModelFile): string | null {
+  const width = AUDIO_FEATURE_LENGTH;
+  if (file.mean.length !== width || file.std.length !== width) return `cần ${width} giá trị trung bình và độ lệch chuẩn`;
+  const k = file.classNames.length;
+  return file.model.type === 'logistic' ? checkLogistic(file.model, k, width) : checkPoints(file.model.points, file.model.targets, width, k);
+}
+
+const CHECKS: { readonly [K in ModelFile['kind']]: (file: Extract<ModelFile, { kind: K }>) => string | null } = {
+  text: checkText,
+  tabular: checkTabular,
+  audio: checkAudio,
+};
+
+function checkBody(file: ModelFile): string | null {
+  return (CHECKS[file.kind] as (f: ModelFile) => string | null)(file);
+}
+
 function checkHeader(file: ModelFile): string | null {
   if (file.classSlugs.length !== file.classNames.length) return 'số tên không dấu khác số lớp';
   if (hasDuplicates(file.classNames) || hasDuplicates(file.classSlugs)) return 'có hai lớp trùng tên';
@@ -228,6 +277,6 @@ export function parseModelFile(input: unknown): ParseModelResult {
     return { ok: false, error: `Tệp mô hình bị hỏng (${issue ? `${issue.path.join('.') || 'gốc'}: ${issue.message}` : 'không rõ'})` };
   }
   const file = parsed.data;
-  const problem = checkHeader(file) ?? (file.kind === 'text' ? checkText(file) : checkTabular(file));
+  const problem = checkHeader(file) ?? checkBody(file);
   return problem ? { ok: false, error: `Tệp mô hình bị hỏng: ${problem}` } : { ok: true, model: file };
 }

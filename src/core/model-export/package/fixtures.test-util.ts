@@ -9,9 +9,12 @@ import { prepareData, type PreparedData, type PrepareOptions } from '@/core/tabu
 import { DEFAULT_MODEL_SETTINGS, trainTabular } from '@/core/tabular/models';
 import { prepareText, trainText, type TextData, type TextModelKind } from '@/core/text/text-model';
 import type { TabularModelKind } from '@/storage/schemas/tabular';
-import { exportTabularModel, exportTextModel } from '../export-model';
+import { audioFeatures, fitClip } from '@/core/audio/features';
+import { SOUND_KINDS, soundDataset } from '@/core/audio/synthetic-sounds';
+import { prepareVectors, trainVectorModel, type TrainedVectorModel, type VectorData, type VectorModelKind } from '@/core/ml/vector-classifier';
+import { exportAudioModel, exportTabularModel, exportTextModel } from '../export-model';
 import type { TabularInput } from '../predict';
-import type { TabularModelFile, TextModelFile } from '../schema';
+import type { AudioModelFile, TabularModelFile, TextModelFile } from '../schema';
 
 export const META = { project: 'Phân loại thử', appVersion: '0.1.0', createdAt: '2026-12-13T00:00:00.000Z' };
 
@@ -52,3 +55,13 @@ export function tabularModel(kind: TabularModelKind, which: 'iris' | 'penguins' 
 }
 
 export const ALL_TABULAR_KINDS: readonly TabularModelKind[] = ['tree', 'logistic', 'knn', 'linear', 'knn-regression'];
+
+/** Mô hình âm thanh trên bộ tiếng tổng hợp có sẵn (chuông, còi, trống). */
+export function audioModel(kind: VectorModelKind): { file: AudioModelFile; data: VectorData; trained: TrainedVectorModel; signals: Float32Array[] } {
+  const sounds = soundDataset(1);
+  const examples = sounds.map((s, i) => ({ id: `c${i}`, label: SOUND_KINDS.indexOf(s.kind), features: audioFeatures(fitClip(s.signal)) }));
+  const r = prepareVectors(examples, ['Chuông', 'Còi', 'Trống'], { testRatio: 0.25, seed: 4 });
+  if (!r.ok) throw new Error(r.error.code);
+  const trained = trainVectorModel(r.data, { kind, c: 1, k: 3 });
+  return { file: exportAudioModel(r.data, trained, META), data: r.data, trained, signals: sounds.map((s) => s.signal) };
+}

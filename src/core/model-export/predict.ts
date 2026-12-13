@@ -3,6 +3,7 @@
  * hồi quy logistic, cây, k-NN), nên kết quả trùng khớp với Studio. Thư viện lup-runtime.js được dựng từ tệp này.
  */
 import { knnClassify, knnRegress } from '@/core/algorithms/knn';
+import { audioFeatures, fitClip } from '@/core/audio/features';
 import { predictLinear } from '@/core/algorithms/linear-regression';
 import { predictLogisticProba, type LogisticModel } from '@/core/algorithms/logistic-regression';
 import { predictTree } from '@/core/algorithms/decision-tree';
@@ -10,7 +11,7 @@ import { isMissing, parseNumber } from '@/core/tabular/columns';
 import { encodeCells } from '@/core/tabular/prepare';
 import { predictNaiveBayesProba } from '@/core/text/naive-bayes';
 import { termsOf, tfidfVector } from '@/core/text/vectorize';
-import type { ModelFile, TabularModelFile, TextModelFile } from './schema';
+import type { AudioModelFile, ModelFile, TabularModelFile, TextModelFile } from './schema';
 
 export interface ClassPrediction {
   /** Tên lớp, ví dụ "Tay trái". */
@@ -122,5 +123,43 @@ export function createTabularPredictor(file: TabularModelFile): TabularPredictor
           return valueResult(knnRegress(model.points, model.targets, encoded.scaled, model.k).value);
       }
     },
+  };
+}
+
+export interface AudioPredictor {
+  readonly file: AudioModelFile;
+  /** Âm thanh một kênh, 16 kHz, giá trị −1…1 (dài ngắn tùy ý): tự lấy đúng 1 giây như Studio. */
+  predict(samples: ArrayLike<number>): ClassPrediction;
+  /** 160 con số (dB) đã tính sẵn: [đoạn thời gian][dải mel]. */
+  predictFeatures(features: ArrayLike<number>): ClassPrediction;
+}
+
+function toSamples(samples: ArrayLike<number>): Float32Array {
+  if (samples === null || typeof samples !== 'object' || typeof samples.length !== 'number' || samples.length === 0) {
+    throw new TypeError('Cần một đoạn âm thanh: mảng số (một kênh, 16 kHz, giá trị từ −1 đến 1)');
+  }
+  const out = Float32Array.from(samples);
+  if (!out.every(Number.isFinite)) throw new RangeError('Đoạn âm thanh có giá trị không phải số');
+  return out;
+}
+
+export function createAudioPredictor(file: AudioModelFile): AudioPredictor {
+  const k = file.classNames.length;
+  const predictFeatures = (features: ArrayLike<number>): ClassPrediction => {
+    const raw = Array.from(features, Number);
+    if (raw.length !== file.mean.length || !raw.every(Number.isFinite)) throw new RangeError(`Cần đúng ${file.mean.length} con số đặc trưng`);
+    const model = file.model;
+    if (model.type === 'logistic') {
+      const scaled = raw.map((v, j) => (v - (file.mean[j] as number)) / (file.std[j] as number));
+      return classResult(file, predictLogisticProba(toLogistic(model, k), scaled));
+    }
+    // k-NN so khoảng cách trên dB gốc, giống Studio
+    const r = knnClassify(model.points, model.targets, k, raw, model.k);
+    return classResult(file, r.votes.map((v) => v / r.neighbors.length), r.label);
+  };
+  return {
+    file,
+    predictFeatures,
+    predict: (samples) => predictFeatures(audioFeatures(fitClip(toSamples(samples)))),
   };
 }

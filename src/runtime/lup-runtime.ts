@@ -5,8 +5,10 @@
  *   const model = LUP.load(window.LUP_MODEL);       // hoặc LUP.load(chuỗi JSON đọc từ lup-model.json)
  *   model.predict('Món này ngon quá');               // mô hình văn bản
  *   model.predict({ 'Chiều cao': 150, 'Cân nặng': 45 }); // mô hình bảng số
+ *   model.predict(amThanh16kHz);                     // mô hình âm thanh (Float32Array, một kênh, 16 kHz)
  */
 import {
+  createAudioPredictor,
   createTabularPredictor,
   createTextPredictor,
   type Prediction,
@@ -25,9 +27,11 @@ export interface LupModel {
   readonly task: ModelFile['task'];
   readonly classNames: readonly string[];
   readonly classSlugs: readonly string[];
-  /** Bảng số: tên các cột cần nhập. Văn bản: rỗng. */
+  /** Bảng số: tên các cột cần nhập. Văn bản, âm thanh: rỗng. */
   readonly inputs: readonly string[];
-  predict(input: string | TabularInput): Prediction;
+  predict(input: string | TabularInput | ArrayLike<number>): Prediction;
+  /** Chỉ mô hình âm thanh: dự đoán từ 160 con số đặc trưng đã tính sẵn. */
+  predictFeatures?: (features: ArrayLike<number>) => Prediction;
 }
 
 function toObject(source: unknown): unknown {
@@ -48,6 +52,10 @@ export function load(source: unknown): LupModel {
   if (file.kind === 'text') {
     const predictor = createTextPredictor(file);
     return { ...base, inputs: [], predict: (input) => predictor.predict(input as string) };
+  }
+  if (file.kind === 'audio') {
+    const predictor = createAudioPredictor(file);
+    return { ...base, inputs: [], predict: (input) => predictor.predict(input as ArrayLike<number>), predictFeatures: predictor.predictFeatures };
   }
   const predictor = createTabularPredictor(file);
   return { ...base, inputs: file.columns.map((c) => c.name), predict: (input) => predictor.predict(input as TabularInput) };
