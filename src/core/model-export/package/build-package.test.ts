@@ -1,0 +1,77 @@
+import { readZip } from '@/core/project-file/zip';
+import { EMPTY_MODEL_CARD } from '@/storage/schemas/model-card';
+import { parseModelFile } from '../schema';
+import { buildModelPackage, packageFileName, packageFiles } from './build-package';
+import { tabularModel, textModel } from './fixtures.test-util';
+
+const RUNTIME = '/* lup-runtime */';
+const CARD = { ...EMPTY_MODEL_CARD, authors: 'Nhóm 3', purpose: 'Phân loại câu theo chủ đề', limitations: 'Câu quá ngắn' };
+
+describe('packageFiles', () => {
+  test('gói văn bản: đủ tệp, mô hình đọc lại được, model-data.js là JavaScript gán LUP_MODEL', () => {
+    const { file } = textModel('naive-bayes');
+    const files = packageFiles({ file, runtime: RUNTIME, modelCard: null });
+    expect(Object.keys(files).sort()).toEqual(
+      ['NOTICE.txt', 'README.md', 'examples/predict.js', 'examples/predict.py', 'index.html', 'lup-model.json', 'lup-runtime.js', 'model-data.js'].sort(),
+    );
+    expect(parseModelFile(JSON.parse(files['lup-model.json']!)).ok).toBe(true);
+    expect(files['lup-runtime.js']).toBe(RUNTIME);
+    const sandbox: { LUP_MODEL?: unknown } = {};
+    new Function('window', `${files['model-data.js']!}\nwindow.LUP_MODEL = LUP_MODEL;`)(sandbox);
+    expect(sandbox.LUP_MODEL).toEqual(file);
+  });
+
+  test('trang index.html không chứa chữ nào lấy từ mô hình (dựng bằng textContent khi chạy)', () => {
+    const { file } = tabularModel('tree');
+    const html = packageFiles({ file, runtime: RUNTIME, modelCard: null })['index.html']!;
+    expect(html).toContain('<script src="lup-runtime.js"></script>');
+    expect(html).toContain('<script src="model-data.js"></script>');
+    expect(html).not.toContain('innerHTML');
+    expect(html).not.toContain(file.classNames[0]);
+  });
+
+  test('cây quyết định kèm mã if/else JS và Python; thẻ mô hình thành model-card.md', () => {
+    const { file } = tabularModel('tree');
+    const files = packageFiles({ file, runtime: RUNTIME, modelCard: CARD });
+    expect(files['examples/tree.js']).toContain('function du_doan(x)');
+    expect(files['examples/tree.js']).toContain('module.exports = { du_doan };');
+    expect(files['examples/tree.py']).toContain('def du_doan(x):');
+    expect(files['model-card.md']).toContain('Phân loại câu theo chủ đề');
+    expect(files['model-card.md']).toContain('_(chưa điền)_');
+    expect(files['README.md']).toContain('Người làm: Nhóm 3');
+  });
+
+  test('README: lớp và tên không dấu, kết quả, lời gọi mẫu, cảnh báo quyền riêng tư của k-NN', () => {
+    const knn = tabularModel('knn');
+    const readme = packageFiles({ file: knn.file, runtime: RUNTIME, modelCard: null })['README.md']!;
+    expect(readme).toContain(`${knn.file.classNames[0]} (\`${knn.file.classSlugs[0]}\`)`);
+    expect(readme).toMatch(/Độ chính xác: \d+ % trên tập Huấn luyện, \d+ % trên tập Kiểm tra/);
+    expect(readme).toContain('chứa toàn bộ các dòng dữ liệu Huấn luyện');
+    expect(readme).toContain('model.predict({"Dài cánh (mm)": ');
+    expect(readme).toContain('Thẻ mô hình chưa được điền');
+
+    const linear = packageFiles({ file: tabularModel('linear').file, runtime: RUNTIME, modelCard: null })['README.md']!;
+    expect(linear).toContain('R² (1 = dự đoán hoàn hảo)');
+    expect(linear).toContain('không chứa dòng dữ liệu gốc');
+
+    const text = packageFiles({ file: textModel('logistic').file, runtime: RUNTIME, modelCard: null })['README.md']!;
+    expect(text).toContain('model.predict("Câu cần phân loại")');
+    expect(text).toContain('bộ từ vựng được lấy từ các câu Huấn luyện');
+  });
+});
+
+describe('buildModelPackage', () => {
+  test('tệp zip mở lại được và giữ nguyên nội dung', () => {
+    const { file } = textModel('logistic');
+    const zip = buildModelPackage({ file, runtime: RUNTIME, modelCard: CARD });
+    const entries = readZip(zip, { maxArchiveBytes: 50e6, maxEntries: 50, maxTotalBytes: 50e6 }, () => 50e6);
+    const decoder = new TextDecoder();
+    expect(decoder.decode(entries.get('lup-runtime.js'))).toBe(RUNTIME);
+    expect(JSON.parse(decoder.decode(entries.get('lup-model.json')))).toEqual(file);
+    expect(entries.has('model-card.md')).toBe(true);
+  });
+
+  test('tên tệp tải về không dấu', () => {
+    expect(packageFileName('Phân loại câu!')).toBe('phan-loai-cau-mo-hinh.zip');
+  });
+});

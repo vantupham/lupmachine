@@ -1,0 +1,153 @@
+/** README.md tiếng Việt đặt trong gói mô hình: mô hình gồm những gì, dùng thế nào, giới hạn ra sao. */
+import { MODEL_CARD_TEXT_FIELDS, type ModelCardFields } from '@/storage/schemas/model-card';
+import { containsTrainingData } from '../export-model';
+import { encodedWidth, type ModelFile } from '../schema';
+
+const MODEL_NAMES: Readonly<Record<ModelFile['model']['type'], string>> = {
+  'naive-bayes': 'Naive Bayes (đếm từ)',
+  logistic: 'hồi quy logistic',
+  tree: 'cây quyết định',
+  knn: 'k láng giềng gần nhất (k-NN)',
+  linear: 'hồi quy tuyến tính',
+  'knn-regression': 'k-NN hồi quy',
+};
+
+const CARD_TITLES: Readonly<Record<(typeof MODEL_CARD_TEXT_FIELDS)[number], string>> = {
+  purpose: 'Mô hình dùng để làm gì',
+  data: 'Dữ liệu từ đâu',
+  performance: 'Làm tốt đến đâu',
+  limitations: 'Khi nào dễ sai',
+  misuse: 'Không nên dùng để làm gì',
+};
+
+function percent(v: number): string {
+  return `${Math.round(v * 100)} %`;
+}
+
+function metricLine(file: ModelFile): string {
+  const { metric, train, test } = file.metrics;
+  if (metric === 'accuracy') {
+    return `Độ chính xác: ${train === null ? '—' : percent(train)} trên tập Huấn luyện, ${test === null ? '—' : percent(test)} trên tập Kiểm tra.`;
+  }
+  const r2 = (v: number | null) => (v === null ? '—' : v.toFixed(2).replace('.', ','));
+  return `R² (1 = dự đoán hoàn hảo): ${r2(train)} trên tập Huấn luyện, ${r2(test)} trên tập Kiểm tra.`;
+}
+
+/** Mô hình gồm những con số nào — giải thích ngắn cho học sinh. */
+function contents(file: ModelFile): string[] {
+  const m = file.model;
+  if (file.kind === 'text') {
+    const words = `${file.vocabulary.length.toLocaleString('vi')} từ / cụm từ`;
+    return m.type === 'naive-bayes'
+      ? [`- Bộ từ vựng ${words} lấy từ các câu Huấn luyện.`, '- Với mỗi lớp: log xác suất ban đầu của lớp, và log xác suất gặp từng từ trong lớp đó.', '- Dự đoán = cộng log xác suất các từ trong câu, rồi đổi thành phần trăm (softmax).']
+      : [`- Bộ từ vựng ${words} và độ hiếm (idf) của từng từ.`, '- Một trọng số cho mỗi từ (và mỗi lớp): từ có trọng số dương đẩy câu về lớp đó.', '- Dự đoán = biến câu thành vector TF-IDF, nhân với trọng số, cộng hệ số tự do, rồi đổi thành phần trăm.'];
+  }
+  const cols = `${file.columns.length} cột đầu vào (${encodedWidth(file.columns)} con số sau khi mã hóa)`;
+  const shared = `- Cách biến dữ liệu thành số: ${cols}. Cột số được chuẩn hóa bằng trung bình và độ lệch chuẩn của tập Huấn luyện; cột chữ thành các cột 0/1.`;
+  switch (m.type) {
+    case 'tree':
+      return [shared, `- ${m.nodes.length} nút của cây: mỗi nút hỏi "cột này ≤ ngưỡng?"; nút lá cho biết số mẫu mỗi lớp. Xem thêm \`examples/tree.js\` và \`examples/tree.py\`.`];
+    case 'logistic':
+      return [shared, '- Một trọng số cho mỗi cột (và mỗi lớp) cùng hệ số tự do.'];
+    case 'linear':
+      return [shared, '- Công thức y = a₁·x₁ + a₂·x₂ + … + b với các hệ số a và b đã học (tính trên giá trị gốc).'];
+    case 'knn':
+    case 'knn-regression':
+      return [shared, `- k = ${m.k} và TOÀN BỘ ${m.points.length} dòng của tập Huấn luyện (đã mã hóa): k-NN "học" bằng cách nhớ dữ liệu.`];
+    default:
+      return [];
+  }
+}
+
+/** Lời gọi mẫu viết được giống hệt nhau trong JavaScript và Python (khóa, chuỗi đặt trong ngoặc kép kiểu JSON). */
+function predictCall(file: ModelFile): string {
+  if (file.kind === 'text') return 'model.predict("Câu cần phân loại")';
+  const fields = file.columns.map((c) => `${JSON.stringify(c.name)}: ${c.kind === 'numeric' ? String(Number(c.mean.toFixed(2))) : JSON.stringify(c.categories[0])}`);
+  return `model.predict({${fields.join(', ')}})`;
+}
+
+function modelCardSection(card: ModelCardFields | null): string[] {
+  const answered = MODEL_CARD_TEXT_FIELDS.filter((f) => card && card[f].trim() !== '');
+  if (!card || answered.length === 0) return ['## Thẻ mô hình', '', 'Thẻ mô hình chưa được điền. Quay lại LUP Machine để ghi mô hình dùng làm gì, dữ liệu từ đâu, khi nào dễ sai.'];
+  return ['## Thẻ mô hình', '', ...(card.authors.trim() ? [`Người làm: ${card.authors.trim()}`, ''] : []), 'Xem đầy đủ trong `model-card.md`.'];
+}
+
+export function modelCardMarkdown(project: string, card: ModelCardFields): string {
+  const lines = [`# Thẻ mô hình — ${project}`, ''];
+  if (card.authors.trim()) lines.push(`**Người làm:** ${card.authors.trim()}`, '');
+  for (const field of MODEL_CARD_TEXT_FIELDS) {
+    lines.push(`## ${CARD_TITLES[field]}`, '', card[field].trim() || '_(chưa điền)_', '');
+  }
+  return lines.join('\n');
+}
+
+export function readmeMarkdown(file: ModelFile, card: ModelCardFields | null): string {
+  const task = file.kind === 'text' ? 'phân loại câu' : file.task === 'classification' ? `phân loại "${file.target}"` : `dự đoán số "${file.target}"`;
+  const classes = file.classNames.length > 0 ? [`- **Các lớp:** ${file.classNames.map((c, i) => `${c} (\`${file.classSlugs[i]}\`)`).join(', ')}`] : [];
+  const privacy = containsTrainingData(file)
+    ? '**Lưu ý quyền riêng tư:** mô hình k-NN chứa toàn bộ các dòng dữ liệu Huấn luyện (đã mã hóa). Chỉ chia sẻ gói này nếu dữ liệu đó được phép công khai.'
+    : file.kind === 'text'
+      ? '**Lưu ý quyền riêng tư:** gói không chứa câu gốc, nhưng bộ từ vựng được lấy từ các câu Huấn luyện.'
+      : '**Quyền riêng tư:** gói chỉ chứa các tham số của mô hình, không chứa dòng dữ liệu gốc nào.';
+  return [
+    `# ${file.project} — mô hình xuất từ LUP Machine`,
+    '',
+    `- **Bài toán:** ${task}`,
+    `- **Mô hình:** ${MODEL_NAMES[file.model.type]}`,
+    ...classes,
+    `- **Kết quả lúc xuất:** ${metricLine(file)}`,
+    `- **Xuất lúc:** ${file.createdAt} từ LUP Machine ${file.appVersion}`,
+    '',
+    '## Các tệp trong gói',
+    '',
+    '| Tệp | Dùng để |',
+    '|---|---|',
+    '| `index.html` | Bấm đúp để mở và thử mô hình ngay (không cần mạng) |',
+    '| `lup-model.json` | Toàn bộ con số của mô hình (định dạng lup-model, phiên bản 1) |',
+    '| `lup-runtime.js` | Thư viện JavaScript chạy mô hình (không phụ thuộc gì) |',
+    '| `model-data.js` | Mô hình dưới dạng tệp JavaScript, để `index.html` mở được trực tiếp từ máy |',
+    '| `examples/` | Mã mẫu JavaScript và Python |',
+    '',
+    '## Mô hình gồm những gì',
+    '',
+    ...contents(file),
+    '',
+    '## Dùng trong trang web của em',
+    '',
+    '```html',
+    '<script src="lup-runtime.js"></script>',
+    '<script src="model-data.js"></script>',
+    '<script>',
+    '  const model = LUP.load(LUP_MODEL);',
+    `  const ketQua = ${predictCall(file)};`,
+    "  console.log(ketQua.label ?? ketQua.value); // ketQua.slug là tên không dấu",
+    '</script>',
+    '```',
+    '',
+    'Với Node.js: `node examples/predict.js` (xem chú thích trong tệp).',
+    '',
+    '## Dùng bằng Python',
+    '',
+    'Chép `examples/predict.py` ra cạnh `lup-model.json`, rồi chạy `python predict.py`. Không cần cài thêm thư viện nào. Trong chương trình riêng:',
+    '',
+    '```python',
+    'from predict import load_model',
+    'model = load_model("lup-model.json")',
+    `print(${predictCall(file)})`,
+    '```',
+    '',
+    '## Giới hạn',
+    '',
+    '- Mô hình chỉ đáng tin với dữ liệu **giống** dữ liệu lúc huấn luyện. Dữ liệu khác hẳn (từ lạ, giá trị ngoài khoảng) có thể cho kết quả sai mà vẫn rất "tự tin".',
+    '- Phần trăm là mức tự tin của mô hình, không phải xác suất đúng thật.',
+    '',
+    privacy,
+    '',
+    ...modelCardSection(card),
+    '',
+    '## Giấy phép',
+    '',
+    '`lup-runtime.js` và `examples/` theo giấy phép MIT của LUP Machine (https://github.com/vantupham/lupmachine). Xem `NOTICE.txt`.',
+    '',
+  ].join('\n');
+}

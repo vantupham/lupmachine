@@ -1,0 +1,62 @@
+/**
+ * Kiểm thử CHÍNH bản lup-runtime.js được đặt vào gói (đóng gói bởi build/runtime-bundle.ts),
+ * nạp như Node.js nạp tệp CommonJS: dự đoán phải trùng khớp hàm dự đoán của LUP.
+ */
+import runtimeSource from 'virtual:lup-runtime';
+import { createTabularPredictor, createTextPredictor, type Prediction } from '../predict';
+import { ALL_TABULAR_KINDS, tabularModel, textModel } from './fixtures.test-util';
+
+interface RuntimeModel {
+  readonly kind: string;
+  readonly inputs: readonly string[];
+  predict(input: unknown): Prediction;
+}
+interface Runtime {
+  readonly version: string;
+  load(source: unknown): RuntimeModel;
+}
+
+function loadRuntime(): Runtime {
+  const module = { exports: {} as Record<string, unknown> };
+  new Function('module', 'exports', runtimeSource)(module, module.exports);
+  return module.exports as unknown as Runtime;
+}
+
+const LUP = loadRuntime();
+
+describe('lup-runtime.js (bản đóng gói)', () => {
+  test('là một tệp UMD nhỏ, không tải gì từ bên ngoài', () => {
+    expect(LUP.version).toBe('1');
+    expect(runtimeSource.length).toBeLessThan(200_000);
+    expect(runtimeSource).not.toMatch(/\bimport\s*\(|\bfetch\(|XMLHttpRequest/);
+    expect(runtimeSource).toContain('LUP');
+  });
+
+  test.each(['naive-bayes', 'logistic'] as const)('văn bản %s: trùng khớp từ chuỗi JSON lẫn đối tượng', (kind) => {
+    const { file, inputs } = textModel(kind, 'canteen');
+    const fromString = LUP.load(JSON.stringify(file));
+    const fromObject = LUP.load(file);
+    const reference = createTextPredictor(file);
+    for (const text of inputs) {
+      const expected = reference.predict(text);
+      expect(fromString.predict(text)).toEqual(expected);
+      expect(fromObject.predict(text)).toEqual(expected);
+    }
+    expect(fromString.inputs).toEqual([]);
+  });
+
+  test.each(ALL_TABULAR_KINDS)('bảng số %s: trùng khớp trên mọi dòng', (kind) => {
+    const { file, inputs } = tabularModel(kind);
+    const model = LUP.load(JSON.stringify(file));
+    const reference = createTabularPredictor(file);
+    for (const row of inputs) expect(model.predict(row)).toEqual(reference.predict(row));
+    expect(model.inputs).toEqual(file.columns.map((c) => c.name));
+  });
+
+  test('báo lỗi tiếng Việt khi tệp hỏng', () => {
+    expect(() => LUP.load('{không phải json')).toThrow('không phải JSON hợp lệ');
+    expect(() => LUP.load({ format: 'khác' })).toThrow('không phải tệp mô hình LUP Machine');
+    const { file } = tabularModel('tree');
+    expect(() => LUP.load({ ...file, columns: [] })).toThrow('Tệp mô hình bị hỏng');
+  });
+});

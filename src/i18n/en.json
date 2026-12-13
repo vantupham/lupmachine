@@ -1768,6 +1768,20 @@
       "textDescription": "A notebook that rebuilds the vocabulary and model with scikit-learn on the same sentences and compares the results.",
       "audioDescription": "A notebook with 160 feature numbers per clip (no original audio) that rebuilds the model with scikit-learn and compares results.",
       "poseDescription": "A notebook with normalised joint coordinates (no images) that rebuilds the model with scikit-learn and compares results."
+    },
+    "model": {
+      "title": "Take the model with you: model package (.zip)",
+      "description": "The package holds every number of the model and runs on your own web page, in Python, or sends results to a board.",
+      "itemPage": "index.html: double-click to try the model right away, offline.",
+      "itemCode": "The lup-runtime.js library plus JavaScript and Python (predict.py) examples.",
+      "itemReadme": "README.md explains what the model contains and how to use it.",
+      "cardReminder": "The model card is incomplete. People who get the package will not know what the model is for or when it fails.",
+      "cardLink": "Fill in the model card",
+      "trainingDataConfirm": "A k-NN model contains every training row (encoded). I confirm this data may be shared.",
+      "download": "Download model package (.zip)",
+      "done": "Model package created ({{size}} kB). Check your Downloads folder.",
+      "error": "Could not create the model package: {{message}}",
+      "privacy": "The package is built on this device and sent to no server. It contains no original images, audio or sentences."
     }
   },
   "text": {
