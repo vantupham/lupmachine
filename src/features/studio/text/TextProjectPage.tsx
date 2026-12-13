@@ -12,6 +12,7 @@ import { prepareText } from '@/core/text/text-model';
 import { checkTextQuality } from '@/core/text/text-quality';
 import { ColabExportPanel } from '@/features/export/ColabExportPanel';
 import { ModelExportPanel } from '@/features/export/ModelExportPanel';
+import { LUP_MODEL_ITEM_KEYS, lupModelZip } from '@/features/export/lup-model-zip';
 import { isTextConfig } from '@/storage/repositories/table-repository';
 import type { TextConfig } from '@/storage/schemas/text';
 import { getErrorMessage } from '@/ui/error-message';
@@ -201,7 +202,8 @@ export function TextProjectPage({ projectId }: { readonly projectId: string }) {
                   projectId={projectId}
                   projectName={state.project.name}
                   includesTrainingData={false}
-                  build={async (meta) => (await import('@/core/model-export/export-model')).exportTextModel(data, current, meta)}
+                  itemKeys={LUP_MODEL_ITEM_KEYS}
+                  buildZip={lupModelZip(async (meta) => (await import('@/core/model-export/export-model')).exportTextModel(data, current, meta))}
                 />
                 <ColabExportPanel
                   projectName={state.project.name}

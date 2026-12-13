@@ -1,7 +1,8 @@
 import { readZip } from '@/core/project-file/zip';
 import { EMPTY_MODEL_CARD } from '@/storage/schemas/model-card';
 import { parseModelFile } from '../schema';
-import { buildModelPackage, packageFileName, packageFiles } from './build-package';
+import { packageFileName } from '../package-name';
+import { buildModelPackage, packageFiles } from './build-package';
 import { tabularModel, textModel } from './fixtures.test-util';
 
 const RUNTIME = '/* lup-runtime */';

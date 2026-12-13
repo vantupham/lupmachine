@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thử mô hình ảnh bằng thư viện Teachable Machine</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    #ket-qua div { display: flex; gap: .5rem; align-items: center; margin: .25rem 0; }
+    #ket-qua span { min-width: 8rem; }
+    #ket-qua meter { flex: 1; }
+    .loi { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Thử mô hình ảnh</h1>
+  <p>Trang này dùng thư viện <code>@teachablemachine/image</code> (tải từ Internet) để chạy mô hình trong thư mục <code>tfjs/</code>.
+     Cần mở qua máy chủ web (xem README.md), không mở trực tiếp bằng cách bấm đúp.</p>
+  <button type="button" id="bat-dau">Bật camera</button>
+  <div id="camera"></div>
+  <div id="ket-qua" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+  <script>
+    // Đường dẫn tới thư mục mô hình. Nếu đã đưa lên GitHub Pages, thay bằng link của em, ví dụ
+    // "https://ten-tai-khoan.github.io/ten-kho/" (nhớ dấu "/" ở cuối).
+    const MODEL_URL = '../tfjs/';
+    const output = document.getElementById('ket-qua');
+
+    function showError(message) {
+      const p = document.createElement('p');
+      p.className = 'loi';
+      p.textContent = message;
+      output.replaceChildren(p);
+    }
+
+    function render(predictions) {
+      output.replaceChildren(...predictions.map(function (p) {
+        const row = document.createElement('div');
+        const name = document.createElement('span');
+        name.textContent = p.className + ': ' + Math.round(p.probability * 100) + ' %';
+        const bar = document.createElement('meter');
+        bar.min = 0; bar.max = 1; bar.value = p.probability;
+        row.append(name, bar);
+        return row;
+      }));
+    }
+
+    async function start() {
+      document.getElementById('bat-dau').disabled = true;
+      try {
+        const model = await tmImage.load(MODEL_URL + 'model.json', MODEL_URL + 'metadata.json');
+        const webcam = new tmImage.Webcam(224, 224, true); // true = lật ngang như gương
+        await webcam.setup();
+        await webcam.play();
+        document.getElementById('camera').append(webcam.canvas);
+        async function loop() {
+          webcam.update();
+          render(await model.predict(webcam.canvas));
+          requestAnimationFrame(loop);
+        }
+        loop();
+      } catch (error) {
+        showError('Không chạy được: ' + (error && error.message ? error.message : error) + '. Kiểm tra đã mở trang qua máy chủ web và cho phép dùng camera chưa.');
+        document.getElementById('bat-dau').disabled = false;
+      }
+    }
+
+    document.getElementById('bat-dau').addEventListener('click', start);
+  </script>
+</body>
+</html>

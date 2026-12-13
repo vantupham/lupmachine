@@ -373,7 +373,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
       </div>
       <DeepCheckPanel classes={classes} samples={samples} />
 
-      <ModelLab projectName={projectName} classes={classes} samples={samples} improve={improve} />
+      <ModelLab projectId={projectId} projectName={projectName} classes={classes} samples={samples} improve={improve} />
       </StepDetails>
 
       {inspecting && (
