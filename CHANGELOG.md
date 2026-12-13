@@ -4,6 +4,11 @@
 
 ## [Chưa phát hành]
 
+### Thêm (học liệu: mang mô hình ra ngoài)
+
+- Từ điển thuật ngữ có nhóm mới **Dùng mô hình**: suy luận, gói mô hình, cổng Serial, kèm liên kết tới Studio và trang Chạy mô hình.
+- Câu hỏi thường gặp thêm hai mục: cách tải mô hình ra ngoài và cách nối mô hình với micro:bit, Yolo:Bit, Arduino.
+
 ### Thêm (trang "Chạy mô hình")
 
 - Trang mới **Chạy mô hình** (`/chay-mo-hinh`, có liên kết ở chân trang và trong khung "Mang mô hình ra ngoài"): mở gói `.zip` đã tải từ LUP Machine (hoặc riêng `lup-model.json`) để thử ngay bằng ô nhập, micro, camera hay ảnh, với đúng cách xử lý của Studio, cho cả 5 loại dự án.

@@ -4,8 +4,9 @@ import type { PlaygroundAlgo } from '../features/playground/catalog';
 export type InternalLinkTarget =
   | { readonly kind: 'algo'; readonly algo: PlaygroundAlgo }
   | { readonly kind: 'lesson'; readonly lessonId: string }
-  | { readonly kind: 'studio' };
+  | { readonly kind: 'studio' }
+  | { readonly kind: 'runner' };
 
 export function internalLinkKey(target: InternalLinkTarget): string {
-  return target.kind === 'algo' ? target.algo : target.kind === 'lesson' ? target.lessonId : 'studio';
+  return target.kind === 'algo' ? target.algo : target.kind === 'lesson' ? target.lessonId : target.kind;
 }

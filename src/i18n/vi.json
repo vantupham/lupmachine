@@ -3849,6 +3849,24 @@
         "name": "Ngưỡng tin cậy",
         "def": "Mức chắc chắn tối thiểu để máy dám trả lời.",
         "example": "Chỉ giơ tay khi chắc từ 80% trở lên."
+      },
+      "inference": {
+        "match": "suy luận",
+        "name": "Suy luận",
+        "def": "Dùng mô hình đã học để đoán dữ liệu mới. Không học thêm gì, chỉ tính ra kết quả.",
+        "example": "Huấn luyện là học bài; suy luận là làm bài kiểm tra."
+      },
+      "modelPackage": {
+        "match": "gói mô hình",
+        "name": "Gói mô hình (xuất mô hình)",
+        "def": "Tệp .zip chứa mọi con số của mô hình, kèm trang thử và mã mẫu, để dùng mô hình ngoài LUP Machine.",
+        "example": "Như đóng gói bộ não đã học để mang sang máy khác, trang web khác hay bo mạch."
+      },
+      "serial": {
+        "match": "cổng Serial|Serial",
+        "name": "Cổng Serial",
+        "def": "Đường gửi chữ từng dòng qua cáp USB giữa máy tính và bo mạch như micro:bit, Arduino.",
+        "example": "Trang gửi \"tay_trai\", micro:bit nhận được thì hiện số 1."
       }
     }
   },
@@ -3931,7 +3949,8 @@
       "data": "Dữ liệu",
       "training": "Huấn luyện",
       "evaluation": "Đánh giá",
-      "algorithms": "Thuật toán và hình vẽ"
+      "algorithms": "Thuật toán và hình vẽ",
+      "using": "Dùng mô hình"
     },
     "seeAlso": "Gặp ở đâu",
     "allTerms": "Xem tất cả thuật ngữ"
@@ -3987,6 +4006,14 @@
       "feedback": {
         "q": "Báo lỗi hoặc góp ý ở đâu?",
         "a": "Trên GitHub của dự án (vantupham/lupmachine), hoặc nhắn cho LUP Machine trên mạng xã hội: @lupmachine."
+      },
+      "export": {
+        "q": "Dùng mô hình đã dạy ở ngoài LUP Machine được không?",
+        "a": "Được. Ở bước 6, bấm \"Tải gói mô hình (.zip)\". Trong gói có trang index.html bấm đúp là chạy (không cần mạng), thư viện JavaScript và mã mẫu; mô hình ảnh còn có thư mục tfjs/ dùng được với ml5.js và Scratch. Gói đã tải mở lại được ở trang Chạy mô hình. Gói không chứa ảnh, âm thanh hay câu gốc; riêng mô hình k-NN có chứa dữ liệu Huấn luyện đã đổi thành số nên phải xác nhận trước khi tải."
+      },
+      "hardware": {
+        "q": "Nối mô hình với micro:bit, Yolo:Bit hay Arduino thế nào?",
+        "a": "Nạp mã mẫu trong thư mục examples/ của gói vào mạch, cắm mạch vào máy tính bằng cáp USB, rồi bấm \"Kết nối mạch (Serial)\" trong index.html hoặc trang Chạy mô hình (Chrome hoặc Edge trên máy tính). Mỗi lần kết quả đổi, trang gửi một dòng tên lớp không dấu, ví dụ tay_trai, tốc độ 115200. Tệp HUONG-DAN-MACH.md trong gói ghi từng bước."
       }
     }
   },

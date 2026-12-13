@@ -5,7 +5,7 @@
  */
 import type { InternalLinkTarget } from '../../app/internal-link-target';
 
-export type GlossaryGroupId = 'data' | 'training' | 'evaluation' | 'algorithms';
+export type GlossaryGroupId = 'data' | 'training' | 'evaluation' | 'algorithms' | 'using';
 
 export interface GlossaryGroup {
   readonly id: GlossaryGroupId;
@@ -17,6 +17,7 @@ export const GLOSSARY_GROUPS: readonly GlossaryGroup[] = [
   { id: 'training', terms: ['epoch', 'loss', 'learningRate', 'batch', 'overfit', 'neuralNet', 'mobilenet', 'softmax', 'logit'] },
   { id: 'evaluation', terms: ['confusion', 'precision', 'recall', 'threshold', 'r2', 'rmse'] },
   { id: 'algorithms', terms: ['knn', 'cosine', 'pca', 'umap', 'tfidf', 'mel'] },
+  { id: 'using', terms: ['inference', 'modelPackage', 'serial'] },
 ];
 
 /** Neo trên trang /thuat-ngu (chữ thường, không dấu): /thuat-ngu/#qua-khop. */
@@ -46,9 +47,13 @@ export const TERM_ANCHORS: Readonly<Record<string, string>> = {
   umap: 'umap',
   tfidf: 'tf-idf',
   mel: 'anh-pho-mel',
+  inference: 'suy-luan',
+  modelPackage: 'goi-mo-hinh',
+  serial: 'cong-serial',
 };
 
 const STUDIO: InternalLinkTarget = { kind: 'studio' };
+const RUNNER: InternalLinkTarget = { kind: 'runner' };
 
 /** "Gặp ở đâu": các trang có dùng thuật ngữ. */
 export const TERM_LINKS: Readonly<Record<string, readonly InternalLinkTarget[]>> = {
@@ -77,6 +82,9 @@ export const TERM_LINKS: Readonly<Record<string, readonly InternalLinkTarget[]>>
   umap: [STUDIO],
   tfidf: [STUDIO],
   mel: [STUDIO],
+  inference: [STUDIO, RUNNER],
+  modelPackage: [STUDIO, RUNNER],
+  serial: [RUNNER],
 };
 
 export const glossaryTermIds = (): string[] => GLOSSARY_GROUPS.flatMap((g) => g.terms);

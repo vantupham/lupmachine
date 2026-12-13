@@ -3849,6 +3849,24 @@
         "name": "Confidence threshold",
         "def": "The minimum certainty before the machine answers.",
         "example": "Only raising your hand when at least 80% sure."
+      },
+      "inference": {
+        "match": "inference",
+        "name": "Inference",
+        "def": "Using a trained model to predict new data. Nothing is learned, the model only computes a result.",
+        "example": "Training is studying; inference is taking the test."
+      },
+      "modelPackage": {
+        "match": "model package",
+        "name": "Model package (model export)",
+        "def": "A .zip file with all the numbers of a model, plus a test page and sample code, to use the model outside LUP Machine.",
+        "example": "Like packing up the trained brain to take it to another computer, web page or board."
+      },
+      "serial": {
+        "match": "serial port|Serial",
+        "name": "Serial port",
+        "def": "A way to send text line by line over a USB cable between a computer and a board such as micro:bit or Arduino.",
+        "example": "The page sends \"tay_trai\"; the micro:bit receives it and shows the number 1."
       }
     }
   },
@@ -3931,7 +3949,8 @@
       "data": "Data",
       "training": "Training",
       "evaluation": "Evaluation",
-      "algorithms": "Algorithms and charts"
+      "algorithms": "Algorithms and charts",
+      "using": "Using a model"
     },
     "seeAlso": "Where you meet it",
     "allTerms": "See all terms"
@@ -3987,6 +4006,14 @@
       "feedback": {
         "q": "Where can I report a bug or give feedback?",
         "a": "On the project's GitHub (vantupham/lupmachine), or message LUP Machine on social media: @lupmachine."
+      },
+      "export": {
+        "q": "Can I use a trained model outside LUP Machine?",
+        "a": "Yes. In step 6, click \"Download model package (.zip)\". The package has an index.html page that runs with a double-click (no internet needed), a JavaScript library and sample code; image models also include a tfjs/ folder that works with ml5.js and Scratch. A downloaded package can be opened again on the Run a model page. Packages never contain the original photos, sounds or sentences; k-NN models do contain the Training data as numbers, so you must confirm before downloading."
+      },
+      "hardware": {
+        "q": "How do I connect a model to micro:bit, Yolo:Bit or Arduino?",
+        "a": "Load the sample code from the examples/ folder of the package onto the board, plug the board into the computer with a USB cable, then click \"Connect board (Serial)\" in index.html or on the Run a model page (Chrome or Edge on a computer). Each time the result changes, the page sends one line with the class name without accents, for example tay_trai, at 115200 baud. HUONG-DAN-MACH.md in the package explains each step."
       }
     }
   },
