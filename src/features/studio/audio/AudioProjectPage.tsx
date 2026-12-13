@@ -152,7 +152,7 @@ export function AudioProjectPage({ projectId }: { readonly projectId: string }) 
         </Step>
       )}
 
-      {data && <AudioModelLab projectName={state.project.name} lab={lab} data={data} trainSamples={trainSamples} />}
+      {data && <AudioModelLab projectId={projectId} projectName={state.project.name} lab={lab} data={data} trainSamples={trainSamples} />}
       </StepDetails>
     </div>
     </NotebookProvider>

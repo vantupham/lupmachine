@@ -86,7 +86,7 @@ describe('ModelExportPanel', () => {
     renderPanel({ card: FULL_CARD, build: () => tabularModel('knn').file, includesTrainingData: true });
     const button = screen.getByRole('button', { name: 'Tải gói mô hình (.zip)' });
     expect(button).toBeDisabled();
-    await userEvent.click(screen.getByRole('checkbox', { name: /chứa toàn bộ các dòng dữ liệu Huấn luyện/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /chứa toàn bộ dữ liệu Huấn luyện/ }));
     expect(button).toBeEnabled();
     await userEvent.click(button);
     await screen.findByRole('status');

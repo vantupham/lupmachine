@@ -3,13 +3,14 @@
  * nạp như Node.js nạp tệp CommonJS: dự đoán phải trùng khớp hàm dự đoán của LUP.
  */
 import runtimeSource from 'virtual:lup-runtime';
-import { createTabularPredictor, createTextPredictor, type Prediction } from '../predict';
-import { ALL_TABULAR_KINDS, tabularModel, textModel } from './fixtures.test-util';
+import { createAudioPredictor, createTabularPredictor, createTextPredictor, type Prediction } from '../predict';
+import { ALL_TABULAR_KINDS, audioModel, tabularModel, textModel } from './fixtures.test-util';
 
 interface RuntimeModel {
   readonly kind: string;
   readonly inputs: readonly string[];
   predict(input: unknown): Prediction;
+  predictFeatures?: (features: ArrayLike<number>) => Prediction;
 }
 interface Runtime {
   readonly version: string;
@@ -51,6 +52,16 @@ describe('lup-runtime.js (bản đóng gói)', () => {
     const reference = createTabularPredictor(file);
     for (const row of inputs) expect(model.predict(row)).toEqual(reference.predict(row));
     expect(model.inputs).toEqual(file.columns.map((c) => c.name));
+  });
+
+  test.each(['logistic', 'knn'] as const)('âm thanh %s: trùng khớp trên mọi đoạn, cả từ 160 con số đặc trưng', (kind) => {
+    const { file, signals } = audioModel(kind);
+    const model = LUP.load(JSON.stringify(file));
+    const reference = createAudioPredictor(file);
+    for (const signal of signals) expect(model.predict(signal)).toEqual(reference.predict(signal));
+    expect(model.kind).toBe('audio');
+    const features = Array.from({ length: 160 }, (_, i) => -40 + (i % 7));
+    expect(model.predictFeatures?.(features)).toEqual(reference.predictFeatures(features));
   });
 
   test('báo lỗi tiếng Việt khi tệp hỏng', () => {

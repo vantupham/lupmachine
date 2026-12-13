@@ -8,6 +8,8 @@ import { audioFeatures, fitClip } from '@/core/audio/features';
 import { audioNotebook } from '@/core/export/audio-notebook';
 import { formatPercent, RangeField, SelectField, Stat } from '@/features/playground/controls';
 import { ColabExportPanel } from '@/features/export/ColabExportPanel';
+import { ModelExportPanel } from '@/features/export/ModelExportPanel';
+import { AUDIO_MODEL_ITEM_KEYS, lupModelZip } from '@/features/export/lup-model-zip';
 import { colorFor } from '@/features/studio/image/lab/class-style';
 import { NEGATIVE, POSITIVE } from '@/features/studio/image/lab/step-visuals';
 import { ExactBadge } from '@/ui/ExactBadge';
@@ -27,6 +29,7 @@ import { StudioFindings } from '@/features/trials/StudioFindings';
 import { vectorFindingSamples } from '@/features/trials/finding-samples';
 
 interface AudioModelLabProps {
+  readonly projectId: string;
   readonly projectName: string;
   /** Mô hình dùng chung với khối "Dạy máy trong 3 bước". */
   readonly lab: VectorModel;
@@ -142,7 +145,7 @@ function TryClip({ trained, data, trainSamples }: { readonly trained: TrainedVec
   );
 }
 
-export function AudioModelLab({ projectName, lab, data, trainSamples }: AudioModelLabProps) {
+export function AudioModelLab({ projectId, projectName, lab, data, trainSamples }: AudioModelLabProps) {
   const { t } = useTranslation();
   const { settings, setSettings, trained, current, evaluation, key, trial } = lab;
   const cIndex = Math.max(0, C_LEVELS.findIndex((c) => c >= settings.c));
@@ -243,6 +246,14 @@ export function AudioModelLab({ projectName, lab, data, trainSamples }: AudioMod
           </Step>
           <Step n={6} id="audio-step-use" notebook="use" title={t('audio.steps.use')}>
             <TryClip key={key} trained={current} data={data} trainSamples={trainSamples} />
+            <ModelExportPanel
+              key={key}
+              projectId={projectId}
+              projectName={projectName}
+              includesTrainingData={current.kind === 'knn'}
+              itemKeys={AUDIO_MODEL_ITEM_KEYS}
+              buildZip={lupModelZip(async (meta) => (await import('@/core/model-export/export-model')).exportAudioModel(data, current, meta))}
+            />
             <ColabExportPanel
               projectName={projectName}
               descriptionKey="export.colab.audioDescription"

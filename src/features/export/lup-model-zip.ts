@@ -4,6 +4,7 @@ import type { ModelFile } from '@/core/model-export/schema';
 import type { ModelCardFields } from '@/storage/schemas/model-card';
 
 export const LUP_MODEL_ITEM_KEYS = ['export.model.itemPage', 'export.model.itemCode', 'export.model.itemReadme'] as const;
+export const AUDIO_MODEL_ITEM_KEYS = ['export.model.audioItemPage', 'export.model.audioItemRuntime', 'export.model.itemReadme'] as const;
 
 export function lupModelZip(build: (meta: ExportMeta) => ModelFile | Promise<ModelFile>) {
   return async (meta: ExportMeta, modelCard: ModelCardFields | null): Promise<Uint8Array> => {

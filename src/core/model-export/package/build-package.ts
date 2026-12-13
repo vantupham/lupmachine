@@ -9,6 +9,7 @@ import type { ModelFile } from '../schema';
 import { isTreeFile, treeToCode } from '../tree-code';
 import { modelCardMarkdown, readmeMarkdown } from './readme';
 import standaloneHtml from './standalone.html?raw';
+import standaloneAudioHtml from './standalone-audio.html?raw';
 import predictPy from './predict.py?raw';
 import predictJs from './predict-example.js?raw';
 
@@ -38,14 +39,16 @@ export function packageFiles(input: PackageInput): Record<string, string> {
   const files: Record<string, string> = {
     'README.md': readmeMarkdown(file, modelCard),
     'NOTICE.txt': NOTICE,
-    'index.html': standaloneHtml,
+    'index.html': file.kind === 'audio' ? standaloneAudioHtml : standaloneHtml,
     'lup-model.json': `${JSON.stringify(file, null, 1)}\n`,
     // JSON cũng là JavaScript hợp lệ: trang mở bằng file:// đọc mô hình qua thẻ <script> (fetch bị chặn).
     'model-data.js': `// Mô hình "${fileSlug(file.project)}" — cùng nội dung với lup-model.json\nvar LUP_MODEL = ${json};\n`,
     'lup-runtime.js': runtime,
-    'examples/predict.js': predictJs,
   };
-  if (file.kind === 'text' || file.kind === 'tabular') files['examples/predict.py'] = predictPy;
+  if (file.kind === 'text' || file.kind === 'tabular') {
+    files['examples/predict.js'] = predictJs;
+    files['examples/predict.py'] = predictPy;
+  }
   if (file.kind === 'tabular' && isTreeFile(file)) {
     files['examples/tree.js'] = `${treeToCode(file, 'js')}\nmodule.exports = { du_doan };\n`;
     files['examples/tree.py'] = treeToCode(file, 'python');

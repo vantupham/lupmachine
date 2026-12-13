@@ -2,11 +2,13 @@
  * Chuyển mô hình ĐANG HIỂN THỊ trong Studio thành nội dung lup-model.json.
  * Chỉ chép tham số; không chép câu, dòng hay tệp gốc — trừ k-NN, vốn "là" tập Huấn luyện (đã mã hóa).
  */
+import { AUDIO } from '@/core/audio/features';
+import { evaluateVectors, type TrainedVectorModel, type VectorData } from '@/core/ml/vector-classifier';
 import type { PreparedData } from '@/core/tabular/prepare';
 import { evaluateTabular, type TrainedModel } from '@/core/tabular/models';
 import { evaluateText, type TextData, type TrainedText } from '@/core/text/text-model';
 import { classSlugs } from './class-slug';
-import { MODEL_FORMAT, MODEL_FORMAT_VERSION, parseModelFile, type ModelFile, type TabularModelFile, type TextModelFile } from './schema';
+import { MODEL_FORMAT, MODEL_FORMAT_VERSION, parseModelFile, type AudioModelFile, type ModelFile, type TabularModelFile, type TextModelFile } from './schema';
 
 export interface ExportMeta {
   readonly project: string;
@@ -88,7 +90,27 @@ export function exportTabularModel(data: PreparedData, trained: TrainedModel, me
   });
 }
 
+function vectorModel(trained: TrainedVectorModel): AudioModelFile['model'] {
+  return trained.kind === 'logistic'
+    ? { type: 'logistic', weights: copyRows(trained.model.weights), intercepts: [...trained.model.intercepts] }
+    : { type: 'knn', k: trained.k, points: copyRows(trained.train.raw), targets: [...trained.train.ys] };
+}
+
+export function exportAudioModel(data: VectorData, trained: TrainedVectorModel, meta: ExportMeta): AudioModelFile {
+  const evaluation = evaluateVectors(trained, data);
+  return checked<AudioModelFile>({
+    ...header(meta, data.classNames),
+    metrics: { metric: 'accuracy', train: evaluation.trainAccuracy, test: evaluation.testAccuracy },
+    kind: 'audio',
+    task: 'classification',
+    audio: { ...AUDIO },
+    mean: [...data.mean],
+    std: [...data.std],
+    model: vectorModel(trained),
+  });
+}
+
 /** Có chứa dữ liệu Huấn luyện (đã mã hóa) trong tệp không: cần cảnh báo người xuất. */
-export function containsTrainingData(file: TextModelFile | TabularModelFile): boolean {
-  return file.kind === 'tabular' && (file.model.type === 'knn' || file.model.type === 'knn-regression');
+export function containsTrainingData(file: ModelFile): boolean {
+  return file.kind !== 'text' && (file.model.type === 'knn' || file.model.type === 'knn-regression');
 }

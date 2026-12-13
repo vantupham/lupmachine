@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Thêm (mang mô hình ra ngoài: âm thanh)
+
+- Bước 6 của dự án âm thanh có nút **Tải gói mô hình (.zip)**. `index.html` trong gói: bấm đúp để **thu âm bằng micro** hoặc chọn tệp ghi âm và thử mô hình, không cần mạng.
+- `lup-runtime.js` hiểu mô hình âm thanh: `model.predict(amThanh)` nhận âm thanh một kênh 16 kHz, tự lấy 1 giây, tính 160 con số ảnh phổ mel và dự đoán **trùng khớp** với Studio (hồi quy logistic và k-NN, có kiểm thử đối chiếu).
+- Mô hình k-NN mang theo 160 con số của từng đoạn âm thanh Huấn luyện (không phải âm thanh gốc): phải tích xác nhận trước khi tải.
+
 ### Thêm (mang mô hình ra ngoài: ảnh)
 
 - Bước 6 của dự án ảnh có nút **Tải gói mô hình (.zip)**. Gói có thư mục `tfjs/` (model.json, weights.bin, metadata.json) **cùng khuôn với Teachable Machine**: dùng được với thư viện `@teachablemachine/image`, ml5.js và phần mở rộng TM2Scratch của Scratch.

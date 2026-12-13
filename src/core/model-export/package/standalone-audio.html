@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình âm thanh LUP Machine</title>
+<style>
+  :root { color-scheme: light dark; --accent: #0f766e; --rule: #9994; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+  .muted { opacity: .75; font-size: .9rem; }
+  .card { border: 1px solid var(--rule); border-radius: .75rem; padding: 1rem; margin: 1rem 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  button, .file { font: inherit; padding: .5rem 1rem; border: 0; border-radius: .5rem; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
+  .result { font-size: 1.25rem; font-weight: 700; }
+  .bar { display: grid; grid-template-columns: 9rem 1fr 3.5rem; gap: .5rem; align-items: center; margin: .25rem 0; }
+  .bar span:nth-child(2) { height: .75rem; border-radius: .375rem; background: var(--rule); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .error { color: #b91c1c; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Mô hình âm thanh LUP Machine</h1>
+  <p class="muted" id="subtitle"></p>
+  <section class="card">
+    <div class="actions">
+      <button type="button" id="record">Thu âm 1,5 giây</button>
+      <label class="file">Chọn tệp âm thanh<input type="file" id="file" accept="audio/*"></label>
+    </div>
+    <p class="muted" id="status">Bấm “Thu âm” rồi phát ra âm thanh, hoặc chọn một tệp ghi âm.</p>
+  </section>
+  <section class="card" aria-live="polite">
+    <p class="result" id="result">Chưa có âm thanh.</p>
+    <div id="bars"></div>
+  </section>
+  <p class="muted">Trang này chạy hoàn toàn trên máy của em: âm thanh không được lưu hay gửi đi đâu, không cần mạng. Xem README.md để dùng mô hình ở nơi khác.</p>
+</main>
+<!-- Nạp bằng thẻ script thường (không dùng fetch) để mở được bằng cách bấm đúp vào tệp. -->
+<script src="lup-runtime.js"></script>
+<script src="model-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SAMPLE_RATE = 16000;
+  var RECORD_SECONDS = 1.5;
+  var MAX_FILE_SECONDS = 30;
+  var resultEl = document.getElementById('result');
+  var barsEl = document.getElementById('bars');
+  var statusEl = document.getElementById('status');
+  var recordButton = document.getElementById('record');
+  var fileInput = document.getElementById('file');
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  var model;
+
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function showError(message) {
+    resultEl.className = 'result error';
+    resultEl.textContent = message;
+    barsEl.replaceChildren();
+  }
+  function percent(p) { return Math.round(p * 100) + '%'; }
+  function messageOf(error) { return error && error.message ? error.message : String(error); }
+
+  function show(prediction) {
+    resultEl.className = 'result';
+    resultEl.textContent = 'Mô hình đoán: ' + prediction.label;
+    barsEl.replaceChildren.apply(barsEl, model.classNames.map(function (name, k) {
+      var p = prediction.probabilities[k];
+      var row = el('div');
+      row.className = 'bar';
+      var track = el('span');
+      var fill = el('i');
+      fill.style.width = percent(p);
+      track.append(fill);
+      row.append(el('span', name), track, el('span', percent(p)));
+      return row;
+    }));
+  }
+
+  /** Trộn về một kênh và đổi về 16 kHz, giống LUP Machine. */
+  function to16k(buffer) {
+    var length = Math.max(1, Math.ceil(buffer.duration * SAMPLE_RATE));
+    var offline = new OfflineAudioContext(1, length, SAMPLE_RATE);
+    var source = offline.createBufferSource();
+    source.buffer = buffer;
+    source.connect(offline.destination);
+    source.start();
+    return offline.startRendering().then(function (rendered) { return rendered.getChannelData(0).slice(); });
+  }
+
+  function predictBuffer(buffer) {
+    return to16k(buffer).then(function (samples) {
+      show(model.predict(samples));
+      statusEl.textContent = 'Đã nghe ' + (Math.round(buffer.duration * 10) / 10) + ' giây âm thanh.';
+    });
+  }
+
+  /** Thu âm và đọc tệp không chạy cùng lúc: một việc xong mới cho bấm tiếp. */
+  function setBusy(isBusy) {
+    recordButton.disabled = isBusy;
+    fileInput.disabled = isBusy;
+  }
+
+  /** Chạy `work(dọnDẹp)`; mọi đường kết thúc (xong, lỗi, quá giờ) đều tắt micro, đóng AudioContext và mở lại nút. */
+  function runTask(work) {
+    var resources = { stream: null, ctx: null, timer: null };
+    var done = false;
+    function cleanup() {
+      if (done) return;
+      done = true;
+      clearTimeout(resources.timer);
+      if (resources.stream) resources.stream.getTracks().forEach(function (t) { t.stop(); });
+      if (resources.ctx) resources.ctx.close().catch(function () {});
+      setBusy(false);
+    }
+    setBusy(true);
+    Promise.resolve().then(function () { return work(resources); }).catch(function (error) {
+      statusEl.textContent = '';
+      showError(messageOf(error));
+    }).then(cleanup);
+  }
+
+  function record() {
+    if (!AudioCtx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showError('Trình duyệt này không cho thu âm.'); return; }
+    statusEl.textContent = 'Đang thu âm…';
+    runTask(function (r) {
+      return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).catch(function (error) {
+        throw new Error('Không thu âm được: ' + messageOf(error) + '. Hãy cho phép trang dùng micro.');
+      }).then(function (stream) {
+        r.stream = stream;
+        r.ctx = new AudioCtx();
+        var ctx = r.ctx;
+        var source = ctx.createMediaStreamSource(stream);
+        // ScriptProcessorNode cũ nhưng chạy được ở mọi trình duyệt mà không cần tệp worklet riêng
+        var processor = ctx.createScriptProcessor(4096, 1, 1);
+        var target = Math.ceil(RECORD_SECONDS * ctx.sampleRate);
+        var chunks = [];
+        var collected = 0;
+        var recorded = new Promise(function (resolve, reject) {
+          // Không nhận được âm thanh (micro bị chặn, AudioContext không chạy): dừng thay vì chờ mãi.
+          r.timer = setTimeout(function () { reject(new Error('Không nhận được âm thanh từ micro.')); }, (RECORD_SECONDS + 3) * 1000);
+          processor.onaudioprocess = function (event) {
+            try {
+              if (collected >= target) return;
+              var data = event.inputBuffer.getChannelData(0);
+              chunks.push(data.slice(0, Math.min(data.length, target - collected)));
+              collected += data.length;
+              if (collected < target) return;
+              processor.disconnect();
+              source.disconnect();
+              var merged = new Float32Array(chunks.reduce(function (n, c) { return n + c.length; }, 0));
+              var offset = 0;
+              chunks.forEach(function (c) { merged.set(c, offset); offset += c.length; });
+              var buffer = ctx.createBuffer(1, merged.length, ctx.sampleRate);
+              buffer.copyToChannel(merged, 0);
+              resolve(buffer);
+            } catch (error) {
+              reject(error);
+            }
+          };
+        });
+        source.connect(processor);
+        processor.connect(ctx.destination);
+        return ctx.resume().then(function () { return recorded; });
+      }).then(function (buffer) {
+        // Thu xong: tắt micro ngay, rồi mới tính
+        r.stream.getTracks().forEach(function (t) { t.stop(); });
+        return predictBuffer(buffer);
+      });
+    });
+  }
+
+  function readFile() {
+    var file = fileInput.files && fileInput.files[0];
+    fileInput.value = ''; // chọn lại đúng tệp đó vẫn chạy
+    if (!file) return;
+    if (!AudioCtx) { showError('Trình duyệt này không đọc được âm thanh.'); return; }
+    statusEl.textContent = 'Đang đọc tệp…';
+    runTask(function (r) {
+      r.ctx = new AudioCtx();
+      return file.arrayBuffer().then(function (bytes) {
+        return new Promise(function (resolve, reject) { r.ctx.decodeAudioData(bytes, resolve, reject); });
+      }).catch(function (error) {
+        throw new Error('Không đọc được tệp âm thanh: ' + messageOf(error));
+      }).then(function (buffer) {
+        if (buffer.duration > MAX_FILE_SECONDS) throw new Error('Tệp dài quá ' + MAX_FILE_SECONDS + ' giây.');
+        return predictBuffer(buffer);
+      });
+    });
+  }
+
+  try {
+    if (typeof LUP === 'undefined' || typeof LUP_MODEL === 'undefined') throw new Error('thiếu tệp lup-runtime.js hoặc model-data.js: hãy giải nén cả gói rồi mở index.html trong thư mục đó');
+    model = LUP.load(LUP_MODEL);
+    if (model.kind !== 'audio') throw new Error('trang này dành cho mô hình âm thanh');
+  } catch (error) {
+    setBusy(true);
+    showError('Không mở được mô hình: ' + messageOf(error));
+    return;
+  }
+  document.getElementById('title').textContent = model.file.project;
+  document.getElementById('subtitle').textContent = 'Phân loại âm thanh: ' + model.classNames.join(' · ');
+  recordButton.addEventListener('click', record);
+  fileInput.addEventListener('change', readFile);
+})();
+</script>
+</body>
+</html>
