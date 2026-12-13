@@ -1768,6 +1768,20 @@
       "textDescription": "Notebook dựng lại bộ từ vựng và mô hình bằng scikit-learn trên cùng các câu, rồi so kết quả.",
       "audioDescription": "Notebook chứa 160 con số đặc trưng mỗi đoạn (không có âm thanh gốc), dựng lại mô hình bằng scikit-learn rồi so kết quả.",
       "poseDescription": "Notebook chứa tọa độ khớp đã chuẩn hóa (không có ảnh), dựng lại mô hình bằng scikit-learn rồi so kết quả."
+    },
+    "model": {
+      "title": "Mang mô hình ra ngoài: gói mô hình (.zip)",
+      "description": "Gói chứa mọi con số của mô hình, chạy được trên trang web riêng, bằng Python hoặc gửi kết quả tới bo mạch.",
+      "itemPage": "index.html: bấm đúp để thử mô hình ngay, không cần mạng.",
+      "itemCode": "Thư viện lup-runtime.js, mã mẫu JavaScript và Python (predict.py).",
+      "itemReadme": "README.md giải thích mô hình gồm những gì và cách dùng.",
+      "cardReminder": "Thẻ mô hình chưa điền đủ. Người nhận gói sẽ không biết mô hình dùng để làm gì và khi nào dễ sai.",
+      "cardLink": "Điền thẻ mô hình",
+      "trainingDataConfirm": "Mô hình k-NN chứa toàn bộ các dòng dữ liệu Huấn luyện (đã mã hóa). Em xác nhận dữ liệu này được phép chia sẻ.",
+      "download": "Tải gói mô hình (.zip)",
+      "done": "Đã tạo gói mô hình ({{size}} kB). Kiểm tra thư mục Tải xuống.",
+      "error": "Không tạo được gói mô hình: {{message}}",
+      "privacy": "Gói được tạo ngay trên máy này, không gửi lên máy chủ nào. Gói không chứa ảnh, âm thanh hay câu gốc."
     }
   },
   "text": {

@@ -1,0 +1,54 @@
+/**
+ * lup-runtime.js — thư viện chạy mô hình xuất từ LUP Machine, dùng ở trang web riêng hoặc Node.js.
+ * Được đóng gói (UMD, không phụ thuộc gì) từ CHÍNH mã nguồn của LUP Machine, nên dự đoán trùng khớp với Studio.
+ *
+ *   const model = LUP.load(window.LUP_MODEL);       // hoặc LUP.load(chuỗi JSON đọc từ lup-model.json)
+ *   model.predict('Món này ngon quá');               // mô hình văn bản
+ *   model.predict({ 'Chiều cao': 150, 'Cân nặng': 45 }); // mô hình bảng số
+ */
+import {
+  createTabularPredictor,
+  createTextPredictor,
+  type Prediction,
+  type TabularInput,
+} from '@/core/model-export/predict';
+import { parseModelFile, type ModelFile } from '@/core/model-export/schema';
+
+export type { ClassPrediction, Prediction, TabularInput, ValuePrediction } from '@/core/model-export/predict';
+
+export const version = '1';
+
+export interface LupModel {
+  /** Nội dung đầy đủ của lup-model.json (đã kiểm tra). */
+  readonly file: ModelFile;
+  readonly kind: ModelFile['kind'];
+  readonly task: ModelFile['task'];
+  readonly classNames: readonly string[];
+  readonly classSlugs: readonly string[];
+  /** Bảng số: tên các cột cần nhập. Văn bản: rỗng. */
+  readonly inputs: readonly string[];
+  predict(input: string | TabularInput): Prediction;
+}
+
+function toObject(source: unknown): unknown {
+  if (typeof source !== 'string') return source;
+  try {
+    return JSON.parse(source) as unknown;
+  } catch {
+    throw new Error('Tệp mô hình không phải JSON hợp lệ');
+  }
+}
+
+/** Nạp mô hình từ đối tượng hoặc chuỗi JSON. Ném Error với thông báo tiếng Việt nếu tệp hỏng. */
+export function load(source: unknown): LupModel {
+  const parsed = parseModelFile(toObject(source));
+  if (!parsed.ok) throw new Error(parsed.error);
+  const file = parsed.model;
+  const base = { file, kind: file.kind, task: file.task, classNames: file.classNames, classSlugs: file.classSlugs };
+  if (file.kind === 'text') {
+    const predictor = createTextPredictor(file);
+    return { ...base, inputs: [], predict: (input) => predictor.predict(input as string) };
+  }
+  const predictor = createTabularPredictor(file);
+  return { ...base, inputs: file.columns.map((c) => c.name), predict: (input) => predictor.predict(input as TabularInput) };
+}

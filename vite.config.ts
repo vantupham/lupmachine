@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
 import { serviceWorkerPlugin } from './build/service-worker.ts';
 import { prerenderPlugin } from './build/prerender.ts';
+import { runtimeBundlePlugin } from './build/runtime-bundle.ts';
 
 // GitHub Pages phục vụ trang tại https://vantupham.github.io/lupmachine/
 const BASE_PATH = '/lupmachine/';
@@ -44,7 +45,15 @@ function cspPlugin(): Plugin {
 
 export default defineConfig({
   base: BASE_PATH,
-  plugins: [react(), tailwindcss(), cspPlugin(), serviceWorkerPlugin(fileURLToPath(new URL('./public', import.meta.url))), prerenderPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    cspPlugin(),
+    serviceWorkerPlugin(fileURLToPath(new URL('./public', import.meta.url))),
+    prerenderPlugin(),
+    // Thư viện lup-runtime.js đặt vào gói mô hình xuất ra (import source from 'virtual:lup-runtime').
+    runtimeBundlePlugin(fileURLToPath(new URL('./src/runtime/lup-runtime.ts', import.meta.url)), fileURLToPath(new URL('./src', import.meta.url))),
+  ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

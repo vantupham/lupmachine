@@ -4,6 +4,18 @@
 
 ## [Chưa phát hành]
 
+### Thêm (mang mô hình ra ngoài: văn bản, bảng số)
+
+- Bước 6 của dự án văn bản và bảng số có nút **Tải gói mô hình (.zip)**. Gói gồm:
+  - `lup-model.json`: mọi con số của mô hình;
+  - `index.html`: bấm đúp để thử ngay, không cần mạng;
+  - `lup-runtime.js`: thư viện chạy mô hình trên trang web riêng hoặc Node.js;
+  - `examples/predict.py`: Python thuần, không cần cài thư viện;
+  - mã `if/else` của cây quyết định (JavaScript và Python);
+  - README tiếng Việt giải thích mô hình gồm những gì, và thẻ mô hình.
+- Dự đoán bằng gói **trùng khớp** với Studio (kiểm thử đối chiếu trên mọi câu, mọi dòng của dữ liệu mẫu, cả bản Python).
+- Thẻ mô hình chưa điền đủ thì được nhắc kèm liên kết, vẫn cho tải. Mô hình k-NN chứa dữ liệu Huấn luyện nên phải tích xác nhận trước khi tải.
+
 ### Đổi (thanh đầu trang)
 
 - Thanh đầu trang **dính ở trên cùng** khi cuộn; thanh 6 bước của dự án dính ngay bên dưới, cuộn tới bước hay tới mục Thuật ngữ / Hỏi đáp không bị che.

@@ -15,6 +15,7 @@ import { getErrorMessage } from '@/ui/error-message';
 import { tabularNotebook } from '@/core/export/tabular-notebook';
 import { isTabularConfig } from '@/storage/repositories/table-repository';
 import { ColabExportPanel } from '@/features/export/ColabExportPanel';
+import { ModelExportPanel } from '@/features/export/ModelExportPanel';
 import { version as appVersion } from '../../../../package.json';
 import { StudioStep as Step } from '../StudioStep';
 import { StepBar, studioStepTargets } from '../StepBar';
@@ -205,6 +206,13 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
               </Step>
               <Step n={6} id="tab-step-use" notebook="use" title={t('tabular.steps.use')}>
                 <UseSection key={trainKey} trained={current} data={data} />
+                <ModelExportPanel
+                  key={trainKey}
+                  projectId={projectId}
+                  projectName={state.project.name}
+                  includesTrainingData={current.kind === 'knn' || current.kind === 'knn-regression'}
+                  build={async (meta) => (await import('@/core/model-export/export-model')).exportTabularModel(data, current, meta)}
+                />
                 {parsed && (
                   <ColabExportPanel
                     projectName={state.project.name}
