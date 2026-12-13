@@ -31,6 +31,7 @@ describe('lup-runtime.js (bản đóng gói)', { timeout: 30_000 }, () => {
     expect(runtimeSource.length).toBeLessThan(200_000);
     expect(runtimeSource).not.toMatch(/\bimport\s*\(|\bfetch\(|XMLHttpRequest/);
     expect(runtimeSource).toContain('LUP');
+    expect(typeof (loadRuntime() as unknown as { serialPanel: unknown }).serialPanel).toBe('function');
   });
 
   test.each(['naive-bayes', 'logistic'] as const)('văn bản %s: trùng khớp từ chuỗi JSON lẫn đối tượng', (kind) => {

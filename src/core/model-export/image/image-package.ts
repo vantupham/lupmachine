@@ -2,6 +2,8 @@
  * Gói mô hình ẢNH (.zip): thư mục tfjs/ kiểu Teachable Machine, mã mẫu dùng thư viện TM và ml5.js,
  * hướng dẫn đưa lên GitHub Pages để dùng với Scratch, README, thẻ mô hình. Không bao giờ chứa ảnh gốc.
  */
+import { classSlugs } from '../class-slug';
+import { hardwareFiles } from '../hardware/hardware-examples';
 import { writeZip } from '@/core/project-file/zip';
 import type { ModelCardFields } from '@/storage/schemas/model-card';
 import { modelCardMarkdown, modelCardSection } from '../package/readme';
@@ -108,6 +110,7 @@ export function imageReadme(input: ImagePackageInput): string {
     '| `examples/teachable-machine.html` | Thử mô hình với camera bằng thư viện `@teachablemachine/image` |',
     '| `examples/ml5-p5.html` | Thử mô hình với camera bằng ml5.js và p5.js |',
     '| `HUONG-DAN-GITHUB-PAGES.md` | Đưa mô hình lên mạng để dùng với Scratch (TM2Scratch) |',
+    '| `HUONG-DAN-MACH.md`, `examples/` (micro:bit, Yolo:Bit, Arduino) | Gửi kết quả tới mạch qua cáp USB (nút "Kết nối mạch" trong `index.html`) |',
     '',
     '## Thử ngay trên máy',
     '',
@@ -155,6 +158,7 @@ export function imagePackageFiles(input: ImagePackageInput): Record<string, stri
     'examples/teachable-machine.html': teachableMachineHtml,
     'examples/ml5-p5.html': ml5Html,
   };
+  Object.assign(files, hardwareFiles({ project: input.project, classNames: input.classNames, classSlugs: classSlugs(input.classNames) }));
   if (input.modelCard) files['model-card.md'] = modelCardMarkdown(input.project, input.modelCard);
   return files;
 }

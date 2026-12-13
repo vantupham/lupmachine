@@ -22,7 +22,7 @@ interface VisionPrediction {
 }
 interface Vision {
   readonly version: string;
-  loadImageModel(data: unknown): Promise<{ labels: string[]; predictPixels(image: RgbaImage): VisionPrediction; dispose(): void }>;
+  loadImageModel(data: unknown): Promise<{ labels: string[]; predictPixels(image: RgbaImage): VisionPrediction & { slug: string }; dispose(): void }>;
 }
 
 const MODEL_DIR = join(process.cwd(), 'public', 'models', 'mobilenet-v2-035');
@@ -74,6 +74,7 @@ describe('lup-vision.js (bản đóng gói, kèm TensorFlow.js)', () => {
         expect(Math.abs(p.probability - expected[k]!)).toBeLessThan(PROBA_TOLERANCE);
       });
       expect(got.label).toBe(LABELS[got.index]);
+      expect(got.slug).toBe(['do', 'xanh', 'soc'][got.index]);
     });
     model.dispose();
   }, 120_000);

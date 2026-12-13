@@ -4,6 +4,11 @@
 
 ## [Chưa phát hành]
 
+### Thêm (mang mô hình ra ngoài: gửi kết quả tới mạch)
+
+- Trang `index.html` của **mọi** gói mô hình có nút **Kết nối mạch (Serial)**: trên Chrome / Edge máy tính, mỗi lần kết quả đổi, trang gửi một dòng tên lớp không dấu (hoặc con số) qua cáp USB, 115200 baud.
+- Gói kèm `HUONG-DAN-MACH.md` và mã mẫu cho **micro:bit** (MakeCode), **Yolo:Bit / OhStem** (MicroPython) và **Arduino**: mỗi lớp hiện một số / nháy đèn một số lần, sửa dễ để điều khiển động cơ, còi…
+
 ### Thêm (mang mô hình ra ngoài: tư thế)
 
 - Bước 6 của dự án tư thế (cơ thể và bàn tay) có nút **Tải gói mô hình (.zip)**. `index.html` trong gói: bấm đúp để **bật camera** hoặc chọn ảnh, thấy bộ xương mô hình nhìn ra và kết quả, không cần mạng (bàn tay có khung vuông hướng dẫn giống Studio).
