@@ -6,9 +6,9 @@ import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { ExportMeta } from '@/core/model-export/export-model';
-import type { ModelFile } from '@/core/model-export/schema';
 import { useModelCardRepository } from '@/storage/repository-context';
 import { isModelCardComplete, pickModelCardFields, type ModelCardFields } from '@/storage/schemas/model-card';
+import { packageFileName } from '@/core/model-export/package-name';
 import { downloadBytes } from '@/ui/download';
 import { getErrorMessage } from '@/ui/error-message';
 import { version as appVersion } from '../../../package.json';
@@ -17,10 +17,12 @@ interface ModelExportPanelProps {
   readonly projectId: string;
   readonly projectName: string;
   /**
-   * Dựng nội dung lup-model.json khi bấm nút (mô hình đang hiển thị).
-   * Có thể trả về Promise: nơi gọi nạp động mã xuất để không làm nặng lần tải trang đầu.
+   * Dựng tệp .zip khi bấm nút (mô hình đang hiển thị). Nơi gọi nạp động mã xuất
+   * để không làm nặng lần tải trang đầu. Xem lupModelZip cho văn bản và bảng số.
    */
-  readonly build: (meta: ExportMeta) => ModelFile | Promise<ModelFile>;
+  readonly buildZip: (meta: ExportMeta, modelCard: ModelCardFields | null) => Promise<Uint8Array>;
+  /** Khóa i18n của các dòng "gói có gì". */
+  readonly itemKeys: readonly string[];
   /** Mô hình mang theo dữ liệu Huấn luyện (k-NN): cần xác nhận trước khi tải. */
   readonly includesTrainingData: boolean;
 }
@@ -46,7 +48,7 @@ function useModelCard(projectId: string): ModelCardFields | null | undefined {
   return state?.id === projectId ? state.card : undefined;
 }
 
-export function ModelExportPanel({ projectId, projectName, build, includesTrainingData }: ModelExportPanelProps) {
+export function ModelExportPanel({ projectId, projectName, buildZip, itemKeys, includesTrainingData }: ModelExportPanelProps) {
   const { t } = useTranslation();
   const card = useModelCard(projectId);
   const [confirmed, setConfirmed] = useState(false);
@@ -57,13 +59,7 @@ export function ModelExportPanel({ projectId, projectName, build, includesTraini
   const handleExport = async () => {
     setStatus({ kind: 'working' });
     try {
-      const file = await build({ project: projectName, appVersion, createdAt: new Date().toISOString() });
-      // Thư viện chạy (~100 kB) và phần ráp gói (README, trang chạy, predict.py) chỉ tải khi bấm nút.
-      const [{ default: runtime }, { buildModelPackage, packageFileName }] = await Promise.all([
-        import('virtual:lup-runtime'),
-        import('@/core/model-export/package/build-package'),
-      ]);
-      const zip = buildModelPackage({ file, runtime, modelCard: card ?? null });
+      const zip = await buildZip({ project: projectName, appVersion, createdAt: new Date().toISOString() }, card ?? null);
       downloadBytes(packageFileName(projectName), zip);
       setStatus({ kind: 'done', size: zip.length });
     } catch (error: unknown) {
@@ -76,9 +72,9 @@ export function ModelExportPanel({ projectId, projectName, build, includesTraini
       <h3 id="model-export-title" className="font-semibold">{t('export.model.title')}</h3>
       <p className="text-sm text-muted">{t('export.model.description')}</p>
       <ul className="list-disc space-y-1 pl-5 text-sm">
-        <li>{t('export.model.itemPage')}</li>
-        <li>{t('export.model.itemCode')}</li>
-        <li>{t('export.model.itemReadme')}</li>
+        {itemKeys.map((key) => (
+          <li key={key}>{t(key)}</li>
+        ))}
       </ul>
       {card !== undefined && !isModelCardComplete(card) && (
         <p role="note" className="text-sm text-warning">

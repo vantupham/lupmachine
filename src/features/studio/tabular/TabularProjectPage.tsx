@@ -16,6 +16,7 @@ import { tabularNotebook } from '@/core/export/tabular-notebook';
 import { isTabularConfig } from '@/storage/repositories/table-repository';
 import { ColabExportPanel } from '@/features/export/ColabExportPanel';
 import { ModelExportPanel } from '@/features/export/ModelExportPanel';
+import { LUP_MODEL_ITEM_KEYS, lupModelZip } from '@/features/export/lup-model-zip';
 import { version as appVersion } from '../../../../package.json';
 import { StudioStep as Step } from '../StudioStep';
 import { StepBar, studioStepTargets } from '../StepBar';
@@ -211,7 +212,8 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
                   projectId={projectId}
                   projectName={state.project.name}
                   includesTrainingData={current.kind === 'knn' || current.kind === 'knn-regression'}
-                  build={async (meta) => (await import('@/core/model-export/export-model')).exportTabularModel(data, current, meta)}
+                  itemKeys={LUP_MODEL_ITEM_KEYS}
+                  buildZip={lupModelZip(async (meta) => (await import('@/core/model-export/export-model')).exportTabularModel(data, current, meta))}
                 />
                 {parsed && (
                   <ColabExportPanel

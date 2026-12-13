@@ -66,7 +66,7 @@ function predictCall(file: ModelFile): string {
   return `model.predict({${fields.join(', ')}})`;
 }
 
-function modelCardSection(card: ModelCardFields | null): string[] {
+export function modelCardSection(card: ModelCardFields | null): string[] {
   const answered = MODEL_CARD_TEXT_FIELDS.filter((f) => card && card[f].trim() !== '');
   if (!card || answered.length === 0) return ['## Thẻ mô hình', '', 'Thẻ mô hình chưa được điền. Quay lại LUP Machine để ghi mô hình dùng làm gì, dữ liệu từ đâu, khi nào dễ sai.'];
   return ['## Thẻ mô hình', '', ...(card.authors.trim() ? [`Người làm: ${card.authors.trim()}`, ''] : []), 'Xem đầy đủ trong `model-card.md`.'];

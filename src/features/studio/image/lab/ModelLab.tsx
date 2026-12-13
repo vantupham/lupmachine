@@ -4,6 +4,8 @@ import type { EpochSnapshot, TrainOptions } from '@/core/ml/softmax-regression';
 import type { ClassRecord, SampleRecord } from '@/storage/db';
 import { imageNotebook } from '@/core/export/image-notebook';
 import { ColabExportPanel } from '@/features/export/ColabExportPanel';
+import { ModelExportPanel } from '@/features/export/ModelExportPanel';
+import { IMAGE_MODEL_ITEM_KEYS, imageModelZip } from './image-model-zip';
 import { CodeTracePanel } from '@/features/code-trace/CodeTracePanel';
 import { HELPERS_PROGRAM, SOFTMAX_PROGRAM, traceSoftmaxTraining } from '@/core/trace/softmax-trace';
 import { version as appVersion } from '../../../../../package.json';
@@ -23,6 +25,7 @@ import { WeightMap } from './WeightMap';
 import { EpochPrediction } from './EpochPrediction';
 
 interface ModelLabProps {
+  readonly projectId: string;
   readonly projectName: string;
   readonly classes: readonly ClassRecord[];
   readonly samples: readonly SampleRecord[];
@@ -30,7 +33,7 @@ interface ModelLabProps {
 }
 
 /** Bước 3 Biểu diễn → 4 Huấn luyện → 5 Đánh giá → 6 Sử dụng (thử ảnh mới, xuất notebook) → Nhật ký thí nghiệm. */
-export function ModelLab({ projectName, classes, samples, improve }: ModelLabProps) {
+export function ModelLab({ projectId, projectName, classes, samples, improve }: ModelLabProps) {
   const { t } = useTranslation();
   /** Trạng thái học máy dùng chung với khối "làm nhanh" ở đầu trang. */
   const lab = useImageLabContext();
@@ -43,7 +46,8 @@ export function ModelLab({ projectName, classes, samples, improve }: ModelLabPro
     [samples],
   );
   const selectedSample = selected && samples.find((s) => s.id === selected.id) ? selected : null;
-  const finalTest = snapshots.at(-1)?.test?.accuracy;
+  const finalSnapshot = snapshots.at(-1);
+  const finalTest = finalSnapshot?.test?.accuracy;
   const runs = lab.experiments.runs;
   const latestRun = runs[0];
   const shownRun = lab.currentRunNumber === null ? undefined : runs.find((r) => r.number === lab.currentRunNumber);
@@ -180,6 +184,19 @@ export function ModelLab({ projectName, classes, samples, improve }: ModelLabPro
         }}
       />
       <UseSection classes={classes} samples={samples} features={lab.features} params={snapshot?.params ?? null} epoch={snapshot?.epoch ?? null} />
+      {training.status === 'done' && !isStale && readiness.readiness === 'ready' && finalSnapshot && finalSnapshot.params.numClasses === classes.length && (
+        <ModelExportPanel
+          projectId={projectId}
+          projectName={projectName}
+          includesTrainingData={false}
+          itemKeys={IMAGE_MODEL_ITEM_KEYS}
+          buildZip={imageModelZip({
+            params: finalSnapshot.params,
+            classNames: classes.map((c) => c.name),
+            metrics: { train: finalSnapshot.train.accuracy, test: finalSnapshot.test?.accuracy ?? null },
+          })}
+        />
+      )}
       {training.status === 'done' && !isStale && lastOptions && readiness.readiness === 'ready' && snapshots.length > 0 && (
         <ColabExportPanel
           projectName={projectName}

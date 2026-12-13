@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Thêm (mang mô hình ra ngoài: ảnh)
+
+- Bước 6 của dự án ảnh có nút **Tải gói mô hình (.zip)**. Gói có thư mục `tfjs/` (model.json, weights.bin, metadata.json) **cùng khuôn với Teachable Machine**: dùng được với thư viện `@teachablemachine/image`, ml5.js và phần mở rộng TM2Scratch của Scratch.
+- Kèm hai trang mẫu thử bằng camera (thư viện Teachable Machine, ml5.js + p5.js), hướng dẫn **đưa mô hình lên GitHub Pages** để lấy link dán vào Scratch, README tiếng Việt và thẻ mô hình.
+- Mô hình xuất ra chạy bằng TensorFlow.js cho phần trăm **trùng** với Studio (sai khác dưới 0,001 %, có kiểm thử). Gói không chứa ảnh gốc nào.
+
 ### Thêm (mang mô hình ra ngoài: văn bản, bảng số)
 
 - Bước 6 của dự án văn bản và bảng số có nút **Tải gói mô hình (.zip)**. Gói gồm:

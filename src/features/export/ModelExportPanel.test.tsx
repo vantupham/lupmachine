@@ -7,6 +7,7 @@ import type { ModelFile } from '@/core/model-export/schema';
 import { RepositoriesProvider, type Repositories } from '@/storage/repository-context';
 import { EMPTY_MODEL_CARD, type ModelCardFields } from '@/storage/schemas/model-card';
 import '@/i18n';
+import { LUP_MODEL_ITEM_KEYS, lupModelZip } from './lup-model-zip';
 import { ModelExportPanel } from './ModelExportPanel';
 
 const FULL_CARD: ModelCardFields = { authors: 'Nhóm 1', purpose: 'a', data: 'b', performance: 'c', limitations: 'd', misuse: 'e' };
@@ -16,7 +17,13 @@ function renderPanel(options: { card: ModelCardFields | null; build: () => Model
   return render(
     <MemoryRouter>
       <RepositoriesProvider repositories={repositories}>
-        <ModelExportPanel projectId="p1" projectName="Câu chủ đề" build={options.build} includesTrainingData={options.includesTrainingData ?? false} />
+        <ModelExportPanel
+          projectId="p1"
+          projectName="Câu chủ đề"
+          buildZip={lupModelZip(options.build)}
+          itemKeys={LUP_MODEL_ITEM_KEYS}
+          includesTrainingData={options.includesTrainingData ?? false}
+        />
       </RepositoriesProvider>
     </MemoryRouter>,
   );

@@ -31,11 +31,6 @@ const NOTICE = [
 
 const encoder = new TextEncoder();
 
-/** Tên tệp zip tải về, ví dụ "phan-loai-cau-mo-hinh.zip". */
-export function packageFileName(project: string): string {
-  return `${fileSlug(project)}-mo-hinh.zip`;
-}
-
 /** Danh sách tệp (đường dẫn → nội dung chữ) — tách riêng để kiểm thử dễ đọc. */
 export function packageFiles(input: PackageInput): Record<string, string> {
   const { file, runtime, modelCard } = input;

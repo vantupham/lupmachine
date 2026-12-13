@@ -105,6 +105,16 @@ test('quy trình đầy đủ với MobileNetV2 thật: dữ liệu → biểu d
   expect(sourceText).toContain('TFLiteConverter');
   if (process.env.NOTEBOOK_DIR) await download.saveAs(`${process.env.NOTEBOOK_DIR}/e2e-image-real-features.ipynb`);
 
+  // Gói mô hình kiểu Teachable Machine: tfjs/ (MobileNet + tầng phân loại vừa học) với đúng nhãn.
+  const exportPanel = page.getByRole('region', { name: /Mang mô hình ra ngoài/ });
+  const [modelZip] = await Promise.all([page.waitForEvent('download'), exportPanel.getByRole('button', { name: 'Tải gói mô hình (.zip)' }).click()]);
+  expect(modelZip.suggestedFilename()).toMatch(/-mo-hinh\.zip$/);
+  const { unzipSync, strFromU8 } = await import('fflate');
+  const entries = unzipSync(readFileSync((await modelZip.path())!));
+  expect(JSON.parse(strFromU8(entries['tfjs/metadata.json']!))).toMatchObject({ labels: ['Lớp 1', 'Lớp 2'], imageSize: 224 });
+  expect(JSON.parse(strFromU8(entries['tfjs/model.json']!)).weightsManifest[0].weights.at(-1)).toEqual({ name: 'dense_1/bias', shape: [2], dtype: 'float32' });
+  expect(Object.keys(entries)).toEqual(expect.arrayContaining(['examples/teachable-machine.html', 'examples/ml5-p5.html', 'HUONG-DAN-GITHUB-PAGES.md']));
+
   // Giai đoạn 2a: giải thích dự đoán với kích hoạt 7×7 thật, ranh giới 2D, ngưỡng tin cậy.
   await map.getByRole('button').first().click();
   const heatmap = page.getByTestId('cam-heatmap');
