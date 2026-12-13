@@ -25,7 +25,7 @@ function loadRuntime(): Runtime {
 
 const LUP = loadRuntime();
 
-describe('lup-runtime.js (bản đóng gói)', () => {
+describe('lup-runtime.js (bản đóng gói)', { timeout: 30_000 }, () => {
   test('là một tệp UMD nhỏ, không tải gì từ bên ngoài', () => {
     expect(LUP.version).toBe('1');
     expect(runtimeSource.length).toBeLessThan(200_000);

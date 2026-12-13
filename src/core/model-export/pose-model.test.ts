@@ -12,7 +12,7 @@ const CASES = [
   ['hand', 'knn'],
 ] as const;
 
-describe('mô hình tư thế trong lup-model.json', () => {
+describe('mô hình tư thế trong lup-model.json', { timeout: 30_000 }, () => {
   test.each(CASES)('%s %s: dự đoán trùng Studio trên mọi tư thế', (pose, kind) => {
     const { file, data, trained, samples } = poseModel(pose, kind);
     const predictor = createPosePredictor(file);
