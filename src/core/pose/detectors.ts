@@ -6,48 +6,14 @@ import * as tf from '@tensorflow/tfjs-core';
 import { loadGraphModel, type GraphModel } from '@tensorflow/tfjs-converter';
 import type { RgbaImage } from '@/core/image/preprocess';
 
-export interface Keypoint {
-  readonly x: number;
-  readonly y: number;
-  /** Độ tin cậy 0–1 mà mô hình gán cho điểm này. */
-  readonly score: number;
-}
-
-export const BODY_KEYPOINTS = [
-  'nose', 'leftEye', 'rightEye', 'leftEar', 'rightEar',
-  'leftShoulder', 'rightShoulder', 'leftElbow', 'rightElbow', 'leftWrist', 'rightWrist',
-  'leftHip', 'rightHip', 'leftKnee', 'rightKnee', 'leftAnkle', 'rightAnkle',
-] as const;
-
-export const HAND_KEYPOINTS = [
-  'wrist',
-  'thumbCmc', 'thumbMcp', 'thumbIp', 'thumbTip',
-  'indexMcp', 'indexPip', 'indexDip', 'indexTip',
-  'middleMcp', 'middlePip', 'middleDip', 'middleTip',
-  'ringMcp', 'ringPip', 'ringDip', 'ringTip',
-  'pinkyMcp', 'pinkyPip', 'pinkyDip', 'pinkyTip',
-] as const;
-
-/** Các đoạn nối để vẽ khung xương. */
-export const BODY_EDGES: readonly (readonly [number, number])[] = [
-  [0, 1], [0, 2], [1, 3], [2, 4], [5, 6], [5, 7], [7, 9], [6, 8], [8, 10],
-  [5, 11], [6, 12], [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
-];
-
-export const HAND_EDGES: readonly (readonly [number, number])[] = [
-  [0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12],
-  [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [0, 17], [17, 18], [18, 19], [19, 20],
-];
+export { BODY_EDGES, BODY_KEYPOINTS, HAND_EDGES, HAND_KEYPOINTS, type Keypoint } from './keypoints';
+import { BODY_KEYPOINTS, HAND_KEYPOINTS, type Keypoint } from './keypoints';
 
 export const MOVENET_INPUT = 192;
 export const HAND_INPUT = 224;
 
-/** Vùng vuông trong ảnh gốc mà mô hình bàn tay nhìn vào (bàn tay cần nằm trong khung này). */
-export interface SquareBox {
-  readonly x: number;
-  readonly y: number;
-  readonly size: number;
-}
+export { handGuideBox, letterboxBox, type SquareBox } from './boxes';
+import { letterboxBox, type SquareBox } from './boxes';
 
 function toTensor(image: RgbaImage): tf.Tensor3D {
   const rgb = new Uint8Array(image.width * image.height * 3);
@@ -57,12 +23,6 @@ function toTensor(image: RgbaImage): tf.Tensor3D {
     rgb[j + 2] = image.data[i + 2] as number;
   }
   return tf.tensor3d(rgb, [image.height, image.width, 3], 'int32');
-}
-
-/** Ô vuông nhỏ nhất bao trọn ảnh, ảnh nằm giữa (phần thừa là viền đen). */
-export function letterboxBox(width: number, height: number): SquareBox {
-  const size = Math.max(width, height);
-  return { x: (width - size) / 2, y: (height - size) / 2, size };
 }
 
 /** Cắt (có thể vượt mép, phần ngoài ảnh là màu đen) một ô vuông rồi đổi kích thước về `out` × `out`. */

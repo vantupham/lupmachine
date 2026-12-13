@@ -23,11 +23,7 @@ export type Detector = (image: RgbaImage, box?: SquareBox) => Promise<PoseDetect
 const MODEL_IDS: Record<PoseKind, string> = { body: 'movenet-lightning-4', hand: 'hand-landmark-lite-1' };
 const loading = new Map<PoseKind, Promise<Detector>>();
 
-/** Khung hướng dẫn đặt bàn tay khi dùng camera: ô vuông ở giữa, cạnh bằng 70% cạnh ngắn của khung hình. */
-export function handGuideBox(width: number, height: number): SquareBox {
-  const size = Math.round(Math.min(width, height) * 0.7);
-  return { x: Math.round((width - size) / 2), y: Math.round((height - size) / 2), size };
-}
+export { handGuideBox } from '@/core/pose/boxes';
 
 async function createDetector(kind: PoseKind): Promise<Detector> {
   await initBackend();

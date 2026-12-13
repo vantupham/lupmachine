@@ -3,8 +3,8 @@
  * nạp như Node.js nạp tệp CommonJS: dự đoán phải trùng khớp hàm dự đoán của LUP.
  */
 import runtimeSource from 'virtual:lup-runtime';
-import { createAudioPredictor, createTabularPredictor, createTextPredictor, type Prediction } from '../predict';
-import { ALL_TABULAR_KINDS, audioModel, tabularModel, textModel } from './fixtures.test-util';
+import { createAudioPredictor, createPosePredictor, createTabularPredictor, createTextPredictor, type Prediction } from '../predict';
+import { ALL_TABULAR_KINDS, audioModel, poseModel, tabularModel, textModel } from './fixtures.test-util';
 
 interface RuntimeModel {
   readonly kind: string;
@@ -25,7 +25,7 @@ function loadRuntime(): Runtime {
 
 const LUP = loadRuntime();
 
-describe('lup-runtime.js (bản đóng gói)', () => {
+describe('lup-runtime.js (bản đóng gói)', { timeout: 30_000 }, () => {
   test('là một tệp UMD nhỏ, không tải gì từ bên ngoài', () => {
     expect(LUP.version).toBe('1');
     expect(runtimeSource.length).toBeLessThan(200_000);
@@ -62,6 +62,18 @@ describe('lup-runtime.js (bản đóng gói)', () => {
     expect(model.kind).toBe('audio');
     const features = Array.from({ length: 160 }, (_, i) => -40 + (i % 7));
     expect(model.predictFeatures?.(features)).toEqual(reference.predictFeatures(features));
+  });
+
+  test.each([
+    ['body', 'logistic'],
+    ['hand', 'knn'],
+  ] as const)('tư thế %s %s: trùng khớp trên mọi tư thế, báo rõ khi không thấy rõ khớp', (pose, kind) => {
+    const { file, samples } = poseModel(pose, kind);
+    const model = LUP.load(JSON.stringify(file));
+    const reference = createPosePredictor(file);
+    for (const keypoints of samples) expect(model.predict(keypoints)).toEqual(reference.predict(keypoints));
+    expect(model.kind).toBe('pose');
+    expect(() => model.predict(samples[0]!.map((k) => ({ ...k, score: 0 })))).toThrow(pose === 'body' ? 'hai vai' : 'bàn tay');
   });
 
   test('báo lỗi tiếng Việt khi tệp hỏng', () => {

@@ -1,6 +1,6 @@
 /** Cách đọc các con số của một tư thế: tọa độ (ngang, dọc) của từng khớp, đã đặt gốc và đơn vị đo theo cơ thể / bàn tay. */
 import type { TFunction } from 'i18next';
-import { BODY_EDGES, HAND_EDGES } from '@/core/pose/detectors';
+import { BODY_EDGES, HAND_EDGES } from '@/core/pose/keypoints';
 import { keypointNames, type PoseKind } from '@/core/pose/features';
 import type { VectorDescriber } from './vector-lecture-input';
 

@@ -10,6 +10,7 @@ import { isTreeFile, treeToCode } from '../tree-code';
 import { modelCardMarkdown, readmeMarkdown } from './readme';
 import standaloneHtml from './standalone.html?raw';
 import standaloneAudioHtml from './standalone-audio.html?raw';
+import standalonePoseHtml from './standalone-pose.html?raw';
 import predictPy from './predict.py?raw';
 import predictJs from './predict-example.js?raw';
 
@@ -18,6 +19,8 @@ export interface PackageInput {
   /** Mã nguồn đã đóng gói của lup-runtime.js. */
   readonly runtime: string;
   readonly modelCard: ModelCardFields | null;
+  /** Chỉ gói tư thế: lup-vision.js (kèm TF.js) và detector-data.js (mô hình nhận dạng khớp). */
+  readonly pose?: { readonly vision: string; readonly detectorData: string };
 }
 
 const NOTICE = [
@@ -30,21 +33,42 @@ const NOTICE = [
   '',
 ].join('\n');
 
+const POSE_NOTICE = [
+  '',
+  'lup-vision.js có kèm TensorFlow.js (https://github.com/tensorflow/tfjs), giấy phép Apache-2.0, bản quyền (c) Google LLC.',
+  'detector-data.js chứa mô hình nhận dạng khớp, giấy phép Apache-2.0, bản quyền (c) Google LLC:',
+  '  cơ thể: MoveNet SinglePose Lightning v4 (https://www.kaggle.com/models/google/movenet)',
+  '  bàn tay: MediaPipe Hand Landmark lite (https://github.com/google-ai-edge/mediapipe)',
+  'Toàn văn giấy phép Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0',
+  '',
+].join('\n');
+
+function indexHtml(file: ModelFile): string {
+  if (file.kind === 'audio') return standaloneAudioHtml;
+  if (file.kind === 'pose') return standalonePoseHtml;
+  return standaloneHtml;
+}
+
 const encoder = new TextEncoder();
 
 /** Danh sách tệp (đường dẫn → nội dung chữ) — tách riêng để kiểm thử dễ đọc. */
 export function packageFiles(input: PackageInput): Record<string, string> {
-  const { file, runtime, modelCard } = input;
+  const { file, runtime, modelCard, pose } = input;
+  if ((file.kind === 'pose') !== (pose !== undefined)) throw new Error('Gói tư thế cần lup-vision.js và detector-data.js (và chỉ gói tư thế)');
   const json = JSON.stringify(file);
   const files: Record<string, string> = {
     'README.md': readmeMarkdown(file, modelCard),
-    'NOTICE.txt': NOTICE,
-    'index.html': file.kind === 'audio' ? standaloneAudioHtml : standaloneHtml,
+    'NOTICE.txt': pose ? NOTICE + POSE_NOTICE : NOTICE,
+    'index.html': indexHtml(file),
     'lup-model.json': `${JSON.stringify(file, null, 1)}\n`,
     // JSON cũng là JavaScript hợp lệ: trang mở bằng file:// đọc mô hình qua thẻ <script> (fetch bị chặn).
     'model-data.js': `// Mô hình "${fileSlug(file.project)}" — cùng nội dung với lup-model.json\nvar LUP_MODEL = ${json};\n`,
     'lup-runtime.js': runtime,
   };
+  if (pose) {
+    files['lup-vision.js'] = pose.vision;
+    files['detector-data.js'] = pose.detectorData;
+  }
   if (file.kind === 'text' || file.kind === 'tabular') {
     files['examples/predict.js'] = predictJs;
     files['examples/predict.py'] = predictPy;

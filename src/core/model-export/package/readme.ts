@@ -49,6 +49,16 @@ function contents(file: ModelFile): string[] {
       ? [shared, '- Trung bình và độ lệch chuẩn của 160 con số trên tập Huấn luyện (để chuẩn hóa).', '- Một trọng số cho mỗi con số (và mỗi lớp) cùng hệ số tự do.']
       : [shared, `- k = ${audioModel.k} và 160 con số của TOÀN BỘ ${audioModel.points.length} đoạn âm thanh Huấn luyện: k-NN "học" bằng cách nhớ dữ liệu.`];
   }
+  if (file.kind === 'pose') {
+    const joints = file.pose === 'body' ? '17 khớp cơ thể (MoveNet)' : '21 điểm mốc bàn tay (MediaPipe Hand Landmark)';
+    const origin = file.pose === 'body' ? 'gốc ở giữa hai hông, đơn vị là chiều dài thân (giữa vai → giữa hông)' : 'gốc ở cổ tay, đơn vị là khoảng cách cổ tay → gốc ngón giữa';
+    const width = file.mean.length;
+    const shared = `- Cách biến tư thế thành số: tọa độ ${joints}, đổi về ${origin} → ${width} con số (x, y của từng khớp; khớp không thấy rõ là 0).`;
+    const poseModel = file.model;
+    return poseModel.type === 'logistic'
+      ? [shared, `- Trung bình và độ lệch chuẩn của ${width} con số trên tập Huấn luyện (để chuẩn hóa).`, '- Một trọng số cho mỗi con số (và mỗi lớp) cùng hệ số tự do.']
+      : [shared, `- k = ${poseModel.k} và ${width} con số của TOÀN BỘ ${poseModel.points.length} tư thế Huấn luyện: k-NN "học" bằng cách nhớ dữ liệu.`];
+  }
   const cols = `${file.columns.length} cột đầu vào (${encodedWidth(file.columns)} con số sau khi mã hóa)`;
   const shared = `- Cách biến dữ liệu thành số: ${cols}. Cột số được chuẩn hóa bằng trung bình và độ lệch chuẩn của tập Huấn luyện; cột chữ thành các cột 0/1.`;
   switch (m.type) {
@@ -70,6 +80,7 @@ function contents(file: ModelFile): string[] {
 function predictCall(file: ModelFile): string {
   if (file.kind === 'text') return 'model.predict("Câu cần phân loại")';
   if (file.kind === 'audio') return 'model.predict(amThanh)';
+  if (file.kind === 'pose') return 'model.predict(cacKhop)';
   const fields = file.columns.map((c) => `${JSON.stringify(c.name)}: ${c.kind === 'numeric' ? String(Number(c.mean.toFixed(2))) : JSON.stringify(c.categories[0])}`);
   return `model.predict({${fields.join(', ')}})`;
 }
@@ -117,19 +128,60 @@ function audioSection(): string[] {
   ];
 }
 
+function poseSection(file: Extract<ModelFile, { kind: 'pose' }>): string[] {
+  const count = file.mean.length / 2;
+  const hand = file.pose === 'hand';
+  return [
+    `\`cacKhop\` là mảng ${count} điểm \`{ x, y, score }\` (tọa độ theo pixel, độ tin cậy 0–1) do **đúng** mô hình \`${file.detector}\` trả về, theo đúng thứ tự của mô hình đó.`,
+    '',
+    '### Lấy các khớp từ camera',
+    '',
+    '`lup-vision.js` (kèm TensorFlow.js) chạy mô hình nhận dạng khớp trong `detector-data.js`, giống hệt LUP Machine:',
+    '',
+    '```html',
+    '<video id="camera" autoplay muted playsinline></video>',
+    '<script src="lup-runtime.js"></script>',
+    '<script src="lup-vision.js"></script>',
+    '<script src="model-data.js"></script>',
+    '<script src="detector-data.js"></script>',
+    '<script>',
+    '  const model = LUP.load(LUP_MODEL);',
+    '  LUPVision.loadPoseDetector(LUP_POSE_DETECTOR).then(async (detector) => {',
+    "    // ... bật camera cho thẻ video (navigator.mediaDevices.getUserMedia), rồi lặp lại:",
+    `    const { keypoints } = await detector.detect(camera, { mirror: true${hand ? ', guide: true' : ''} });`,
+    '    try { console.log(model.predict(keypoints).label); } catch (loi) { console.log(loi.message); /* không thấy rõ khớp */ }',
+    '  });',
+    '</script>',
+    '```',
+    '',
+    '- `mirror: true` lật khung hình như gương, giống camera trong LUP Machine.',
+    ...(hand ? ['- `guide: true`: mô hình bàn tay chỉ nhìn ô vuông giữa khung (cạnh bằng 70% cạnh ngắn), như khung hướng dẫn trong LUP Machine. Với ảnh tải lên thì bỏ `guide` để nhìn cả ảnh.'] : []),
+    '- Không thấy rõ các khớp cần thiết thì `model.predict` báo lỗi kèm lời nhắc (ví dụ: đứng lùi ra).',
+    '',
+    `Đã có sẵn ${file.mean.length} con số tọa độ đã chuẩn hóa? Gọi \`model.predictFeatures(dacTrung)\`.`,
+    '',
+  ];
+}
+
+const TASK_NAMES = { text: 'phân loại câu', audio: 'phân loại âm thanh', pose: 'phân loại tư thế' } as const;
+
 export function readmeMarkdown(file: ModelFile, card: ModelCardFields | null): string {
   const task =
-    file.kind === 'text' ? 'phân loại câu' : file.kind === 'audio' ? 'phân loại âm thanh' : file.task === 'classification' ? `phân loại "${file.target}"` : `dự đoán số "${file.target}"`;
+    file.kind !== 'tabular' ? TASK_NAMES[file.kind] : file.task === 'classification' ? `phân loại "${file.target}"` : `dự đoán số "${file.target}"`;
   const hasCodeExamples = file.kind === 'text' || file.kind === 'tabular';
   const classes = file.classNames.length > 0 ? [`- **Các lớp:** ${file.classNames.map((c, i) => `${c} (\`${file.classSlugs[i]}\`)`).join(', ')}`] : [];
   const privacy = containsTrainingData(file)
     ? file.kind === 'audio'
       ? '**Lưu ý quyền riêng tư:** gói không chứa âm thanh gốc, nhưng mô hình k-NN chứa 160 con số (ảnh phổ thu gọn) của từng đoạn âm thanh Huấn luyện. Chỉ chia sẻ nếu người thu âm đồng ý.'
-      : '**Lưu ý quyền riêng tư:** mô hình k-NN chứa toàn bộ các dòng dữ liệu Huấn luyện (đã mã hóa). Chỉ chia sẻ gói này nếu dữ liệu đó được phép công khai.'
+      : file.kind === 'pose'
+        ? '**Lưu ý quyền riêng tư:** gói không chứa ảnh hay video, nhưng mô hình k-NN chứa tọa độ khớp (đã chuẩn hóa) của từng tư thế Huấn luyện. Chỉ chia sẻ nếu người tạo dáng đồng ý.'
+        : '**Lưu ý quyền riêng tư:** mô hình k-NN chứa toàn bộ các dòng dữ liệu Huấn luyện (đã mã hóa). Chỉ chia sẻ gói này nếu dữ liệu đó được phép công khai.'
     : file.kind === 'text'
       ? '**Lưu ý quyền riêng tư:** gói không chứa câu gốc, nhưng bộ từ vựng được lấy từ các câu Huấn luyện.'
       : file.kind === 'audio'
         ? '**Quyền riêng tư:** gói chỉ chứa các tham số của mô hình, không chứa âm thanh gốc nào.'
+        : file.kind === 'pose'
+          ? '**Quyền riêng tư:** gói chỉ chứa các tham số của mô hình, không chứa ảnh hay video nào.'
         : '**Quyền riêng tư:** gói chỉ chứa các tham số của mô hình, không chứa dòng dữ liệu gốc nào.';
   return [
     `# ${file.project} — mô hình xuất từ LUP Machine`,
@@ -148,6 +200,9 @@ export function readmeMarkdown(file: ModelFile, card: ModelCardFields | null): s
     '| `lup-model.json` | Toàn bộ con số của mô hình (định dạng lup-model, phiên bản 1) |',
     '| `lup-runtime.js` | Thư viện JavaScript chạy mô hình (không phụ thuộc gì) |',
     '| `model-data.js` | Mô hình dưới dạng tệp JavaScript, để `index.html` mở được trực tiếp từ máy |',
+    ...(file.kind === 'pose'
+      ? ['| `lup-vision.js` | Thư viện nhận dạng khớp trên ảnh / camera (kèm TensorFlow.js) |', '| `detector-data.js` | Mô hình nhận dạng khớp (của Google, giấy phép Apache-2.0 — xem `NOTICE.txt`) |']
+      : []),
     ...(hasCodeExamples ? ['| `examples/` | Mã mẫu JavaScript và Python |'] : []),
     '',
     '## Mô hình gồm những gì',
@@ -166,7 +221,7 @@ export function readmeMarkdown(file: ModelFile, card: ModelCardFields | null): s
     '</script>',
     '```',
     '',
-    ...(hasCodeExamples ? codeSections(file) : audioSection()),
+    ...(file.kind === 'text' || file.kind === 'tabular' ? codeSections(file) : file.kind === 'pose' ? poseSection(file) : audioSection()),
     '## Giới hạn',
     '',
     '- Mô hình chỉ đáng tin với dữ liệu **giống** dữ liệu lúc huấn luyện. Dữ liệu khác hẳn (từ lạ, giá trị ngoài khoảng) có thể cho kết quả sai mà vẫn rất "tự tin".',

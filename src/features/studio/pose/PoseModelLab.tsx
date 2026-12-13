@@ -13,6 +13,7 @@ import { poseNotebook } from '@/core/export/pose-notebook';
 import { contributionMap, encodeVector, importanceMap, predictVector, type TrainedVectorModel, type VectorData, type VectorPrediction } from '@/core/ml/vector-classifier';
 import { keypointCount, perJoint, poseFeatures, type PoseKind } from '@/core/pose/features';
 import { ColabExportPanel } from '@/features/export/ColabExportPanel';
+import { ModelExportPanel } from '@/features/export/ModelExportPanel';
 import { formatPercent, RangeField, Stat } from '@/features/playground/controls';
 import { colorFor } from '@/features/studio/image/lab/class-style';
 import { ExactBadge } from '@/ui/ExactBadge';
@@ -24,6 +25,7 @@ import { ConfusionTable } from '../tabular/EvaluateSection';
 import { PoseCamera } from './PoseCamera';
 import { grabFrame, imageFromFile, loadDetector, type PoseDetection } from './pose-io.browser';
 import { Skeleton } from './Skeleton';
+import { POSE_MODEL_ITEM_KEYS, poseModelZip } from './pose-model-zip';
 import { ClassMarker } from '@/ui/ClassMarker';
 
 /** Tư thế trung bình của mỗi lớp (tọa độ đã chuẩn hóa, gốc tọa độ tại giữa khung vẽ) để vẽ độ quan trọng của khớp. */
@@ -123,6 +125,7 @@ function TryPose({ kind, trained, data }: { readonly kind: PoseKind; readonly tr
 }
 
 interface PoseModelLabProps {
+  readonly projectId: string;
   readonly kind: PoseKind;
   readonly projectName: string;
   /** Mô hình dùng chung với khối "Dạy máy trong 3 bước". */
@@ -132,7 +135,7 @@ interface PoseModelLabProps {
   readonly sampleOf: (id: string) => { readonly keypoints: readonly Keypoint[]; readonly width: number; readonly height: number } | null;
 }
 
-export function PoseModelLab({ kind, projectName, lab, data, sampleOf }: PoseModelLabProps) {
+export function PoseModelLab({ projectId, kind, projectName, lab, data, sampleOf }: PoseModelLabProps) {
   const { t } = useTranslation();
   const { settings, setSettings, trained, current, evaluation, key, trial } = lab;
   const cIndex = Math.max(0, C_LEVELS.findIndex((c) => c >= settings.c));
@@ -243,6 +246,14 @@ export function PoseModelLab({ kind, projectName, lab, data, sampleOf }: PoseMod
           </Step>
           <Step n={6} id="pose-step-use" notebook="use" title={t('pose.steps.use')}>
             <TryPose key={key} kind={kind} trained={current} data={data} />
+            <ModelExportPanel
+              key={key}
+              projectId={projectId}
+              projectName={projectName}
+              includesTrainingData={current.kind === 'knn'}
+              itemKeys={POSE_MODEL_ITEM_KEYS}
+              buildZip={poseModelZip(kind, data, current)}
+            />
             <ColabExportPanel
               projectName={projectName}
               descriptionKey="export.colab.poseDescription"

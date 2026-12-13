@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { AUDIO, FEATURE_LENGTH as AUDIO_FEATURE_LENGTH } from '@/core/audio/features';
+import { keypointCount } from '@/core/pose/features';
 
 export const MODEL_FORMAT = 'lup-model';
 export const MODEL_FORMAT_VERSION = 1;
@@ -132,12 +133,28 @@ export const audioModelFileSchema = z
   })
   .strict();
 
+/** Mô hình nhận dạng khớp mà Studio dùng: tọa độ khớp phải đến từ ĐÚNG mô hình này (thứ tự, ý nghĩa từng điểm). */
+export const POSE_DETECTORS = { body: 'movenet-lightning-4', hand: 'hand-landmark-lite-1' } as const;
+
+export const poseModelFileSchema = z
+  .object({
+    ...headerShape,
+    kind: z.literal('pose'),
+    task: z.literal('classification'),
+    pose: z.enum(['body', 'hand']),
+    detector: z.enum([POSE_DETECTORS.body, POSE_DETECTORS.hand]),
+    ...scalerShape,
+    model: vectorModelSchema,
+  })
+  .strict();
+
 export type TextModelFile = z.infer<typeof textModelFileSchema>;
 export type TabularModelFile = z.infer<typeof tabularModelFileSchema>;
 export type AudioModelFile = z.infer<typeof audioModelFileSchema>;
-export type ModelFile = TextModelFile | TabularModelFile | AudioModelFile;
+export type PoseModelFile = z.infer<typeof poseModelFileSchema>;
+export type ModelFile = TextModelFile | TabularModelFile | AudioModelFile | PoseModelFile;
 
-const modelFileSchema = z.discriminatedUnion('kind', [textModelFileSchema, tabularModelFileSchema, audioModelFileSchema]);
+const modelFileSchema = z.discriminatedUnion('kind', [textModelFileSchema, tabularModelFileSchema, audioModelFileSchema, poseModelFileSchema]);
 
 /** Số đặc trưng sau khi mã hóa: cột số → 1, cột phân loại → mỗi giá trị một cột 0/1. */
 export function encodedWidth(columns: TabularModelFile['columns']): number {
@@ -235,17 +252,27 @@ function checkTabular(file: TabularModelFile): string | null {
   }
 }
 
-function checkAudio(file: AudioModelFile): string | null {
-  const width = AUDIO_FEATURE_LENGTH;
+/** Âm thanh, tư thế: chuẩn hóa + hồi quy logistic hoặc k-NN trên `width` con số. */
+function checkVectorModel(file: AudioModelFile | PoseModelFile, width: number): string | null {
   if (file.mean.length !== width || file.std.length !== width) return `cần ${width} giá trị trung bình và độ lệch chuẩn`;
   const k = file.classNames.length;
   return file.model.type === 'logistic' ? checkLogistic(file.model, k, width) : checkPoints(file.model.points, file.model.targets, width, k);
+}
+
+function checkAudio(file: AudioModelFile): string | null {
+  return checkVectorModel(file, AUDIO_FEATURE_LENGTH);
+}
+
+function checkPose(file: PoseModelFile): string | null {
+  if (file.detector !== POSE_DETECTORS[file.pose]) return `tư thế "${file.pose}" cần mô hình nhận dạng ${POSE_DETECTORS[file.pose]}`;
+  return checkVectorModel(file, keypointCount(file.pose) * 2);
 }
 
 const CHECKS: { readonly [K in ModelFile['kind']]: (file: Extract<ModelFile, { kind: K }>) => string | null } = {
   text: checkText,
   tabular: checkTabular,
   audio: checkAudio,
+  pose: checkPose,
 };
 
 function checkBody(file: ModelFile): string | null {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { BODY_EDGES, HAND_EDGES, type Keypoint } from '@/core/pose/detectors';
+import { BODY_EDGES, HAND_EDGES, type Keypoint } from '@/core/pose/keypoints';
 import { MIN_KEYPOINT_SCORE, type PoseKind } from '@/core/pose/features';
 
 interface SkeletonProps {

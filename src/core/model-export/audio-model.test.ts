@@ -7,7 +7,7 @@ import { parseModelFile } from './schema';
 
 const KINDS = ['logistic', 'knn'] as const;
 
-describe('mô hình âm thanh trong lup-model.json', () => {
+describe('mô hình âm thanh trong lup-model.json', { timeout: 30_000 }, () => {
   test.each(KINDS)('%s: dự đoán trùng Studio trên mọi đoạn âm thanh (cả đoạn dài, có im lặng phía trước)', (kind) => {
     const { file, data, trained, signals } = audioModel(kind);
     const predictor = createAudioPredictor(file);

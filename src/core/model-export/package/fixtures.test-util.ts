@@ -12,9 +12,12 @@ import type { TabularModelKind } from '@/storage/schemas/tabular';
 import { audioFeatures, fitClip } from '@/core/audio/features';
 import { SOUND_KINDS, soundDataset } from '@/core/audio/synthetic-sounds';
 import { prepareVectors, trainVectorModel, type TrainedVectorModel, type VectorData, type VectorModelKind } from '@/core/ml/vector-classifier';
-import { exportAudioModel, exportTabularModel, exportTextModel } from '../export-model';
+import { poseFeatures, type PoseKind } from '@/core/pose/features';
+import type { Keypoint } from '@/core/pose/keypoints';
+import { BODY_POSES, HAND_POSES, poseDataset } from '@/core/pose/synthetic-poses';
+import { exportAudioModel, exportPoseModel, exportTabularModel, exportTextModel } from '../export-model';
 import type { TabularInput } from '../predict';
-import type { AudioModelFile, TabularModelFile, TextModelFile } from '../schema';
+import type { AudioModelFile, PoseModelFile, TabularModelFile, TextModelFile } from '../schema';
 
 export const META = { project: 'Phân loại thử', appVersion: '0.1.0', createdAt: '2026-12-13T00:00:00.000Z' };
 
@@ -64,4 +67,16 @@ export function audioModel(kind: VectorModelKind): { file: AudioModelFile; data:
   if (!r.ok) throw new Error(r.error.code);
   const trained = trainVectorModel(r.data, { kind, c: 1, k: 3 });
   return { file: exportAudioModel(r.data, trained, META), data: r.data, trained, signals: sounds.map((s) => s.signal) };
+}
+
+/** Mô hình tư thế trên bộ tư thế tổng hợp có sẵn (cơ thể: 4 dáng tay, bàn tay: 3 cử chỉ). */
+export function poseModel(pose: PoseKind, kind: VectorModelKind): { file: PoseModelFile; data: VectorData; trained: TrainedVectorModel; samples: Keypoint[][] } {
+  const poses = poseDataset(pose, 2);
+  const names = pose === 'body' ? ['Giơ tay', 'Dang tay', 'Chống hông', 'Thả tay'] : ['Xòe', 'Nắm', 'Chữ V'];
+  const order: readonly string[] = pose === 'body' ? BODY_POSES : HAND_POSES;
+  const examples = poses.map((p, i) => ({ id: `p${i}`, label: order.indexOf(p.pose), features: poseFeatures(pose, p.keypoints)! }));
+  const r = prepareVectors(examples, names, { testRatio: 0.25, seed: 5 });
+  if (!r.ok) throw new Error(r.error.code);
+  const trained = trainVectorModel(r.data, { kind, c: 1, k: 3 });
+  return { file: exportPoseModel(pose, r.data, trained, META), data: r.data, trained, samples: poses.map((p) => p.keypoints) };
 }
