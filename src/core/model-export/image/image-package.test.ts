@@ -6,6 +6,7 @@ const CARD = { authors: 'Nhóm 3', purpose: 'Phân biệt mèo và chó', data: 
 function input(overrides: Partial<ImagePackageInput> = {}): ImagePackageInput {
   return {
     tm: { 'model.json': '{"format":"layers-model"}', 'weights.bin': Uint8Array.from([1, 2, 3, 4]), 'metadata.json': '{"labels":["Mèo","Chó"]}\n' },
+    vision: 'var LUPVision = {};',
     project: 'Thú cưng',
     classNames: ['Mèo', 'Chó'],
     appVersion: '0.1.0',
@@ -24,6 +25,9 @@ describe('gói mô hình ảnh', () => {
       'README.md',
       'examples/ml5-p5.html',
       'examples/teachable-machine.html',
+      'index.html',
+      'lup-vision.js',
+      'model-data.js',
       'tfjs/metadata.json',
       'tfjs/model.json',
       'tfjs/weights.bin',
@@ -47,11 +51,20 @@ describe('gói mô hình ảnh', () => {
 
   test('mã mẫu trỏ tới thư mục tfjs/ và không chèn HTML từ tên lớp', () => {
     const files = imagePackageFiles(input());
-    for (const name of ['examples/teachable-machine.html', 'examples/ml5-p5.html']) {
+    for (const name of ['examples/teachable-machine.html', 'examples/ml5-p5.html', 'index.html']) {
       const html = files[name] as string;
-      expect(html).toContain('../tfjs/');
+      if (name.startsWith('examples/')) expect(html).toContain('../tfjs/');
       expect(html).not.toContain('innerHTML');
     }
+  });
+
+  test('model-data.js chứa nhãn và trọng số base64 để index.html mở bằng file://', () => {
+    const js = imagePackageFiles(input())['model-data.js'] as string;
+    const data = new Function(`${js}; return LUP_IMAGE_MODEL;`)() as { project: string; labels: string[]; weights: string };
+    expect(data).toMatchObject({ project: 'Thú cưng', labels: ['Mèo', 'Chó'], weights: 'AQIDBA==' });
+    const html = imagePackageFiles(input())['index.html'] as string;
+    expect(html).toContain('<script src="lup-vision.js"></script>');
+    expect(html).not.toContain('fetch(');
   });
 
   test('zip giữ nguyên từng byte trọng số', () => {

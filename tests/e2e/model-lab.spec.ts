@@ -115,6 +115,35 @@ test('quy trình đầy đủ với MobileNetV2 thật: dữ liệu → biểu d
   expect(JSON.parse(strFromU8(entries['tfjs/model.json']!)).weightsManifest[0].weights.at(-1)).toEqual({ name: 'dense_1/bias', shape: [2], dtype: 'float32' });
   expect(Object.keys(entries)).toEqual(expect.arrayContaining(['examples/teachable-machine.html', 'examples/ml5-p5.html', 'HUONG-DAN-GITHUB-PAGES.md']));
 
+  // Giải nén rồi mở index.html trực tiếp (file://, không máy chủ, không mạng): chọn một ảnh "ấm" → đoán Lớp 1.
+  const { mkdirSync, writeFileSync } = await import('node:fs');
+  const { dirname, join } = await import('node:path');
+  const { pathToFileURL } = await import('node:url');
+  const packageDir = test.info().outputPath('goi-anh');
+  for (const [name, data] of Object.entries(entries)) {
+    mkdirSync(dirname(join(packageDir, name)), { recursive: true });
+    writeFileSync(join(packageDir, name), data);
+  }
+  const [warmImage] = await makeImages(page, 'warm', 1);
+  const standalone = await page.context().newPage();
+  const standaloneErrors: string[] = [];
+  standalone.on('pageerror', (e) => standaloneErrors.push(e.message));
+  await standalone.goto(pathToFileURL(join(packageDir, 'index.html')).href);
+  await expect(standalone.getByRole('heading', { level: 1 })).toHaveText('Ấm và lạnh');
+  await expect(standalone.getByText('Phân loại ảnh: Lớp 1 · Lớp 2')).toBeVisible({ timeout: 30_000 });
+  await standalone.getByLabel('Chọn ảnh').setInputFiles({ name: 'am.png', mimeType: 'image/png', buffer: warmImage! });
+  await expect(standalone.locator('#result')).toHaveText('Mô hình đoán: Lớp 1');
+  await expect(standalone.locator('.bar')).toHaveCount(2);
+  // Camera giả của trình duyệt kiểm thử: bật → có dự đoán liên tục → tắt.
+  await standalone.locator('#result').evaluate((el) => (el.textContent = ''));
+  await standalone.getByRole('button', { name: 'Bật camera' }).click();
+  await expect(standalone.getByRole('button', { name: 'Tắt camera' })).toBeEnabled();
+  await expect(standalone.locator('#result')).toHaveText(/^Mô hình đoán: Lớp [12]$/);
+  await standalone.getByRole('button', { name: 'Tắt camera' }).click();
+  await expect(standalone.getByRole('button', { name: 'Bật camera' })).toBeEnabled();
+  expect(standaloneErrors).toEqual([]);
+  await standalone.close();
+
   // Giai đoạn 2a: giải thích dự đoán với kích hoạt 7×7 thật, ranh giới 2D, ngưỡng tin cậy.
   await map.getByRole('button').first().click();
   const heatmap = page.getByTestId('cam-heatmap');

@@ -3,6 +3,7 @@
  * huấn luyện lại tầng phân loại bằng Keras, rồi ghép với MobileNetV2 để chuyển sang TensorFlow Lite.
  */
 import { FEATURE_DIM } from '@/core/ml/feature-model';
+import type { SoftmaxParams } from '@/core/ml/softmax-regression';
 import { code, float32ToBase64, markdown, notebook, pyList, pyNumber, pyString, type Notebook } from './notebook';
 
 export interface LabeledFeatures {
@@ -19,13 +20,25 @@ export interface ImageNotebookInput {
   readonly test: LabeledFeatures | null;
   readonly options: { readonly epochs: number; readonly learningRate: number; readonly batchSize: number; readonly seed: number };
   readonly results: { readonly trainAccuracy: number; readonly testAccuracy: number | null };
+  /** Tầng phân loại LUP Machine đã học (epoch cuối): notebook dùng đúng các con số này khi ghép mô hình hoàn chỉnh. */
+  readonly head: SoftmaxParams;
 }
 
 /** Kích thước ảnh và hệ số α của MobileNetV2 mà LUP Machine dùng (trọng số Keras Applications, ImageNet). */
 export const MOBILENET = { alpha: 0.35, size: 224 } as const;
 
+/** W (K × 1280, mỗi hàng một lớp) và b của LUP, dạng float32 base64 như các vector đặc trưng. */
+function headBase64(head: SoftmaxParams): { weights: string; bias: string } {
+  const rows = Array.from({ length: head.numClasses }, (_, k) => head.weights.subarray(k * head.dim, (k + 1) * head.dim));
+  return { weights: float32ToBase64(rows), bias: float32ToBase64([head.bias]) };
+}
+
 export function imageNotebook(input: ImageNotebookInput): Notebook {
   const { options, results } = input;
+  if (input.head.dim !== FEATURE_DIM || input.head.numClasses !== input.classNames.length) {
+    throw new RangeError('Tầng phân loại không khớp số lớp, hãy huấn luyện lại');
+  }
+  const lupHead = headBase64(input.head);
   const test = input.test ?? { xs: [], ys: [] };
   const total = input.train.xs.length + test.xs.length;
 
@@ -82,6 +95,25 @@ export function imageNotebook(input: ImageNotebookInput): Notebook {
       '    python["test_accuracy"] = float(np.mean(pred_test == y_test))',
       'for key, lup_value in LUP.items():',
       '    print(f"{key}: Keras {python[key]:.1%} · LUP Machine {lup_value:.1%}")',
+    ),
+    markdown(
+      '## 3b. Dùng đúng tầng phân loại của LUP Machine',
+      '',
+      'Tầng Keras vừa huấn luyện **gần giống** chứ không trùng khít với LUP Machine. Để mô hình TFLite đoán **giống hệt** LUP Machine, ô dưới đây chép đúng các trọng số W và hệ số tự do b mà LUP Machine đã học vào tầng phân loại.',
+      '',
+      'Muốn dùng tầng Keras vừa huấn luyện thì đặt `DUNG_TRONG_SO_LUP = False`.',
+    ),
+    code(
+      'DUNG_TRONG_SO_LUP = True',
+      `W_LUP = np.frombuffer(base64.b64decode(${pyString(lupHead.weights)}), dtype="<f4").reshape(len(CLASS_NAMES), FEATURE_DIM)`,
+      `b_LUP = np.frombuffer(base64.b64decode(${pyString(lupHead.bias)}), dtype="<f4")`,
+      'if DUNG_TRONG_SO_LUP:',
+      '    head.get_layer("phan_loai").set_weights([W_LUP.T, b_LUP])  # Keras lưu kernel dạng (1280, số lớp)',
+      '    pred_train = head.predict(X_train, verbose=0).argmax(1)',
+      '    lup_train = LUP["train_accuracy"]',
+      '    print(f"Đã dùng trọng số LUP Machine. Độ chính xác Huấn luyện: {np.mean(pred_train == y_train):.1%} (LUP Machine: {lup_train:.1%})")',
+      'else:',
+      '    print("Dùng tầng phân loại Keras vừa huấn luyện.")',
     ),
     markdown(
       '## 4. Mô hình hoàn chỉnh: ảnh → nhãn',

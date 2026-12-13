@@ -6,11 +6,15 @@ import { writeZip } from '@/core/project-file/zip';
 import type { ModelCardFields } from '@/storage/schemas/model-card';
 import { modelCardMarkdown, modelCardSection } from '../package/readme';
 import type { TmImageFiles } from './tm-image-model';
+import { imageModelDataJs } from './model-data';
+import standaloneHtml from './templates/standalone-image.html?raw';
 import teachableMachineHtml from './templates/teachable-machine.html?raw';
 import ml5Html from './templates/ml5-p5.html?raw';
 
 export interface ImagePackageInput {
   readonly tm: TmImageFiles;
+  /** Mã nguồn đã đóng gói của lup-vision.js (kèm TensorFlow.js). */
+  readonly vision: string;
   readonly project: string;
   readonly classNames: readonly string[];
   readonly appVersion: string;
@@ -22,7 +26,10 @@ export interface ImagePackageInput {
 const NOTICE = [
   'Gói mô hình này được tạo bằng LUP Machine — https://github.com/vantupham/lupmachine',
   '',
-  'examples/ và các hướng dẫn: giấy phép MIT, bản quyền (c) các tác giả LUP Machine.',
+  'index.html, lup-vision.js, examples/ và các hướng dẫn: giấy phép MIT, bản quyền (c) các tác giả LUP Machine.',
+  '',
+  'lup-vision.js có kèm TensorFlow.js (https://github.com/tensorflow/tfjs), giấy phép Apache License 2.0,',
+  'bản quyền (c) Google LLC.',
   '',
   'tfjs/weights.bin chứa trọng số MobileNetV2 (alpha 0.35, 224) của Keras Applications, huấn luyện trên ImageNet,',
   'giấy phép Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), bản chuyển sang TensorFlow.js của Google Teachable Machine.',
@@ -94,6 +101,8 @@ export function imageReadme(input: ImagePackageInput): string {
     '',
     '| Tệp | Dùng để |',
     '|---|---|',
+    '| `index.html` | Bấm đúp để thử mô hình bằng camera hoặc ảnh có sẵn (không cần mạng) |',
+    '| `lup-vision.js`, `model-data.js` | Thư viện chạy mô hình (kèm TensorFlow.js) và mô hình viết thành tệp JavaScript, để `index.html` mở được trực tiếp |',
     '| `tfjs/model.json`, `tfjs/weights.bin` | Mô hình TensorFlow.js, cùng khuôn với Teachable Machine |',
     '| `tfjs/metadata.json` | Tên các lớp (theo đúng thứ tự đầu ra của mô hình) |',
     '| `examples/teachable-machine.html` | Thử mô hình với camera bằng thư viện `@teachablemachine/image` |',
@@ -102,13 +111,13 @@ export function imageReadme(input: ImagePackageInput): string {
     '',
     '## Thử ngay trên máy',
     '',
-    'Trình duyệt không cho trang mở bằng cách bấm đúp đọc tệp mô hình bên cạnh, nên cần một máy chủ web nhỏ:',
+    'Giải nén gói rồi **bấm đúp `index.html`**: bật camera hoặc chọn một ảnh. Trang dùng đúng mô hình và cách xử lý ảnh của LUP Machine, không cần mạng. (Ảnh lưu trong LUP Machine được nén JPEG nên phần trăm với ảnh camera trực tiếp có thể lệch rất ít.)',
+    '',
+    'Hai trang trong `examples/` dùng thư viện khác (tải từ Internet) và cần một máy chủ web nhỏ, vì trình duyệt không cho trang mở bằng cách bấm đúp đọc tệp mô hình bên cạnh:',
     '',
     '1. Giải nén gói, mở cửa sổ lệnh (Terminal) **trong thư mục vừa giải nén**.',
     '2. Chạy `python -m http.server 8000` (hoặc `npx serve`).',
     '3. Mở <http://localhost:8000/examples/teachable-machine.html>, bấm **Bật camera** và cho phép dùng camera.',
-    '',
-    'Hai trang mẫu tải thư viện từ Internet nên cần có mạng.',
     '',
     '## Dùng trong trang web của em',
     '',
@@ -134,6 +143,9 @@ export function imageReadme(input: ImagePackageInput): string {
 
 export function imagePackageFiles(input: ImagePackageInput): Record<string, string | Uint8Array> {
   const files: Record<string, string | Uint8Array> = {
+    'index.html': standaloneHtml,
+    'lup-vision.js': input.vision,
+    'model-data.js': imageModelDataJs(input.tm, input.project),
     'README.md': imageReadme(input),
     'NOTICE.txt': NOTICE,
     'HUONG-DAN-GITHUB-PAGES.md': GITHUB_PAGES_GUIDE,

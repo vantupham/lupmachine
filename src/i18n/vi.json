@@ -1775,6 +1775,7 @@
       "itemPage": "index.html: bấm đúp để thử mô hình ngay, không cần mạng.",
       "itemCode": "Thư viện lup-runtime.js, mã mẫu JavaScript và Python (predict.py).",
       "itemReadme": "README.md giải thích mô hình gồm những gì và cách dùng.",
+      "imageItemPage": "index.html: bấm đúp để thử mô hình bằng camera hoặc ảnh, không cần mạng.",
       "imageItemTfjs": "Thư mục tfjs/: mô hình TensorFlow.js dùng được với ml5.js và Scratch (phần mở rộng TM2Scratch).",
       "imageItemExamples": "Hai trang mẫu thử bằng camera, viết bằng các thư viện JavaScript phổ biến.",
       "imageItemPages": "Hướng dẫn đưa mô hình lên GitHub Pages để dán link vào Scratch (TM2Scratch).",

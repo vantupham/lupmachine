@@ -1775,6 +1775,7 @@
       "itemPage": "index.html: double-click to try the model right away, offline.",
       "itemCode": "The lup-runtime.js library plus JavaScript and Python (predict.py) examples.",
       "itemReadme": "README.md explains what the model contains and how to use it.",
+      "imageItemPage": "index.html: double-click to try the model with the webcam or a photo, no internet needed.",
       "imageItemTfjs": "tfjs/ folder: a TensorFlow.js model that works with ml5.js and Scratch (TM2Scratch extension).",
       "imageItemExamples": "Two webcam demo pages built with popular JavaScript libraries.",
       "imageItemPages": "A guide to hosting the model on GitHub Pages so you can paste its link into Scratch (TM2Scratch).",
