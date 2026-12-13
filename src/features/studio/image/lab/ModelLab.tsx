@@ -212,6 +212,7 @@ export function ModelLab({ projectId, projectName, classes, samples, improve }: 
               test: readiness.data.test,
               options: lastOptions,
               results: { trainAccuracy: final.train.accuracy, testAccuracy: final.test?.accuracy ?? null },
+              head: final.params,
             });
           }}
         />

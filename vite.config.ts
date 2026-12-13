@@ -51,8 +51,14 @@ export default defineConfig({
     cspPlugin(),
     serviceWorkerPlugin(fileURLToPath(new URL('./public', import.meta.url))),
     prerenderPlugin(),
-    // Thư viện lup-runtime.js đặt vào gói mô hình xuất ra (import source from 'virtual:lup-runtime').
-    runtimeBundlePlugin(fileURLToPath(new URL('./src/runtime/lup-runtime.ts', import.meta.url)), fileURLToPath(new URL('./src', import.meta.url))),
+    // Thư viện chạy mô hình đặt vào gói mô hình xuất ra (import source from 'virtual:lup-runtime').
+    runtimeBundlePlugin(
+      [
+        { module: 'virtual:lup-runtime', entry: fileURLToPath(new URL('./src/runtime/lup-runtime.ts', import.meta.url)), globalName: 'LUP' },
+        { module: 'virtual:lup-vision', entry: fileURLToPath(new URL('./src/runtime/lup-vision.ts', import.meta.url)), globalName: 'LUPVision' },
+      ],
+      fileURLToPath(new URL('./src', import.meta.url)),
+    ),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

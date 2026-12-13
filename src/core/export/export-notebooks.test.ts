@@ -18,6 +18,7 @@ import { poseFeatures } from '@/core/pose/features';
 import { BODY_POSES, HAND_POSES, poseDataset } from '@/core/pose/synthetic-poses';
 import { audioNotebook } from './audio-notebook';
 import { poseNotebook } from './pose-notebook';
+import { initParams } from '@/core/ml/softmax-regression';
 import { imageNotebook } from './image-notebook';
 import { textNotebook } from './text-notebook';
 import { serializeNotebook, type Notebook } from './notebook';
@@ -104,6 +105,7 @@ describe('notebook dự án ảnh', () => {
       test: make(6),
       options: { epochs: 30, learningRate: 0.001, batchSize: 16, seed: 42 },
       results: { trainAccuracy: 1, testAccuracy: 5 / 6 },
+      head: { ...initParams(1280, 3, createRng(9)), bias: Float32Array.from([0.5, -0.25, 0]) },
     });
     save('image-shapes.ipynb', nb);
     const source = nb.cells.map((c) => c.source.join('')).join('\n');
@@ -113,12 +115,26 @@ describe('notebook dự án ảnh', () => {
     expect(source).toContain('TFLiteConverter');
     expect(source).toContain('"test_accuracy": 0.8333333333333334');
     expect(source).not.toContain('data:image');
+    // Trọng số LUP: hệ số tự do [0.5, -0.25, 0] dạng float32 base64.
+    expect(source).toContain('b_LUP = np.frombuffer(base64.b64decode("AAAAPwAAgL4AAAAA"), dtype="<f4")');
+    expect(source).toContain('head.get_layer("phan_loai").set_weights([W_LUP.T, b_LUP])');
+  });
+
+  test('tầng phân loại không khớp số lớp thì không xuất', () => {
+    expect(() =>
+      imageNotebook({
+        projectName: 'x', appVersion: '0.1.0', exportedAt: 'x', classNames: ['a', 'b'],
+        train: make(4), test: null, options: { epochs: 1, learningRate: 0.01, batchSize: 4, seed: 1 }, results: { trainAccuracy: 0.5, testAccuracy: null },
+        head: initParams(1280, 3, createRng(2)),
+      }),
+    ).toThrow('không khớp số lớp');
   });
 
   test('dự án không có tập Kiểm tra vẫn xuất được', () => {
     const nb = imageNotebook({
       projectName: 'x', appVersion: '0.1.0', exportedAt: 'x', classNames: ['a', 'b', 'c'],
       train: make(6), test: null, options: { epochs: 1, learningRate: 0.01, batchSize: 4, seed: 1 }, results: { trainAccuracy: 0.5, testAccuracy: null },
+      head: initParams(1280, 3, createRng(2)),
     });
     const source = nb.cells.map((c) => c.source.join('')).join('\n');
     expect(source).toContain('X_test = decode("")');

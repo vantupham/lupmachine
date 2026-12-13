@@ -74,11 +74,11 @@ describe('danh sách tệp lưu sẵn', () => {
     expect(list).toEqual(['./', 'assets/app-1a2b.js', 'favicon.svg', 'index.html', 'models/m/model.json']);
   });
 
-  test('giọng máy và onnxruntime WASM không lưu sẵn: thuộc danh sách tệp lớn lưu khi dùng', () => {
-    const built = ['assets/app.js', 'assets/ort-wasm-simd-threaded-AbC1.wasm', 'index.html'];
+  test('giọng máy, onnxruntime WASM và lup-vision.js không lưu sẵn: thuộc danh sách tệp lớn lưu khi dùng', () => {
+    const built = ['assets/app.js', 'assets/ort-wasm-simd-threaded-AbC1.wasm', 'assets/_virtual_lup-vision-Xy9.js', 'assets/_virtual_lup-runtime-Ab1.js', 'index.html'];
     const pub = ['tts/voice.int8.onnx', 'tts/voice.onnx.json', 'tts/README.md', 'models/m/model.json'];
-    expect(precacheList(built, pub)).toEqual(['./', 'assets/app.js', 'index.html', 'models/m/model.json']);
-    expect(largeFileList(built, pub)).toEqual(['assets/ort-wasm-simd-threaded-AbC1.wasm', 'tts/voice.int8.onnx', 'tts/voice.onnx.json']);
+    expect(precacheList(built, pub)).toEqual(['./', 'assets/_virtual_lup-runtime-Ab1.js', 'assets/app.js', 'index.html', 'models/m/model.json']);
+    expect(largeFileList(built, pub)).toEqual(['assets/_virtual_lup-vision-Xy9.js', 'assets/ort-wasm-simd-threaded-AbC1.wasm', 'tts/voice.int8.onnx', 'tts/voice.onnx.json']);
   });
 
   test('liệt kê đệ quy thư mục public bằng đường dẫn dùng dấu /', () => {

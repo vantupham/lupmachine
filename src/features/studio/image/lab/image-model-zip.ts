@@ -8,7 +8,7 @@ import { FEATURE_MODEL_ID } from '@/core/ml/feature-model';
 import type { SoftmaxParams } from '@/core/ml/softmax-regression';
 import type { ModelCardFields } from '@/storage/schemas/model-card';
 
-export const IMAGE_MODEL_ITEM_KEYS = ['export.model.imageItemTfjs', 'export.model.imageItemExamples', 'export.model.imageItemPages'] as const;
+export const IMAGE_MODEL_ITEM_KEYS = ['export.model.imageItemPage', 'export.model.imageItemTfjs', 'export.model.imageItemExamples', 'export.model.imageItemPages'] as const;
 
 export interface ImageHead {
   readonly params: SoftmaxParams;
@@ -33,12 +33,14 @@ async function loadBaseModel(): Promise<BaseImageModel> {
 
 export function imageModelZip(head: ImageHead) {
   return async (meta: ExportMeta, modelCard: ModelCardFields | null): Promise<Uint8Array> => {
-    const [base, { buildTmImageModel }, { buildImagePackage }] = await Promise.all([
+    // lup-vision.js (~1,4 MB, kèm TensorFlow.js) chỉ tải khi bấm nút.
+    const [base, { default: vision }, { buildTmImageModel }, { buildImagePackage }] = await Promise.all([
       loadBaseModel(),
+      import('virtual:lup-vision'),
       import('@/core/model-export/image/tm-image-model'),
       import('@/core/model-export/image/image-package'),
     ]);
     const tm = buildTmImageModel({ base, params: head.params, classNames: head.classNames, ...meta });
-    return buildImagePackage({ tm, ...meta, classNames: head.classNames, metrics: head.metrics, modelCard });
+    return buildImagePackage({ tm, vision, ...meta, classNames: head.classNames, metrics: head.metrics, modelCard });
   };
 }

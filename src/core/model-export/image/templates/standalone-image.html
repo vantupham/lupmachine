@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình ảnh LUP Machine</title>
+<style>
+  :root { color-scheme: light dark; --accent: #0f766e; --rule: #9994; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; margin-bottom: .25rem; }
+  .muted { opacity: .75; font-size: .9rem; }
+  .card { border: 1px solid var(--rule); border-radius: .75rem; padding: 1rem; margin: 1rem 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  button, .file { font: inherit; padding: .5rem 1rem; border: 0; border-radius: .5rem; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }
+  .view { margin-top: 1rem; width: 224px; height: 224px; border-radius: .5rem; background: var(--rule); overflow: hidden; }
+  .view video, .view img { width: 100%; height: 100%; object-fit: cover; }
+  .view video { transform: scaleX(-1); }
+  .result { font-size: 1.25rem; font-weight: 700; }
+  .bar { display: grid; grid-template-columns: 9rem 1fr 3.5rem; gap: .5rem; align-items: center; margin: .25rem 0; }
+  .bar span:nth-child(2) { height: .75rem; border-radius: .375rem; background: var(--rule); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .error { color: #b91c1c; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Mô hình ảnh LUP Machine</h1>
+  <p class="muted" id="subtitle">Đang tải mô hình…</p>
+  <section class="card">
+    <div class="actions">
+      <button type="button" id="camera" disabled>Bật camera</button>
+      <label class="file">Chọn ảnh<input type="file" id="file" accept="image/*" disabled></label>
+    </div>
+    <div class="view" id="view"></div>
+  </section>
+  <section class="card" aria-live="polite">
+    <p class="result" id="result">Bật camera hoặc chọn một ảnh.</p>
+    <div id="bars"></div>
+  </section>
+  <p class="muted">Trang này chạy hoàn toàn trên máy của em: ảnh và camera không gửi đi đâu, không cần mạng. Xem README.md để dùng mô hình ở nơi khác.</p>
+</main>
+<!-- Nạp bằng thẻ script thường (không dùng fetch) để mở được bằng cách bấm đúp vào tệp. -->
+<script src="lup-vision.js"></script>
+<script src="model-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var resultEl = document.getElementById('result');
+  var barsEl = document.getElementById('bars');
+  var view = document.getElementById('view');
+  var cameraButton = document.getElementById('camera');
+  var fileInput = document.getElementById('file');
+  var model = null;
+  var stream = null;
+
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function showError(message) {
+    resultEl.className = 'result error';
+    resultEl.textContent = message;
+    barsEl.replaceChildren();
+  }
+  function percent(p) { return Math.round(p * 100) + '%'; }
+  function messageOf(error) { return error && error.message ? error.message : String(error); }
+
+  function show(prediction) {
+    resultEl.className = 'result';
+    resultEl.textContent = 'Mô hình đoán: ' + prediction.label;
+    barsEl.replaceChildren.apply(barsEl, prediction.probabilities.map(function (p) {
+      var row = el('div');
+      row.className = 'bar';
+      var track = el('span');
+      var fill = el('i');
+      fill.style.width = percent(p.probability);
+      track.append(fill);
+      row.append(el('span', p.label), track, el('span', percent(p.probability)));
+      return row;
+    }));
+  }
+
+  // Mỗi lần bật / tắt camera tăng số phiên: kết quả getUserMedia hay vòng dự đoán của phiên cũ tự dừng
+  // (bấm liên tục hay chọn ảnh lúc camera đang mở cũng không để lại camera chạy ngầm).
+  var session = 0;
+
+  function stopCamera() {
+    session += 1;
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+    cameraButton.disabled = model === null;
+    cameraButton.textContent = 'Bật camera';
+  }
+
+  function predictLoop(video, id) {
+    if (id !== session) return;
+    try {
+      if (video.videoWidth > 0) show(model.predict(video, { mirror: true }));
+    } catch (error) {
+      showError('Không dự đoán được: ' + messageOf(error));
+    }
+    setTimeout(function () { predictLoop(video, id); }, 150);
+  }
+
+  function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showError('Trình duyệt này không cho dùng camera.'); return; }
+    stopCamera();
+    var id = session;
+    cameraButton.disabled = true;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (s) {
+      if (id !== session) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      stream = s;
+      var video = el('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = s;
+      view.replaceChildren(video);
+      return video.play().then(function () {
+        if (id !== session) return;
+        cameraButton.disabled = false;
+        cameraButton.textContent = 'Tắt camera';
+        predictLoop(video, id);
+      });
+    }).catch(function (error) {
+      if (id !== session) return;
+      stopCamera();
+      showError('Không bật được camera: ' + messageOf(error) + '. Hãy cho phép trang dùng camera.');
+    });
+  }
+
+  cameraButton.addEventListener('click', function () {
+    if (stream) stopCamera(); else startCamera();
+  });
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    stopCamera();
+    var img = el('img');
+    img.alt = 'Ảnh đã chọn';
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      try { show(model.predict(img)); } catch (error) { showError('Không dự đoán được: ' + messageOf(error)); }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); showError('Không đọc được ảnh này.'); };
+    img.src = url;
+    view.replaceChildren(img);
+  });
+
+  if (typeof LUPVision === 'undefined' || typeof LUP_IMAGE_MODEL === 'undefined') {
+    showError('Thiếu tệp lup-vision.js hoặc model-data.js: hãy giải nén cả gói rồi mở index.html trong thư mục đó.');
+    return;
+  }
+  document.getElementById('title').textContent = LUP_IMAGE_MODEL.project;
+  LUPVision.loadImageModel(LUP_IMAGE_MODEL).then(function (loaded) {
+    model = loaded;
+    document.getElementById('subtitle').textContent = 'Phân loại ảnh: ' + model.labels.join(' · ');
+    cameraButton.disabled = false;
+    fileInput.disabled = false;
+  }).catch(function (error) {
+    document.getElementById('subtitle').textContent = '';
+    showError('Không mở được mô hình: ' + messageOf(error));
+  });
+})();
+</script>
+</body>
+</html>
