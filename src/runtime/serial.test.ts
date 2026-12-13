@@ -1,4 +1,4 @@
-import { connectSerial, serialMessage, serialPanel, serialSupported } from './serial';
+import { connectSerial, createSerialSender, serialMessage, serialPanel, serialSupported } from './serial';
 
 /** Cổng Serial giả: ghi lại các dòng đã gửi, có thể giả lập rút cáp. */
 function fakePort() {
@@ -143,5 +143,20 @@ describe('Web Serial: gửi kết quả tới mạch', () => {
     await link.close();
     expect(closed).toBe(true);
     expect(link.connected).toBe(false);
+  });
+
+  test('đóng trang (hay mở gói khác) khi hộp chọn cổng còn mở: cổng vừa chọn được đóng ngay, không bị chiếm', async () => {
+    const { port } = fakePort();
+    let choose: (value: unknown) => void = () => undefined;
+    installSerial(() => new Promise((resolve) => (choose = resolve)));
+    const statuses: string[] = [];
+    const sender = createSerialSender((s) => statuses.push(s.state));
+    const pending = sender.connect();
+    sender.disconnect();
+    choose(port);
+    await pending;
+    await vi.waitFor(() => expect(port.closed).toBe(true));
+    expect(sender.connected).toBe(false);
+    expect(statuses).toEqual(['connecting']);
   });
 });

@@ -99,25 +99,151 @@ export function serialMessage(prediction: { readonly slug?: string; readonly val
   return null;
 }
 
-export interface SerialPanel {
+type PredictionLike = { readonly slug?: string; readonly value?: number };
+
+/** Trạng thái kết nối với mạch, để giao diện (trang trong gói hay trang LUP Machine) tự viết lời. */
+export type SerialStatus =
+  | { readonly state: 'idle' }
+  | { readonly state: 'connecting' }
+  /** Đã mở cổng, đang chờ mạch khởi động lại. */
+  | { readonly state: 'waiting' }
+  | { readonly state: 'sent'; readonly message: string }
+  /** Không mở được cổng. */
+  | { readonly state: 'failed'; readonly error: string }
+  /** Đang chạy thì mất kết nối (rút cáp, lỗi ghi). */
+  | { readonly state: 'lost'; readonly error: string }
+  | { readonly state: 'closed' };
+
+export interface SerialSender {
+  /** Hỏi chọn cổng (phải gọi khi bấm nút). Bấm "Hủy" trong hộp chọn cổng: trở về 'idle', không báo lỗi. */
+  connect(): Promise<void>;
+  disconnect(): void;
   /** Gọi sau MỖI lần dự đoán: chỉ gửi khi kết quả khác lần gửi trước và đã giữ nguyên đủ lâu. */
-  send(prediction: { readonly slug?: string; readonly value?: number }): void;
+  send(prediction: PredictionLike): void;
+  readonly connected: boolean;
 }
 
-export interface SerialPanelOptions {
+export interface SerialSenderOptions {
   readonly stableMs?: number;
   readonly bootMs?: number;
 }
 
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Phần chung của nút "Kết nối mạch" (không có giao diện): giữ cổng, chỉ gửi kết quả ĐÃ ĐỔI và giữ nguyên `stableMs`,
+ * sau khi mở cổng chờ `bootMs` rồi gửi lại kết quả đang hiện.
+ */
+export function createSerialSender(onStatus: (status: SerialStatus) => void, options: SerialSenderOptions = {}): SerialSender {
+  const stableMs = options.stableMs ?? STABLE_MS;
+  const bootMs = options.bootMs ?? BOARD_BOOT_MS;
+  let link: SerialLink | null = null;
+  let connecting = false;
+  /** Tăng mỗi lần ngắt: lần kết nối đang chờ (hộp chọn cổng còn mở) biết mình đã bị hủy. */
+  let generation = 0;
+  /** Kết quả mới nhất trang muốn gửi, và kết quả mạch đã nhận. */
+  let latest: string | null = null;
+  let sent: string | null = null;
+  let readyAt = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const drop = (status: SerialStatus) => {
+    clearTimeout(timer);
+    const old = link;
+    link = null;
+    onStatus(status);
+    void old?.close();
+  };
+  const fail = (error: unknown) => drop({ state: 'lost', error: messageOf(error) });
+
+  const flush = () => {
+    if (!link || latest === null || latest === sent) return;
+    if (!link.connected) {
+      fail(new Error('mạch đã bị rút ra'));
+      return;
+    }
+    sent = latest;
+    onStatus({ state: 'sent', message: latest });
+    link.send(latest).catch(fail);
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = setTimeout(flush, Math.max(stableMs, readyAt - Date.now()));
+  };
+
+  return {
+    get connected() {
+      return link !== null;
+    },
+    async connect() {
+      if (link || connecting) return;
+      connecting = true;
+      onStatus({ state: 'connecting' });
+      const attempt = generation;
+      try {
+        const opened = await connectSerial();
+        // Đã bấm ngắt / đóng trang trong lúc chọn cổng: đóng ngay cổng vừa mở, không giữ chiếm cổng.
+        if (attempt !== generation) {
+          void opened.close();
+          return;
+        }
+        link = opened;
+        sent = null;
+        readyAt = Date.now() + bootMs;
+        onStatus({ state: 'waiting' });
+        schedule(); // gửi lại kết quả đang hiện khi mạch đã sẵn sàng
+      } catch (error: unknown) {
+        onStatus(error instanceof Error && error.name === 'NotFoundError' ? { state: 'idle' } : { state: 'failed', error: messageOf(error) });
+      } finally {
+        connecting = false;
+      }
+    },
+    disconnect() {
+      generation += 1;
+      if (link) drop({ state: 'closed' });
+    },
+    send(prediction) {
+      const message = serialMessage(prediction);
+      if (message === null) return;
+      latest = message;
+      if (link) schedule();
+    },
+  };
+}
+
+export interface SerialPanel {
+  send(prediction: PredictionLike): void;
+}
+
 const CONNECT_LABEL = 'Kết nối mạch (Serial)';
+
+/** Lời trạng thái (tiếng Việt) của trang index.html trong gói. */
+function statusText(status: SerialStatus): string {
+  switch (status.state) {
+    case 'idle':
+      return 'Cắm mạch vào cổng USB rồi bấm nút: mỗi lần kết quả đổi, trang gửi một dòng tên lớp không dấu (115200 baud).';
+    case 'connecting':
+      return 'Chọn cổng của mạch trong hộp thoại của trình duyệt…';
+    case 'waiting':
+      return 'Đã kết nối. Chờ mạch khởi động rồi gửi kết quả…';
+    case 'sent':
+      return `Đã gửi: ${status.message}`;
+    case 'failed':
+      return `Không kết nối được với mạch: ${status.error}`;
+    case 'lost':
+      return `Mất kết nối với mạch: ${status.error}`;
+    case 'closed':
+      return 'Đã ngắt kết nối với mạch.';
+  }
+}
 
 /**
  * Dựng nút "Kết nối mạch" và dòng trạng thái trong `container` (chỉ dùng textContent).
  * Trình duyệt không có Web Serial: chỉ hiện lời nhắc.
  */
-export function serialPanel(container: HTMLElement, options: SerialPanelOptions = {}): SerialPanel {
-  const stableMs = options.stableMs ?? STABLE_MS;
-  const bootMs = options.bootMs ?? BOARD_BOOT_MS;
+export function serialPanel(container: HTMLElement, options: SerialSenderOptions = {}): SerialPanel {
   const status = document.createElement('p');
   status.className = 'muted';
   status.setAttribute('role', 'status');
@@ -128,73 +254,17 @@ export function serialPanel(container: HTMLElement, options: SerialPanelOptions 
   }
   const button = document.createElement('button');
   button.type = 'button';
+  const sender = createSerialSender((s) => {
+    status.textContent = statusText(s);
+    button.disabled = s.state === 'connecting';
+    button.textContent = s.state === 'waiting' || s.state === 'sent' ? 'Ngắt kết nối mạch' : CONNECT_LABEL;
+  }, options);
   button.textContent = CONNECT_LABEL;
-  status.textContent = 'Cắm mạch vào cổng USB rồi bấm nút: mỗi lần kết quả đổi, trang gửi một dòng tên lớp không dấu (115200 baud).';
+  status.textContent = statusText({ state: 'idle' });
   container.replaceChildren(button, status);
-
-  let link: SerialLink | null = null;
-  /** Kết quả mới nhất trang muốn gửi, và kết quả mạch đã nhận. */
-  let latest: string | null = null;
-  let sent: string | null = null;
-  let readyAt = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  const drop = (message: string) => {
-    clearTimeout(timer);
-    const old = link;
-    link = null;
-    button.textContent = CONNECT_LABEL;
-    status.textContent = message;
-    void old?.close();
-  };
-  const fail = (error: unknown) => drop(`Mất kết nối với mạch: ${error instanceof Error ? error.message : String(error)}`);
-
-  const flush = () => {
-    if (!link || latest === null || latest === sent) return;
-    if (!link.connected) {
-      fail(new Error('mạch đã bị rút ra'));
-      return;
-    }
-    sent = latest;
-    status.textContent = `Đã gửi: ${latest}`;
-    link.send(latest).catch(fail);
-  };
-  const schedule = () => {
-    clearTimeout(timer);
-    timer = setTimeout(flush, Math.max(stableMs, readyAt - Date.now()));
-  };
-
   button.addEventListener('click', () => {
-    if (link) {
-      drop('Đã ngắt kết nối với mạch.');
-      return;
-    }
-    button.disabled = true;
-    connectSerial()
-      .then((opened) => {
-        link = opened;
-        sent = null;
-        readyAt = Date.now() + bootMs;
-        button.textContent = 'Ngắt kết nối mạch';
-        status.textContent = 'Đã kết nối. Chờ mạch khởi động rồi gửi kết quả…';
-        schedule(); // gửi lại kết quả đang hiện khi mạch đã sẵn sàng
-      })
-      .catch((error: unknown) => {
-        // Bấm "Hủy" trong hộp chọn cổng không phải lỗi.
-        if (error instanceof Error && error.name === 'NotFoundError') return;
-        status.textContent = `Không kết nối được với mạch: ${error instanceof Error ? error.message : String(error)}`;
-      })
-      .finally(() => {
-        button.disabled = false;
-      });
+    if (sender.connected) sender.disconnect();
+    else void sender.connect();
   });
-
-  return {
-    send(prediction) {
-      const message = serialMessage(prediction);
-      if (message === null) return;
-      latest = message;
-      if (link) schedule();
-    },
-  };
+  return { send: (prediction) => sender.send(prediction) };
 }

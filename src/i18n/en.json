@@ -13,7 +13,8 @@
     "teacher": "Teacher corner",
     "ethics": "AI ethics",
     "glossary": "Glossary",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "runner": "Run a model"
   },
   "mode": {
     "label": "Learning mode",
@@ -1783,6 +1784,8 @@
       "imageItemTfjs": "tfjs/ folder: a TensorFlow.js model that works with ml5.js and Scratch (TM2Scratch extension).",
       "imageItemExamples": "Two webcam demo pages built with popular JavaScript libraries.",
       "imageItemPages": "A guide to hosting the model on GitHub Pages so you can paste its link into Scratch (TM2Scratch).",
+      "itemBoard": "A Connect board button sends results to micro:bit, Yolo:Bit, Arduino (sample code in the package). Open a downloaded package on the page",
+      "runnerLink": "Run a model",
       "cardReminder": "The model card is incomplete. People who get the package will not know what the model is for or when it fails.",
       "cardLink": "Fill in the model card",
       "trainingDataConfirm": "A k-NN model contains all training data (turned into numbers). I confirm this data may be shared.",
@@ -3914,6 +3917,10 @@
     "faq": {
       "title": "FAQ: is LUP Machine free, and is student data safe?",
       "summary": "Frequently asked questions about LUP Machine: free, no account, data stays on the device, works offline, assigning and grading work, using it on a phone."
+    },
+    "runner": {
+      "title": "Run an exported model and send results to micro:bit, Arduino",
+      "summary": "Open a model package downloaded from LUP Machine (.zip) to try it in the browser and send results to micro:bit, Yolo:Bit or Arduino over USB."
     }
   },
   "glossaryPage": {
@@ -4463,6 +4470,58 @@
       "neverSettled": "By the last epoch, the machine still does not guess this image correctly as {{cls}}.",
       "chart": "Probability of {{cls}} (%)",
       "note": "Change the image in the network diagram above. Drag the replay slider to see each epoch."
+    }
+  },
+  "runner": {
+    "title": "Run a model",
+    "lead": "Open a model package downloaded from LUP Machine to use it now, including sending results to a board.",
+    "open": "Open model package (.zip)",
+    "openHint": "The .zip from the \"Download model package\" button in step 6, or a lup-model.json file.",
+    "privacy": "The model runs on this device and nothing is sent anywhere.",
+    "opening": "Opening…",
+    "error": "Could not open: {{message}}",
+    "loadError": "Could not load the model: {{message}}",
+    "kind": {
+      "text": "Sentence classification",
+      "tabular": "Prediction from a table",
+      "audio": "Sound classification",
+      "image": "Image classification",
+      "pose": "Pose classification"
+    },
+    "classes": "Classes: {{list}}",
+    "accuracy": "{{value}} correct on the Test set at export",
+    "r2": "R² = {{value}} on the Test set at export",
+    "card": "Model card",
+    "tryTitle": "Try the model",
+    "predict": "Predict",
+    "textLabel": "Sentence to classify",
+    "numberPlaceholder": "average {{mean}}",
+    "record": "Record 1.5 seconds",
+    "recording": "Recording…",
+    "audioFile": "Choose a sound file",
+    "cameraOn": "Turn on camera",
+    "cameraOff": "Turn off camera",
+    "photo": "Choose a photo",
+    "cameraDenied": "Camera access was not allowed.",
+    "cameraUnavailable": "The camera could not be started on this device.",
+    "loadingModel": "Loading the model…",
+    "resultEmpty": "No result yet.",
+    "predicted": "The model predicts: {{label}}",
+    "value": "Prediction: {{value}}",
+    "probabilities": "Probability of each class",
+    "serial": {
+      "title": "Send results to a board",
+      "hint": "micro:bit, Yolo:Bit, Arduino over USB, 115200 baud. Sample code and a guide are in the package.",
+      "connect": "Connect board (Serial)",
+      "disconnect": "Disconnect board",
+      "unsupported": "This browser has no Web Serial: use Chrome or Edge on a computer.",
+      "idle": "Each time the result changes, the page sends one line with the class name without accents.",
+      "connecting": "Choose the board’s port…",
+      "waiting": "Connected. Waiting for the board to start…",
+      "sent": "Sent: {{message}}",
+      "failed": "Could not connect: {{error}}",
+      "lost": "Connection lost: {{error}}",
+      "closed": "Disconnected."
     }
   }
 }

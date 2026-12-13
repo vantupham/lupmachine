@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 
 test('xuất gói mô hình văn bản, mở index.html trực tiếp từ máy (file://) và dự đoán như trong Studio', async ({ page, context }) => {
+  test.setTimeout(120_000); // thêm phần mở gói (file:// và trang Chạy mô hình)
   await page.addInitScript(() => {
     window.localStorage.setItem('lup.language', 'vi');
     window.localStorage.setItem('lup.mode', 'expert');
@@ -63,4 +64,31 @@ test('xuất gói mô hình văn bản, mở index.html trực tiếp từ máy 
   await expect.poll(serialLines).toEqual(['che\n', 'khen\n']);
   await expect(standalone.getByRole('status').filter({ hasText: 'Đã gửi: khen' })).toBeVisible();
   expect(errors).toEqual([]);
+
+  // Trang "Chạy mô hình" của LUP Machine mở đúng gói vừa tải, dự đoán như Studio và gửi kết quả tới mạch.
+  const runner = await context.newPage();
+  await runner.addInitScript(() => {
+    window.localStorage.setItem('lup.language', 'vi');
+    const sent: string[] = [];
+    Object.assign(window, { serialLines: sent });
+    const port = {
+      open: async () => undefined,
+      close: async () => undefined,
+      addEventListener: () => undefined,
+      writable: new WritableStream<Uint8Array>({ write: (chunk) => void sent.push(new TextDecoder().decode(chunk)) }),
+    };
+    Object.defineProperty(navigator, 'serial', { value: { requestPort: async () => port }, configurable: true });
+  });
+  await runner.goto('./chay-mo-hinh');
+  await runner.getByLabel('Mở gói mô hình (.zip)').setInputFiles(zipPath);
+  await expect(runner.getByRole('heading', { level: 2, name: 'Căng tin xuất' })).toBeVisible();
+  await runner.getByLabel('Câu cần phân loại').fill('Phải chờ rất lâu, bàn ăn bẩn.');
+  await runner.getByRole('button', { name: 'Dự đoán' }).click();
+  await expect(runner.getByTestId('runner-result')).toHaveText('Mô hình đoán: chê');
+  await runner.getByRole('button', { name: 'Kết nối mạch (Serial)' }).click();
+  await expect.poll(() => runner.evaluate(() => (window as unknown as { serialLines: string[] }).serialLines)).toEqual(['che\n']);
+  await expect(runner.getByRole('status').filter({ hasText: 'Đã gửi: che' })).toBeVisible();
+  // tệp lạ: báo lỗi rõ, không vỡ trang
+  await runner.getByLabel('Mở gói mô hình (.zip)').setInputFiles({ name: 'khac.zip', mimeType: 'application/zip', buffer: Buffer.from('không phải zip') });
+  await expect(runner.getByRole('alert')).toContainText('Không mở được');
 });

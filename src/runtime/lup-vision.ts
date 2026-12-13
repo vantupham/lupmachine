@@ -27,7 +27,7 @@ import { centerCropBox, MODEL_INPUT_SIZE, rgbaToModelInput, type RgbaImage } fro
 export const version = '1';
 
 /** Gửi kết quả tới micro:bit, Yolo:Bit, Arduino qua Web Serial (xem README của gói). */
-export { connectSerial, SERIAL_BAUD_RATE, serialMessage, serialPanel, serialSupported, type SerialLink, type SerialPanel } from './serial';
+export { connectSerial, createSerialSender, SERIAL_BAUD_RATE, serialMessage, serialPanel, serialSupported, type SerialLink, type SerialPanel, type SerialSender, type SerialStatus } from './serial';
 
 /** Các cặp khớp nối với nhau để vẽ bộ xương (chỉ số theo thứ tự khớp). */
 export const POSE_EDGES = { body: BODY_EDGES, hand: HAND_EDGES } as const;

@@ -120,6 +120,9 @@ export function Layout() {
           <Link to={PATHS.faq} className="text-primary hover:underline">
             {t('nav.faq')}
           </Link>
+          <Link to={PATHS.runner} className="text-primary hover:underline">
+            {t('nav.runner')}
+          </Link>
         </p>
         {offline !== 'off' && (
           <p role="status" className={`mt-1 ${offline === 'error' ? 'text-warning' : offline === 'ready' ? 'text-accent' : ''}`} data-testid="offline-status">

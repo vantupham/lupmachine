@@ -26,6 +26,7 @@ function wav(hz: number, seconds: number, rate = 44_100): Buffer {
 }
 
 test('Studio âm thanh: âm thanh mẫu, thu bằng micro (giả), tải tệp WAV và nhận ra tiếng còi', async ({ page }) => {
+  test.setTimeout(120_000); // thêm phần mở gói (file:// và trang Chạy mô hình)
   await page.addInitScript(() => {
     window.localStorage.setItem('lup.language', 'vi');
     // Spec này thao tác trong 6 bước chi tiết: dùng Chuyên sâu (không có khối làm nhanh, các bước luôn mở).
@@ -88,6 +89,14 @@ test('Studio âm thanh: âm thanh mẫu, thu bằng micro (giả), tải tệp W
   await expect(standalone.getByRole('button', { name: 'Thu âm 1,5 giây' })).toBeEnabled();
   expect(errors).toEqual([]);
   await standalone.close();
+
+  // Trang "Chạy mô hình": cùng gói, cùng tiếng huýt 1800 Hz → Còi.
+  const runner = await page.context().newPage();
+  await runner.goto('./chay-mo-hinh');
+  await runner.getByLabel('Mở gói mô hình (.zip)').setInputFiles((await download.path())!);
+  await runner.getByLabel('Chọn tệp âm thanh').setInputFiles({ name: 'thu.wav', mimeType: 'audio/wav', buffer: wav(1800, 0.6) });
+  await expect(runner.getByTestId('runner-result')).toHaveText('Mô hình đoán: Còi', { timeout: 15_000 });
+  await runner.close();
 
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/audio-studio.png`, fullPage: true });
 });

@@ -167,6 +167,7 @@ export function publicPages(t: Translate): PageMeta[] {
     section(PATHS.about, 'about', t('nav.about')),
     section(PATHS.glossary, 'glossary', t('glossaryPage.title'), [], glossaryEntries(t)),
     section(PATHS.faq, 'faq', t('faq.title'), [], faqEntries(t)),
+    section(PATHS.runner, 'runner', t('runner.title')),
   ];
   const homePage: PageMeta = {
     path: PATHS.home,

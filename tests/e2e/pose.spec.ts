@@ -71,6 +71,14 @@ test('Studio tư thế (cơ thể): MoveNet thật nhận ảnh người đứng
   expect(errors).toEqual([]);
   await standalone.close();
 
+  // Trang "Chạy mô hình": cùng ảnh cho cùng kết quả như Studio.
+  const runner = await page.context().newPage();
+  await runner.goto('./chay-mo-hinh');
+  await runner.getByLabel('Mở gói mô hình (.zip)').setInputFiles((await download.path())!);
+  await runner.getByLabel('Chọn ảnh').setInputFiles(join(PHOTOS, 'person-standing.jpg'));
+  await expect(runner.getByTestId('runner-result')).toHaveText(`Mô hình đoán: ${label}`, { timeout: 30_000 });
+  await runner.close();
+
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/pose-body.png`, fullPage: true });
 });
 
