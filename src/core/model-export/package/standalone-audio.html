@@ -103,61 +103,98 @@
     });
   }
 
+  /** Thu âm và đọc tệp không chạy cùng lúc: một việc xong mới cho bấm tiếp. */
+  function setBusy(isBusy) {
+    recordButton.disabled = isBusy;
+    fileInput.disabled = isBusy;
+  }
+
+  /** Chạy `work(dọnDẹp)`; mọi đường kết thúc (xong, lỗi, quá giờ) đều tắt micro, đóng AudioContext và mở lại nút. */
+  function runTask(work) {
+    var resources = { stream: null, ctx: null, timer: null };
+    var done = false;
+    function cleanup() {
+      if (done) return;
+      done = true;
+      clearTimeout(resources.timer);
+      if (resources.stream) resources.stream.getTracks().forEach(function (t) { t.stop(); });
+      if (resources.ctx) resources.ctx.close().catch(function () {});
+      setBusy(false);
+    }
+    setBusy(true);
+    Promise.resolve().then(function () { return work(resources); }).catch(function (error) {
+      statusEl.textContent = '';
+      showError(messageOf(error));
+    }).then(cleanup);
+  }
+
   function record() {
     if (!AudioCtx || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showError('Trình duyệt này không cho thu âm.'); return; }
-    recordButton.disabled = true;
     statusEl.textContent = 'Đang thu âm…';
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (stream) {
-      var ctx = new AudioCtx();
-      var source = ctx.createMediaStreamSource(stream);
-      // ScriptProcessorNode cũ nhưng chạy được ở mọi trình duyệt mà không cần tệp worklet riêng
-      var processor = ctx.createScriptProcessor(4096, 1, 1);
-      var target = Math.ceil(RECORD_SECONDS * ctx.sampleRate);
-      var chunks = [];
-      var collected = 0;
-      function finish() {
-        processor.disconnect();
-        source.disconnect();
-        stream.getTracks().forEach(function (t) { t.stop(); });
-      }
-      processor.onaudioprocess = function (event) {
-        if (collected >= target) return;
-        var data = event.inputBuffer.getChannelData(0);
-        chunks.push(data.slice(0, Math.min(data.length, target - collected)));
-        collected += data.length;
-        if (collected < target) return;
-        finish();
-        var total = chunks.reduce(function (n, c) { return n + c.length; }, 0);
-        var buffer = ctx.createBuffer(1, total, ctx.sampleRate);
-        var merged = new Float32Array(total);
-        var offset = 0;
-        chunks.forEach(function (c) { merged.set(c, offset); offset += c.length; });
-        buffer.copyToChannel(merged, 0);
-        predictBuffer(buffer).catch(function (error) { showError('Không dự đoán được: ' + messageOf(error)); }).then(function () {
-          recordButton.disabled = false;
-          ctx.close();
+    runTask(function (r) {
+      return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).catch(function (error) {
+        throw new Error('Không thu âm được: ' + messageOf(error) + '. Hãy cho phép trang dùng micro.');
+      }).then(function (stream) {
+        r.stream = stream;
+        r.ctx = new AudioCtx();
+        var ctx = r.ctx;
+        var source = ctx.createMediaStreamSource(stream);
+        // ScriptProcessorNode cũ nhưng chạy được ở mọi trình duyệt mà không cần tệp worklet riêng
+        var processor = ctx.createScriptProcessor(4096, 1, 1);
+        var target = Math.ceil(RECORD_SECONDS * ctx.sampleRate);
+        var chunks = [];
+        var collected = 0;
+        var recorded = new Promise(function (resolve, reject) {
+          // Không nhận được âm thanh (micro bị chặn, AudioContext không chạy): dừng thay vì chờ mãi.
+          r.timer = setTimeout(function () { reject(new Error('Không nhận được âm thanh từ micro.')); }, (RECORD_SECONDS + 3) * 1000);
+          processor.onaudioprocess = function (event) {
+            try {
+              if (collected >= target) return;
+              var data = event.inputBuffer.getChannelData(0);
+              chunks.push(data.slice(0, Math.min(data.length, target - collected)));
+              collected += data.length;
+              if (collected < target) return;
+              processor.disconnect();
+              source.disconnect();
+              var merged = new Float32Array(chunks.reduce(function (n, c) { return n + c.length; }, 0));
+              var offset = 0;
+              chunks.forEach(function (c) { merged.set(c, offset); offset += c.length; });
+              var buffer = ctx.createBuffer(1, merged.length, ctx.sampleRate);
+              buffer.copyToChannel(merged, 0);
+              resolve(buffer);
+            } catch (error) {
+              reject(error);
+            }
+          };
         });
-      };
-      source.connect(processor);
-      processor.connect(ctx.destination);
-    }).catch(function (error) {
-      recordButton.disabled = false;
-      statusEl.textContent = '';
-      showError('Không thu âm được: ' + messageOf(error) + '. Hãy cho phép trang dùng micro.');
+        source.connect(processor);
+        processor.connect(ctx.destination);
+        return ctx.resume().then(function () { return recorded; });
+      }).then(function (buffer) {
+        // Thu xong: tắt micro ngay, rồi mới tính
+        r.stream.getTracks().forEach(function (t) { t.stop(); });
+        return predictBuffer(buffer);
+      });
     });
   }
 
   function readFile() {
     var file = fileInput.files && fileInput.files[0];
+    fileInput.value = ''; // chọn lại đúng tệp đó vẫn chạy
     if (!file) return;
     if (!AudioCtx) { showError('Trình duyệt này không đọc được âm thanh.'); return; }
-    var ctx = new AudioCtx();
-    file.arrayBuffer().then(function (bytes) { return ctx.decodeAudioData(bytes); }).then(function (buffer) {
-      if (buffer.duration > MAX_FILE_SECONDS) throw new Error('tệp dài quá ' + MAX_FILE_SECONDS + ' giây');
-      return predictBuffer(buffer);
-    }).catch(function (error) {
-      showError('Không đọc được tệp âm thanh: ' + messageOf(error));
-    }).then(function () { ctx.close(); });
+    statusEl.textContent = 'Đang đọc tệp…';
+    runTask(function (r) {
+      r.ctx = new AudioCtx();
+      return file.arrayBuffer().then(function (bytes) {
+        return new Promise(function (resolve, reject) { r.ctx.decodeAudioData(bytes, resolve, reject); });
+      }).catch(function (error) {
+        throw new Error('Không đọc được tệp âm thanh: ' + messageOf(error));
+      }).then(function (buffer) {
+        if (buffer.duration > MAX_FILE_SECONDS) throw new Error('Tệp dài quá ' + MAX_FILE_SECONDS + ' giây.');
+        return predictBuffer(buffer);
+      });
+    });
   }
 
   try {
@@ -165,8 +202,7 @@
     model = LUP.load(LUP_MODEL);
     if (model.kind !== 'audio') throw new Error('trang này dành cho mô hình âm thanh');
   } catch (error) {
-    recordButton.disabled = true;
-    fileInput.disabled = true;
+    setBusy(true);
     showError('Không mở được mô hình: ' + messageOf(error));
     return;
   }
