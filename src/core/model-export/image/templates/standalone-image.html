@@ -40,6 +40,7 @@
     <p class="result" id="result">Bật camera hoặc chọn một ảnh.</p>
     <div id="bars"></div>
   </section>
+  <section class="card" id="serial" aria-label="Gửi kết quả tới mạch"></section>
   <p class="muted">Trang này chạy hoàn toàn trên máy của em: ảnh và camera không gửi đi đâu, không cần mạng. Xem README.md để dùng mô hình ở nơi khác.</p>
 </main>
 <!-- Nạp bằng thẻ script thường (không dùng fetch) để mở được bằng cách bấm đúp vào tệp. -->
@@ -48,6 +49,8 @@
 <script>
 (function () {
   'use strict';
+  // Gửi kết quả tới micro:bit, Yolo:Bit, Arduino qua Web Serial (chỉ khi đã bấm "Kết nối mạch").
+  var serial = { send: function () {} };
   var resultEl = document.getElementById('result');
   var barsEl = document.getElementById('bars');
   var view = document.getElementById('view');
@@ -72,6 +75,7 @@
   function show(prediction) {
     resultEl.className = 'result';
     resultEl.textContent = 'Mô hình đoán: ' + prediction.label;
+    serial.send(prediction);
     barsEl.replaceChildren.apply(barsEl, prediction.probabilities.map(function (p) {
       var row = el('div');
       row.className = 'bar';
@@ -157,6 +161,7 @@
     return;
   }
   document.getElementById('title').textContent = LUP_IMAGE_MODEL.project;
+  serial = LUPVision.serialPanel(document.getElementById('serial'));
   LUPVision.loadImageModel(LUP_IMAGE_MODEL).then(function (loaded) {
     model = loaded;
     document.getElementById('subtitle').textContent = 'Phân loại ảnh: ' + model.labels.join(' · ');

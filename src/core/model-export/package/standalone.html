@@ -32,6 +32,7 @@
     <p class="result" id="result">Nhập dữ liệu rồi bấm “Dự đoán”.</p>
     <div id="bars"></div>
   </section>
+  <section class="card" id="serial" aria-label="Gửi kết quả tới mạch"></section>
   <p class="muted">Trang này chạy hoàn toàn trên máy của em, không gửi dữ liệu đi đâu. Xem README.md để dùng mô hình trong chương trình riêng.</p>
 </main>
 <!-- Nạp bằng thẻ script thường (không dùng fetch) để mở được bằng cách bấm đúp vào tệp. -->
@@ -40,6 +41,8 @@
 <script>
 (function () {
   'use strict';
+  // Gửi kết quả tới micro:bit, Yolo:Bit, Arduino qua Web Serial (chỉ khi đã bấm "Kết nối mạch").
+  var serial = { send: function () {} };
   var resultEl = document.getElementById('result');
   var barsEl = document.getElementById('bars');
   var form = document.getElementById('form');
@@ -64,6 +67,7 @@
     showError(error.message);
     return;
   }
+  serial = LUP.serialPanel(document.getElementById('serial'));
   var file = model.file;
   document.title = file.project + ' — mô hình LUP Machine';
   document.getElementById('title').textContent = file.project;
@@ -110,6 +114,7 @@
     event.preventDefault();
     try {
       var p = model.predict(read());
+      serial.send(p);
       resultEl.className = 'result';
       barsEl.replaceChildren();
       if (p.value !== undefined) {

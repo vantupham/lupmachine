@@ -35,13 +35,32 @@ test('xuất gói mô hình văn bản, mở index.html trực tiếp từ máy 
   const standalone = await context.newPage();
   const errors: string[] = [];
   standalone.on('pageerror', (error) => errors.push(error.message));
+  // Cổng Serial giả (micro:bit / Arduino): ghi lại các dòng trang gửi đi.
+  await standalone.addInitScript(() => {
+    const sent: string[] = [];
+    Object.assign(window, { serialLines: sent });
+    const port = {
+      open: async () => undefined,
+      close: async () => undefined,
+      addEventListener: () => undefined,
+      writable: new WritableStream<Uint8Array>({ write: (chunk) => void sent.push(new TextDecoder().decode(chunk)) }),
+    };
+    Object.defineProperty(navigator, 'serial', { value: { requestPort: async () => port }, configurable: true });
+  });
   await standalone.goto(pathToFileURL(join(dir, 'index.html')).href);
   await expect(standalone.getByRole('heading', { level: 1 })).toHaveText('Căng tin xuất');
+  await standalone.getByRole('button', { name: 'Kết nối mạch (Serial)' }).click();
+  await expect(standalone.getByRole('button', { name: 'Ngắt kết nối mạch' })).toBeVisible();
   await standalone.getByLabel('Câu cần phân loại').fill('Phải chờ rất lâu, bàn ăn bẩn.');
   await standalone.getByRole('button', { name: 'Dự đoán' }).click();
   await expect(standalone.locator('#result')).toHaveText(/^Dự đoán: chê \(\d+%\)$/);
+  // mỗi lần kết quả đổi (và giữ nguyên 0,3 giây; lần đầu chờ mạch khởi động 2 giây), mạch nhận một dòng tên lớp không dấu
+  const serialLines = () => standalone.evaluate(() => (window as unknown as { serialLines: string[] }).serialLines);
+  await expect.poll(serialLines).toEqual(['che\n']);
   await standalone.getByLabel('Câu cần phân loại').fill('Cơm ngon, cô bán hàng vui vẻ.');
   await standalone.getByRole('button', { name: 'Dự đoán' }).click();
   await expect(standalone.locator('#result')).toHaveText(/^Dự đoán: khen/);
+  await expect.poll(serialLines).toEqual(['che\n', 'khen\n']);
+  await expect(standalone.getByRole('status').filter({ hasText: 'Đã gửi: khen' })).toBeVisible();
   expect(errors).toEqual([]);
 });

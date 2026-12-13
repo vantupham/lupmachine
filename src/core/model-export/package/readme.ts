@@ -203,7 +203,8 @@ export function readmeMarkdown(file: ModelFile, card: ModelCardFields | null): s
     ...(file.kind === 'pose'
       ? ['| `lup-vision.js` | Thư viện nhận dạng khớp trên ảnh / camera (kèm TensorFlow.js) |', '| `detector-data.js` | Mô hình nhận dạng khớp (của Google, giấy phép Apache-2.0 — xem `NOTICE.txt`) |']
       : []),
-    ...(hasCodeExamples ? ['| `examples/` | Mã mẫu JavaScript và Python |'] : []),
+    `| \`examples/\` | ${hasCodeExamples ? 'Mã mẫu JavaScript, Python và ' : 'Mã '}mẫu cho micro:bit, Yolo:Bit, Arduino |`,
+    '| `HUONG-DAN-MACH.md` | Gửi kết quả tới micro:bit, Yolo:Bit, Arduino qua cáp USB (nút "Kết nối mạch" trong `index.html`) |',
     '',
     '## Mô hình gồm những gì',
     '',

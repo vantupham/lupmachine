@@ -21,9 +21,13 @@ import { loadGraphModel } from '@tensorflow/tfjs-converter';
 import { handGuideBox, letterboxBox, type SquareBox } from '@/core/pose/boxes';
 import { createBodyDetector, createHandDetector } from '@/core/pose/detectors';
 import { BODY_EDGES, HAND_EDGES, type Keypoint } from '@/core/pose/keypoints';
+import { classSlugs } from '@/core/model-export/class-slug';
 import { centerCropBox, MODEL_INPUT_SIZE, rgbaToModelInput, type RgbaImage } from '@/core/image/preprocess';
 
 export const version = '1';
+
+/** Gửi kết quả tới micro:bit, Yolo:Bit, Arduino qua Web Serial (xem README của gói). */
+export { connectSerial, SERIAL_BAUD_RATE, serialMessage, serialPanel, serialSupported, type SerialLink, type SerialPanel } from './serial';
 
 /** Các cặp khớp nối với nhau để vẽ bộ xương (chỉ số theo thứ tự khớp). */
 export const POSE_EDGES = { body: BODY_EDGES, hand: HAND_EDGES } as const;
@@ -43,12 +47,16 @@ export interface ClassScore {
 
 export interface ImagePrediction {
   readonly label: string;
+  /** Tên lớp không dấu (gửi qua Serial tới mạch), giống README của gói. */
+  readonly slug: string;
   readonly index: number;
   readonly probabilities: readonly ClassScore[];
 }
 
 export interface ImageModel {
   readonly labels: readonly string[];
+  /** Tên lớp không dấu, cùng thứ tự với labels. */
+  readonly slugs: readonly string[];
   /** Ảnh, khung hình camera hay canvas bất kỳ kích thước: tự cắt phần vuông giữa. mirror = lật ngang như gương. */
   predict(source: HTMLImageElement | HTMLVideoElement | HTMLCanvasElement | ImageBitmap, options?: { readonly mirror?: boolean }): ImagePrediction;
   /** Ảnh đã là 224×224 RGBA (giống dữ liệu LUP Machine lưu). */
@@ -100,6 +108,7 @@ export async function loadImageModel(data: ImageModelData): Promise<ImageModel> 
     throw new Error(`Mô hình có ${String(outputs)} đầu ra nhưng có ${data.labels.length} tên lớp`);
   }
   const labels = [...data.labels];
+  const slugs = classSlugs(labels);
   let canvas: HTMLCanvasElement | null = null;
 
   const predictPixels = (image: RgbaImage): ImagePrediction => {
@@ -110,11 +119,12 @@ export async function loadImageModel(data: ImageModelData): Promise<ImageModel> 
     });
     const probabilities = labels.map((label, i) => ({ label, probability: probs[i] as number }));
     const index = probabilities.reduce((best, p, i) => (p.probability > (probabilities[best] as ClassScore).probability ? i : best), 0);
-    return { label: labels[index] as string, index, probabilities };
+    return { label: labels[index] as string, slug: slugs[index] as string, index, probabilities };
   };
 
   return {
     labels,
+    slugs,
     predictPixels,
     predict(source, options = {}) {
       const { width, height } = sourceSize(source);

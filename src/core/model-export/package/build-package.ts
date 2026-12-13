@@ -7,6 +7,7 @@ import { fileSlug } from '@/core/file-name';
 import type { ModelCardFields } from '@/storage/schemas/model-card';
 import type { ModelFile } from '../schema';
 import { isTreeFile, treeToCode } from '../tree-code';
+import { hardwareFiles } from '../hardware/hardware-examples';
 import { modelCardMarkdown, readmeMarkdown } from './readme';
 import standaloneHtml from './standalone.html?raw';
 import standaloneAudioHtml from './standalone-audio.html?raw';
@@ -65,6 +66,7 @@ export function packageFiles(input: PackageInput): Record<string, string> {
     'model-data.js': `// Mô hình "${fileSlug(file.project)}" — cùng nội dung với lup-model.json\nvar LUP_MODEL = ${json};\n`,
     'lup-runtime.js': runtime,
   };
+  Object.assign(files, hardwareFiles({ project: file.project, classNames: file.classNames, classSlugs: file.classSlugs }));
   if (pose) {
     files['lup-vision.js'] = pose.vision;
     files['detector-data.js'] = pose.detectorData;

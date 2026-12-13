@@ -6,6 +6,7 @@ import { buildModelPackage, packageFiles } from './build-package';
 import { audioModel, poseModel, tabularModel, textModel } from './fixtures.test-util';
 
 const RUNTIME = '/* lup-runtime */';
+const HARDWARE = ['HUONG-DAN-MACH.md', 'examples/arduino/arduino.ino', 'examples/microbit-makecode.ts', 'examples/yolobit-main.py'];
 const CARD = { ...EMPTY_MODEL_CARD, authors: 'Nhóm 3', purpose: 'Phân loại câu theo chủ đề', limitations: 'Câu quá ngắn' };
 
 describe('packageFiles', () => {
@@ -13,7 +14,7 @@ describe('packageFiles', () => {
     const { file } = textModel('naive-bayes');
     const files = packageFiles({ file, runtime: RUNTIME, modelCard: null });
     expect(Object.keys(files).sort()).toEqual(
-      ['NOTICE.txt', 'README.md', 'examples/predict.js', 'examples/predict.py', 'index.html', 'lup-model.json', 'lup-runtime.js', 'model-data.js'].sort(),
+      ['NOTICE.txt', 'README.md', 'examples/predict.js', 'examples/predict.py', 'index.html', 'lup-model.json', 'lup-runtime.js', 'model-data.js', ...HARDWARE].sort(),
     );
     expect(parseModelFile(JSON.parse(files['lup-model.json']!)).ok).toBe(true);
     expect(files['lup-runtime.js']).toBe(RUNTIME);
@@ -25,7 +26,7 @@ describe('packageFiles', () => {
   test('gói âm thanh: trang thu âm riêng, không kèm mã mẫu bảng số / Python; README nói rõ 16 kHz và quyền riêng tư k-NN', () => {
     const { file } = audioModel('knn');
     const files = packageFiles({ file, runtime: RUNTIME, modelCard: null });
-    expect(Object.keys(files).sort()).toEqual(['NOTICE.txt', 'README.md', 'index.html', 'lup-model.json', 'lup-runtime.js', 'model-data.js'].sort());
+    expect(Object.keys(files).sort()).toEqual(['NOTICE.txt', 'README.md', 'index.html', 'lup-model.json', 'lup-runtime.js', 'model-data.js', ...HARDWARE].sort());
     expect(files['index.html']).toContain('Thu âm 1,5 giây');
     expect(files['index.html']).not.toContain('innerHTML');
     expect(files['README.md']).toContain('phân loại âm thanh');
@@ -37,7 +38,7 @@ describe('packageFiles', () => {
   test.each(['body', 'hand'] as const)('gói tư thế %s: trang camera riêng kèm lup-vision.js và detector-data.js, NOTICE ghi giấy phép Apache-2.0', (pose) => {
     const { file } = poseModel(pose, 'logistic');
     const files = packageFiles({ file, runtime: RUNTIME, modelCard: null, pose: { vision: '/* vision */', detectorData: 'var LUP_POSE_DETECTOR = {};' } });
-    expect(Object.keys(files).sort()).toEqual(['NOTICE.txt', 'README.md', 'detector-data.js', 'index.html', 'lup-model.json', 'lup-runtime.js', 'lup-vision.js', 'model-data.js'].sort());
+    expect(Object.keys(files).sort()).toEqual(['NOTICE.txt', 'README.md', 'detector-data.js', 'index.html', 'lup-model.json', 'lup-runtime.js', 'lup-vision.js', 'model-data.js', ...HARDWARE].sort());
     const html = files['index.html']!;
     for (const script of ['lup-runtime.js', 'lup-vision.js', 'model-data.js', 'detector-data.js']) expect(html).toContain(`<script src="${script}"></script>`);
     expect(html).not.toContain('innerHTML');

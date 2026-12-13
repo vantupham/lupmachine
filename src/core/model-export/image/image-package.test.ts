@@ -21,10 +21,14 @@ describe('gói mô hình ảnh', () => {
   test('có thư mục tfjs/ kiểu Teachable Machine, mã mẫu, hướng dẫn GitHub Pages', () => {
     expect(Object.keys(imagePackageFiles(input())).sort()).toEqual([
       'HUONG-DAN-GITHUB-PAGES.md',
+      'HUONG-DAN-MACH.md',
       'NOTICE.txt',
       'README.md',
+      'examples/arduino/arduino.ino',
+      'examples/microbit-makecode.ts',
       'examples/ml5-p5.html',
       'examples/teachable-machine.html',
+      'examples/yolobit-main.py',
       'index.html',
       'lup-vision.js',
       'model-data.js',
