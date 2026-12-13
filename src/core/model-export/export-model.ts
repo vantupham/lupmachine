@@ -8,7 +8,8 @@ import type { PreparedData } from '@/core/tabular/prepare';
 import { evaluateTabular, type TrainedModel } from '@/core/tabular/models';
 import { evaluateText, type TextData, type TrainedText } from '@/core/text/text-model';
 import { classSlugs } from './class-slug';
-import { MODEL_FORMAT, MODEL_FORMAT_VERSION, parseModelFile, type AudioModelFile, type ModelFile, type TabularModelFile, type TextModelFile } from './schema';
+import type { PoseKind } from '@/core/pose/features';
+import { MODEL_FORMAT, MODEL_FORMAT_VERSION, parseModelFile, POSE_DETECTORS, type AudioModelFile, type ModelFile, type PoseModelFile, type TabularModelFile, type TextModelFile } from './schema';
 
 export interface ExportMeta {
   readonly project: string;
@@ -104,6 +105,21 @@ export function exportAudioModel(data: VectorData, trained: TrainedVectorModel, 
     kind: 'audio',
     task: 'classification',
     audio: { ...AUDIO },
+    mean: [...data.mean],
+    std: [...data.std],
+    model: vectorModel(trained),
+  });
+}
+
+export function exportPoseModel(pose: PoseKind, data: VectorData, trained: TrainedVectorModel, meta: ExportMeta): PoseModelFile {
+  const evaluation = evaluateVectors(trained, data);
+  return checked<PoseModelFile>({
+    ...header(meta, data.classNames),
+    metrics: { metric: 'accuracy', train: evaluation.trainAccuracy, test: evaluation.testAccuracy },
+    kind: 'pose',
+    task: 'classification',
+    pose,
+    detector: POSE_DETECTORS[pose],
     mean: [...data.mean],
     std: [...data.std],
     model: vectorModel(trained),

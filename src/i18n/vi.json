@@ -1777,6 +1777,8 @@
       "itemReadme": "README.md giải thích mô hình gồm những gì và cách dùng.",
       "audioItemPage": "index.html: bấm đúp để thu âm hoặc chọn tệp và thử mô hình, không cần mạng.",
       "audioItemRuntime": "Thư viện lup-runtime.js để dùng mô hình trong trang web riêng (âm thanh 16 kHz).",
+      "poseItemPage": "index.html: bấm đúp để bật camera hoặc chọn ảnh và thử mô hình, không cần mạng.",
+      "poseItemRuntime": "Thư viện lup-runtime.js và lup-vision.js (kèm mô hình nhận dạng khớp) để dùng mô hình trong trang web riêng.",
       "imageItemPage": "index.html: bấm đúp để thử mô hình bằng camera hoặc ảnh, không cần mạng.",
       "imageItemTfjs": "Thư mục tfjs/: mô hình TensorFlow.js dùng được với ml5.js và Scratch (phần mở rộng TM2Scratch).",
       "imageItemExamples": "Hai trang mẫu thử bằng camera, viết bằng các thư viện JavaScript phổ biến.",

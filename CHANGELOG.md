@@ -4,6 +4,13 @@
 
 ## [Chưa phát hành]
 
+### Thêm (mang mô hình ra ngoài: tư thế)
+
+- Bước 6 của dự án tư thế (cơ thể và bàn tay) có nút **Tải gói mô hình (.zip)**. `index.html` trong gói: bấm đúp để **bật camera** hoặc chọn ảnh, thấy bộ xương mô hình nhìn ra và kết quả, không cần mạng (bàn tay có khung vuông hướng dẫn giống Studio).
+- Gói kèm mô hình nhận dạng khớp (MoveNet hoặc Hand Landmark của Google, giấy phép Apache-2.0) trong `detector-data.js` và thư viện `lup-vision.js`: tọa độ khớp và kết quả **trùng khớp** với Studio (có kiểm thử đối chiếu trên ảnh thật).
+- `lup-runtime.js` hiểu mô hình tư thế: `model.predict(cacKhop)` nhận 17 khớp cơ thể hoặc 21 điểm mốc bàn tay; không thấy rõ khớp cần thiết thì nhắc cách đứng / đặt tay.
+- Mô hình k-NN mang theo tọa độ khớp của từng tư thế Huấn luyện (không phải ảnh): phải tích xác nhận trước khi tải.
+
 ### Thêm (mang mô hình ra ngoài: âm thanh)
 
 - Bước 6 của dự án âm thanh có nút **Tải gói mô hình (.zip)**. `index.html` trong gói: bấm đúp để **thu âm bằng micro** hoặc chọn tệp ghi âm và thử mô hình, không cần mạng.

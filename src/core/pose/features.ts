@@ -4,7 +4,7 @@
  *   bàn tay – gốc tọa độ ở cổ tay, đơn vị = khoảng cách cổ tay → gốc ngón giữa.
  * Mỗi khớp cho 2 số (x, y; trục y hướng xuống như ảnh). Khớp mô hình không thấy rõ được đặt về 0.
  */
-import { BODY_KEYPOINTS, HAND_KEYPOINTS, type Keypoint } from './detectors';
+import { BODY_KEYPOINTS, HAND_KEYPOINTS, type Keypoint } from './keypoints';
 
 export type PoseKind = 'body' | 'hand';
 

@@ -6,15 +6,18 @@
  *   model.predict('Món này ngon quá');               // mô hình văn bản
  *   model.predict({ 'Chiều cao': 150, 'Cân nặng': 45 }); // mô hình bảng số
  *   model.predict(amThanh16kHz);                     // mô hình âm thanh (Float32Array, một kênh, 16 kHz)
+ *   model.predict(cacKhop);                          // mô hình tư thế ([{ x, y, score }, …] từ mô hình nhận dạng khớp)
  */
 import {
   createAudioPredictor,
+  createPosePredictor,
   createTabularPredictor,
   createTextPredictor,
   type Prediction,
   type TabularInput,
 } from '@/core/model-export/predict';
 import { parseModelFile, type ModelFile } from '@/core/model-export/schema';
+import type { Keypoint } from '@/core/pose/keypoints';
 
 export type { ClassPrediction, Prediction, TabularInput, ValuePrediction } from '@/core/model-export/predict';
 
@@ -29,8 +32,8 @@ export interface LupModel {
   readonly classSlugs: readonly string[];
   /** Bảng số: tên các cột cần nhập. Văn bản, âm thanh: rỗng. */
   readonly inputs: readonly string[];
-  predict(input: string | TabularInput | ArrayLike<number>): Prediction;
-  /** Chỉ mô hình âm thanh: dự đoán từ 160 con số đặc trưng đã tính sẵn. */
+  predict(input: string | TabularInput | ArrayLike<number> | readonly Keypoint[]): Prediction;
+  /** Chỉ mô hình âm thanh, tư thế: dự đoán từ các con số đặc trưng đã tính sẵn. */
   predictFeatures?: (features: ArrayLike<number>) => Prediction;
 }
 
@@ -56,6 +59,10 @@ export function load(source: unknown): LupModel {
   if (file.kind === 'audio') {
     const predictor = createAudioPredictor(file);
     return { ...base, inputs: [], predict: (input) => predictor.predict(input as ArrayLike<number>), predictFeatures: predictor.predictFeatures };
+  }
+  if (file.kind === 'pose') {
+    const predictor = createPosePredictor(file);
+    return { ...base, inputs: [], predict: (input) => predictor.predict(input as readonly Keypoint[]), predictFeatures: predictor.predictFeatures };
   }
   const predictor = createTabularPredictor(file);
   return { ...base, inputs: file.columns.map((c) => c.name), predict: (input) => predictor.predict(input as TabularInput) };

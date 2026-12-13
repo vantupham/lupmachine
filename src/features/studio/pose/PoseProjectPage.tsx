@@ -170,7 +170,7 @@ export function PoseProjectPage({ projectId }: { readonly projectId: string }) {
         </Step>
       )}
 
-      {data && <PoseModelLab kind={kind} projectName={state.project.name} lab={lab} data={data} sampleOf={sampleOf} />}
+      {data && <PoseModelLab projectId={projectId} kind={kind} projectName={state.project.name} lab={lab} data={data} sampleOf={sampleOf} />}
       </StepDetails>
     </div>
     </NotebookProvider>

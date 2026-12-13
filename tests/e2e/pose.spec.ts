@@ -15,6 +15,7 @@ async function createPoseProject(page: Page, name: string) {
 }
 
 test('Studio tư thế (cơ thể): MoveNet thật nhận ảnh người đứng, camera chạy, nhận dạng ảnh mới', async ({ page }) => {
+  test.setTimeout(150_000); // thêm phần mở gói mô hình tải về (nạp TF.js và MoveNet lần nữa)
   await createPoseProject(page, 'Tư thế E2E');
   await page.getByRole('button', { name: /Dùng tư thế mẫu/ }).click();
   await expect(page.getByTestId('pose-count-3')).toHaveText('15 mẫu');
@@ -36,6 +37,39 @@ test('Studio tư thế (cơ thể): MoveNet thật nhận ảnh người đứng
   await use.locator('input[type=file]').setInputFiles(join(PHOTOS, 'person-standing.jpg'));
   await expect(page.getByTestId('pose-prediction')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('pose-try-skeleton').locator('circle[data-value]')).toHaveCount(17);
+
+  // Tải gói mô hình, mở index.html trực tiếp (file://): cùng ảnh cho cùng kết quả như Studio; camera giả cũng chạy.
+  const panel = page.getByRole('region', { name: /Mang mô hình ra ngoài/ });
+  const [download] = await Promise.all([page.waitForEvent('download'), panel.getByRole('button', { name: 'Tải gói mô hình (.zip)' }).click()]);
+  const { readFileSync, mkdirSync, writeFileSync } = await import('node:fs');
+  const { dirname } = await import('node:path');
+  const { pathToFileURL } = await import('node:url');
+  const { unzipSync } = await import('fflate');
+  const dir = test.info().outputPath('goi-tu-the');
+  const entries = unzipSync(readFileSync((await download.path())!));
+  expect(Object.keys(entries)).toEqual(expect.arrayContaining(['index.html', 'lup-vision.js', 'detector-data.js', 'lup-runtime.js', 'model-data.js']));
+  for (const [name, bytes] of Object.entries(entries)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), bytes);
+  }
+  const studioText = (await page.getByTestId('pose-prediction').textContent()) ?? '';
+  const standalone = await page.context().newPage();
+  const errors: string[] = [];
+  standalone.on('pageerror', (e) => errors.push(e.message));
+  await standalone.goto(pathToFileURL(join(dir, 'index.html')).href);
+  await expect(standalone.locator('#subtitle')).toContainText('Phân loại tư thế cơ thể:', { timeout: 30_000 });
+  await standalone.getByLabel('Chọn ảnh').setInputFiles(join(PHOTOS, 'person-standing.jpg'));
+  await expect(standalone.locator('#result')).toHaveText(/^Mô hình đoán: /, { timeout: 30_000 });
+  const label = ((await standalone.locator('#result').textContent()) ?? '').replace('Mô hình đoán: ', '');
+  expect(studioText).toContain(label);
+  await standalone.getByRole('button', { name: 'Bật camera' }).click();
+  await expect(standalone.getByRole('button', { name: 'Tắt camera' })).toBeVisible({ timeout: 30_000 });
+  // camera giả không có người: trang nhắc đứng lùi ra (hoặc vẫn đoán), không báo lỗi
+  await expect(standalone.locator('#result')).not.toHaveText('Đang tìm các khớp…', { timeout: 30_000 });
+  await standalone.getByRole('button', { name: 'Tắt camera' }).click();
+  await expect(standalone.locator('#result.error')).toHaveCount(0);
+  expect(errors).toEqual([]);
+  await standalone.close();
 
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/pose-body.png`, fullPage: true });
 });

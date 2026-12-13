@@ -4,6 +4,8 @@
  */
 import { knnClassify, knnRegress } from '@/core/algorithms/knn';
 import { audioFeatures, fitClip } from '@/core/audio/features';
+import type { Keypoint } from '@/core/pose/keypoints';
+import { keypointCount, poseFeatures } from '@/core/pose/features';
 import { predictLinear } from '@/core/algorithms/linear-regression';
 import { predictLogisticProba, type LogisticModel } from '@/core/algorithms/logistic-regression';
 import { predictTree } from '@/core/algorithms/decision-tree';
@@ -11,7 +13,7 @@ import { isMissing, parseNumber } from '@/core/tabular/columns';
 import { encodeCells } from '@/core/tabular/prepare';
 import { predictNaiveBayesProba } from '@/core/text/naive-bayes';
 import { termsOf, tfidfVector } from '@/core/text/vectorize';
-import type { AudioModelFile, ModelFile, TabularModelFile, TextModelFile } from './schema';
+import type { AudioModelFile, ModelFile, PoseModelFile, TabularModelFile, TextModelFile } from './schema';
 
 export interface ClassPrediction {
   /** Tên lớp, ví dụ "Tay trái". */
@@ -143,9 +145,10 @@ function toSamples(samples: ArrayLike<number>): Float32Array {
   return out;
 }
 
-export function createAudioPredictor(file: AudioModelFile): AudioPredictor {
+/** Âm thanh, tư thế: hồi quy logistic trên số đã chuẩn hóa, k-NN trên số gốc — giống predictVector của Studio. */
+function vectorPredictor(file: AudioModelFile | PoseModelFile): (features: ArrayLike<number>) => ClassPrediction {
   const k = file.classNames.length;
-  const predictFeatures = (features: ArrayLike<number>): ClassPrediction => {
+  return (features) => {
     const raw = Array.from(features, Number);
     if (raw.length !== file.mean.length || !raw.every(Number.isFinite)) throw new RangeError(`Cần đúng ${file.mean.length} con số đặc trưng`);
     const model = file.model;
@@ -153,13 +156,53 @@ export function createAudioPredictor(file: AudioModelFile): AudioPredictor {
       const scaled = raw.map((v, j) => (v - (file.mean[j] as number)) / (file.std[j] as number));
       return classResult(file, predictLogisticProba(toLogistic(model, k), scaled));
     }
-    // k-NN so khoảng cách trên dB gốc, giống Studio
+    // k-NN so khoảng cách trên số gốc (dB, tọa độ đã chuẩn hóa theo cơ thể), giống Studio
     const r = knnClassify(model.points, model.targets, k, raw, model.k);
     return classResult(file, r.votes.map((v) => v / r.neighbors.length), r.label);
   };
+}
+
+export function createAudioPredictor(file: AudioModelFile): AudioPredictor {
+  const predictFeatures = vectorPredictor(file);
   return {
     file,
     predictFeatures,
     predict: (samples) => predictFeatures(audioFeatures(fitClip(toSamples(samples)))),
+  };
+}
+
+export interface PosePredictor {
+  readonly file: PoseModelFile;
+  /** Tọa độ khớp theo pixel {x, y, score} do đúng mô hình nhận dạng (file.detector) trả về, đủ 17 (cơ thể) hoặc 21 (bàn tay) điểm. */
+  predict(keypoints: readonly Keypoint[]): ClassPrediction;
+  /** Tọa độ đã chuẩn hóa [x0, y0, x1, y1, …]. */
+  predictFeatures(features: ArrayLike<number>): ClassPrediction;
+}
+
+const UNCLEAR_POSE = {
+  body: 'Không thấy rõ hai vai và hai hông: hãy đứng lùi ra cho camera thấy cả nửa người',
+  hand: 'Không thấy rõ cổ tay và gốc ngón giữa: hãy đặt cả bàn tay vào khung',
+} as const;
+
+function toKeypoints(file: PoseModelFile, keypoints: readonly Keypoint[]): Keypoint[] {
+  const count = keypointCount(file.pose);
+  if (!Array.isArray(keypoints) || keypoints.length !== count) throw new TypeError(`Cần đúng ${count} khớp dạng { x, y, score }`);
+  return keypoints.map((p: unknown) => {
+    const { x, y, score } = (p ?? {}) as Partial<Keypoint>;
+    if (![x, y, score].every((v) => typeof v === 'number' && Number.isFinite(v))) throw new TypeError('Mỗi khớp cần ba con số x, y, score');
+    return { x: x as number, y: y as number, score: score as number };
+  });
+}
+
+export function createPosePredictor(file: PoseModelFile): PosePredictor {
+  const predictFeatures = vectorPredictor(file);
+  return {
+    file,
+    predictFeatures,
+    predict(keypoints) {
+      const features = poseFeatures(file.pose, toKeypoints(file, keypoints));
+      if (!features) throw new RangeError(UNCLEAR_POSE[file.pose]);
+      return predictFeatures(features);
+    },
   };
 }

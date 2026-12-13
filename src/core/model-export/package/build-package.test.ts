@@ -3,7 +3,7 @@ import { EMPTY_MODEL_CARD } from '@/storage/schemas/model-card';
 import { parseModelFile } from '../schema';
 import { packageFileName } from '../package-name';
 import { buildModelPackage, packageFiles } from './build-package';
-import { audioModel, tabularModel, textModel } from './fixtures.test-util';
+import { audioModel, poseModel, tabularModel, textModel } from './fixtures.test-util';
 
 const RUNTIME = '/* lup-runtime */';
 const CARD = { ...EMPTY_MODEL_CARD, authors: 'Nhóm 3', purpose: 'Phân loại câu theo chủ đề', limitations: 'Câu quá ngắn' };
@@ -32,6 +32,25 @@ describe('packageFiles', () => {
     expect(files['README.md']).toContain('16 kHz');
     expect(files['README.md']).toContain('không chứa âm thanh gốc');
     expect(files['README.md']).not.toContain('predict.py');
+  });
+
+  test.each(['body', 'hand'] as const)('gói tư thế %s: trang camera riêng kèm lup-vision.js và detector-data.js, NOTICE ghi giấy phép Apache-2.0', (pose) => {
+    const { file } = poseModel(pose, 'logistic');
+    const files = packageFiles({ file, runtime: RUNTIME, modelCard: null, pose: { vision: '/* vision */', detectorData: 'var LUP_POSE_DETECTOR = {};' } });
+    expect(Object.keys(files).sort()).toEqual(['NOTICE.txt', 'README.md', 'detector-data.js', 'index.html', 'lup-model.json', 'lup-runtime.js', 'lup-vision.js', 'model-data.js'].sort());
+    const html = files['index.html']!;
+    for (const script of ['lup-runtime.js', 'lup-vision.js', 'model-data.js', 'detector-data.js']) expect(html).toContain(`<script src="${script}"></script>`);
+    expect(html).not.toContain('innerHTML');
+    expect(files['NOTICE.txt']).toContain('Apache-2.0');
+    expect(files['README.md']).toContain('phân loại tư thế');
+    expect(files['README.md']).toContain('LUPVision.loadPoseDetector');
+    expect(files['README.md']).toContain(pose === 'hand' ? 'guide: true' : 'mirror: true');
+    expect(files['README.md']).toContain('không chứa ảnh hay video');
+  });
+
+  test('chỉ gói tư thế mới kèm mô hình nhận dạng khớp', () => {
+    expect(() => packageFiles({ file: poseModel('body', 'knn').file, runtime: RUNTIME, modelCard: null })).toThrow('Gói tư thế cần');
+    expect(() => packageFiles({ file: textModel('naive-bayes').file, runtime: RUNTIME, modelCard: null, pose: { vision: '', detectorData: '' } })).toThrow('Gói tư thế cần');
   });
 
   test('trang index.html không chứa chữ nào lấy từ mô hình (dựng bằng textContent khi chạy)', () => {
