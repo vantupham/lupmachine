@@ -9,6 +9,8 @@ export const FAQ_ITEMS: ReadonlyArray<{ readonly id: string; readonly anchor: st
   { id: 'coding', anchor: 'lap-trinh' },
   { id: 'teacher', anchor: 'giao-va-cham-bai' },
   { id: 'share', anchor: 'luu-va-chia-se' },
+  { id: 'export', anchor: 'xuat-mo-hinh' },
+  { id: 'hardware', anchor: 'micro-bit-arduino' },
   { id: 'shared', anchor: 'may-dung-chung' },
   { id: 'mobile', anchor: 'dien-thoai' },
   { id: 'feedback', anchor: 'gop-y' },

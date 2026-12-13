@@ -10,6 +10,7 @@ export function InternalLink({ target }: { readonly target: InternalLinkTarget }
   const { t } = useTranslation();
   if (target.kind === 'algo') return <Link to={algoPath(target.algo)}>{t(`playground.algos.${target.algo}.name`)}</Link>;
   if (target.kind === 'studio') return <Link to={PATHS.studio}>{t('nav.studio')}</Link>;
+  if (target.kind === 'runner') return <Link to={PATHS.runner}>{t('nav.runner')}</Link>;
   const lesson = findLesson(target.lessonId);
   return lesson ? <Link to={lessonPath(lesson.id)}>{lesson.title}</Link> : null;
 }
