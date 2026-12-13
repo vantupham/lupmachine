@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Thêm (trang "Chạy mô hình")
+
+- Trang mới **Chạy mô hình** (`/chay-mo-hinh`, có liên kết ở chân trang và trong khung "Mang mô hình ra ngoài"): mở gói `.zip` đã tải từ LUP Machine (hoặc riêng `lup-model.json`) để thử ngay bằng ô nhập, micro, camera hay ảnh, với đúng cách xử lý của Studio, cho cả 5 loại dự án.
+- Nút **Kết nối mạch (Serial)** ngay trên trang: gửi kết quả tới micro:bit, Yolo:Bit, Arduino mà không cần giải nén gói.
+- Tệp mở ra được kiểm tra kỹ (giới hạn cỡ zip, lược đồ lup-model, tên lớp của mô hình ảnh) và không rời khỏi máy.
+
 ### Thêm (mang mô hình ra ngoài: gửi kết quả tới mạch)
 
 - Trang `index.html` của **mọi** gói mô hình có nút **Kết nối mạch (Serial)**: trên Chrome / Edge máy tính, mỗi lần kết quả đổi, trang gửi một dòng tên lớp không dấu (hoặc con số) qua cáp USB, 115200 baud.

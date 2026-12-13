@@ -24,7 +24,7 @@ export type { ClassPrediction, Prediction, TabularInput, ValuePrediction } from 
 export const version = '1';
 
 /** Gửi kết quả tới micro:bit, Yolo:Bit, Arduino qua Web Serial (xem README của gói). */
-export { connectSerial, SERIAL_BAUD_RATE, serialMessage, serialPanel, serialSupported, type SerialLink, type SerialPanel } from './serial';
+export { connectSerial, createSerialSender, SERIAL_BAUD_RATE, serialMessage, serialPanel, serialSupported, type SerialLink, type SerialPanel, type SerialSender, type SerialStatus } from './serial';
 
 export interface LupModel {
   /** Nội dung đầy đủ của lup-model.json (đã kiểm tra). */

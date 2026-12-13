@@ -13,7 +13,8 @@
     "teacher": "Góc giáo viên",
     "ethics": "Đạo đức AI",
     "glossary": "Thuật ngữ",
-    "faq": "Hỏi đáp"
+    "faq": "Hỏi đáp",
+    "runner": "Chạy mô hình"
   },
   "mode": {
     "label": "Chế độ học",
@@ -1783,6 +1784,8 @@
       "imageItemTfjs": "Thư mục tfjs/: mô hình TensorFlow.js dùng được với ml5.js và Scratch (phần mở rộng TM2Scratch).",
       "imageItemExamples": "Hai trang mẫu thử bằng camera, viết bằng các thư viện JavaScript phổ biến.",
       "imageItemPages": "Hướng dẫn đưa mô hình lên GitHub Pages để dán link vào Scratch (TM2Scratch).",
+      "itemBoard": "Nút Kết nối mạch gửi kết quả tới micro:bit, Yolo:Bit, Arduino (mã mẫu trong gói). Mở gói đã tải ở trang",
+      "runnerLink": "Chạy mô hình",
       "cardReminder": "Thẻ mô hình chưa điền đủ. Người nhận gói sẽ không biết mô hình dùng để làm gì và khi nào dễ sai.",
       "cardLink": "Điền thẻ mô hình",
       "trainingDataConfirm": "Mô hình k-NN chứa toàn bộ dữ liệu Huấn luyện (đã đổi thành số). Em xác nhận dữ liệu này được phép chia sẻ.",
@@ -3914,6 +3917,10 @@
     "faq": {
       "title": "Hỏi đáp: LUP Machine có miễn phí, có an toàn dữ liệu không?",
       "summary": "Câu hỏi thường gặp về LUP Machine: miễn phí, không cần tài khoản, dữ liệu ở lại trên máy, dùng khi mất mạng, giao và chấm bài, dùng trên điện thoại."
+    },
+    "runner": {
+      "title": "Chạy mô hình đã xuất, gửi kết quả tới micro:bit, Arduino",
+      "summary": "Mở gói mô hình tải từ LUP Machine (.zip) để thử ngay trong trình duyệt và gửi kết quả tới micro:bit, Yolo:Bit, Arduino qua cáp USB."
     }
   },
   "glossaryPage": {
@@ -4463,6 +4470,58 @@
       "neverSettled": "Tới epoch cuối, máy vẫn chưa đoán đúng ảnh này là {{cls}}.",
       "chart": "Xác suất của {{cls}} (%)",
       "note": "Đổi ảnh ở sơ đồ mạng phía trên. Kéo thanh phát lại để xem từng epoch."
+    }
+  },
+  "runner": {
+    "title": "Chạy mô hình",
+    "lead": "Mở gói mô hình đã tải từ LUP Machine để dùng ngay, kể cả gửi kết quả tới mạch.",
+    "open": "Mở gói mô hình (.zip)",
+    "openHint": "Tệp .zip từ nút \"Tải gói mô hình\" ở bước 6, hoặc tệp lup-model.json.",
+    "privacy": "Mô hình chạy ngay trên máy này, không gửi đi đâu.",
+    "opening": "Đang mở…",
+    "error": "Không mở được: {{message}}",
+    "loadError": "Không nạp được mô hình: {{message}}",
+    "kind": {
+      "text": "Phân loại câu",
+      "tabular": "Dự đoán từ bảng số",
+      "audio": "Phân loại âm thanh",
+      "image": "Phân loại ảnh",
+      "pose": "Phân loại tư thế"
+    },
+    "classes": "Các lớp: {{list}}",
+    "accuracy": "Đúng {{value}} trên tập Kiểm tra lúc xuất",
+    "r2": "R² = {{value}} trên tập Kiểm tra lúc xuất",
+    "card": "Thẻ mô hình",
+    "tryTitle": "Thử mô hình",
+    "predict": "Dự đoán",
+    "textLabel": "Câu cần phân loại",
+    "numberPlaceholder": "trung bình {{mean}}",
+    "record": "Thu âm 1,5 giây",
+    "recording": "Đang thu…",
+    "audioFile": "Chọn tệp âm thanh",
+    "cameraOn": "Bật camera",
+    "cameraOff": "Tắt camera",
+    "photo": "Chọn ảnh",
+    "cameraDenied": "Chưa được phép dùng camera.",
+    "cameraUnavailable": "Không bật được camera trên máy này.",
+    "loadingModel": "Đang nạp mô hình…",
+    "resultEmpty": "Chưa có kết quả.",
+    "predicted": "Mô hình đoán: {{label}}",
+    "value": "Dự đoán: {{value}}",
+    "probabilities": "Xác suất từng lớp",
+    "serial": {
+      "title": "Gửi kết quả tới mạch",
+      "hint": "micro:bit, Yolo:Bit, Arduino qua cáp USB, 115200 baud. Mã mẫu và hướng dẫn có trong gói.",
+      "connect": "Kết nối mạch (Serial)",
+      "disconnect": "Ngắt kết nối mạch",
+      "unsupported": "Trình duyệt này không có Web Serial: dùng Chrome hoặc Edge trên máy tính.",
+      "idle": "Mỗi lần kết quả đổi, trang gửi một dòng tên lớp không dấu.",
+      "connecting": "Chọn cổng của mạch…",
+      "waiting": "Đã kết nối. Chờ mạch khởi động…",
+      "sent": "Đã gửi: {{message}}",
+      "failed": "Không kết nối được: {{error}}",
+      "lost": "Mất kết nối: {{error}}",
+      "closed": "Đã ngắt kết nối."
     }
   }
 }

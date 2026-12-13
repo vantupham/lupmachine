@@ -144,6 +144,15 @@ test('quy trình đầy đủ với MobileNetV2 thật: dữ liệu → biểu d
   expect(standaloneErrors).toEqual([]);
   await standalone.close();
 
+  // Trang "Chạy mô hình": mở gói ảnh (thư mục tfjs/), ảnh ấm vẫn là Lớp 1.
+  const runner = await page.context().newPage();
+  await runner.goto('./chay-mo-hinh');
+  await runner.getByLabel('Mở gói mô hình (.zip)').setInputFiles((await modelZip.path())!);
+  await expect(runner.getByRole('heading', { level: 2, name: 'Ấm và lạnh' })).toBeVisible();
+  await runner.getByLabel('Chọn ảnh').setInputFiles({ name: 'am.png', mimeType: 'image/png', buffer: warmImage! });
+  await expect(runner.getByTestId('runner-result')).toHaveText('Mô hình đoán: Lớp 1', { timeout: 30_000 });
+  await runner.close();
+
   // Giai đoạn 2a: giải thích dự đoán với kích hoạt 7×7 thật, ranh giới 2D, ngưỡng tin cậy.
   await map.getByRole('button').first().click();
   const heatmap = page.getByTestId('cam-heatmap');

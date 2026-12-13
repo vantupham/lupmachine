@@ -11,6 +11,7 @@ import { isModelCardComplete, pickModelCardFields, type ModelCardFields } from '
 import { packageFileName } from '@/core/model-export/package-name';
 import { downloadBytes } from '@/ui/download';
 import { getErrorMessage } from '@/ui/error-message';
+import { PATHS } from '@/app/paths';
 import { version as appVersion } from '../../../package.json';
 
 interface ModelExportPanelProps {
@@ -75,6 +76,12 @@ export function ModelExportPanel({ projectId, projectName, buildZip, itemKeys, i
         {itemKeys.map((key) => (
           <li key={key}>{t(key)}</li>
         ))}
+        <li>
+          {t('export.model.itemBoard')}{' '}
+          <Link to={PATHS.runner} className="text-primary underline">
+            {t('export.model.runnerLink')}
+          </Link>
+        </li>
       </ul>
       {card !== undefined && !isModelCardComplete(card) && (
         <p role="note" className="text-sm text-warning">
