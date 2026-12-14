@@ -8,6 +8,7 @@
 
 - Đường cong nối từng lớp ở cột 1 sang nút học ở cột 2, và từ cột 2 sang cột 3, ở cả 5 Studio. Chưa đủ dữ liệu thì đường mờ, nét đứt.
 - Khi máy đang học, ảnh của từng lớp (hoặc hình đánh dấu lớp ở các Studio khác) bay dọc đường cong vào cột 2; học xong, mô hình bay sang cột Xem thử.
+- Ba cột căn giữa theo chiều dọc: cột 1 nhiều lớp thì các đường cong tỏa đều về nút học thay vì dồn lên trên.
 - Màn hình hẹp (3 cột xếp dọc) có mũi tên giữa các thẻ; máy bật "giảm chuyển động" thì chỉ giữ đường nối, không có gì bay.
 
 ### Sửa (khối "Dạy máy trong 3 bước": cột Xem thử)

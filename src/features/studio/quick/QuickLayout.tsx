@@ -28,7 +28,7 @@ export function QuickLayout({ columns, lead, children }: QuickLayoutProps) {
         <p className="max-w-3xl text-sm text-muted">{lead}</p>
       </div>
       <FlowPhaseContext.Provider value={setPhase}>
-        <div ref={gridRef} className="relative grid gap-6 lg:grid-cols-[1.15fr_1fr_1fr] lg:gap-12">
+        <div ref={gridRef} className="relative grid gap-6 lg:grid-cols-[1.15fr_1fr_1fr] lg:items-center lg:gap-12">
           {columns.map((title, i) => (
             <div key={title} data-flow-card="" className="lab-card relative h-fit space-y-3 p-4">
               {i > 0 && (
