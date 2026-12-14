@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { audioFeatures, fitClip } from '@/core/audio/features';
 import { encodeVector, predictVector, type TrainedVectorModel, type VectorData } from '@/core/ml/vector-classifier';
 import { ProbaBars } from '@/features/studio/quick/ProbaBars';
+import { PreviewBusy } from '@/features/studio/quick/PreviewBusy';
 import { getErrorMessage } from '@/ui/error-message';
 import { Mic, Play, Upload } from '@/ui/icons';
 import { decodeAudioFile, isAudioSupported, playClip, recordClip } from '../audio-io.browser';
@@ -23,14 +24,17 @@ export function AudioQuickPreview({ model, data }: AudioQuickPreviewProps) {
 function PreviewLab({ model, data }: { readonly model: TrainedVectorModel; readonly data: VectorData }) {
   const { t } = useTranslation();
   const [signal, setSignal] = useState<Float32Array | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
+  /** Đang thu từ micro hay đang đọc một tệp (null: rảnh). */
+  const [busy, setBusy] = useState<'record' | 'file' | null>(null);
+  const isBusy = busy !== null;
   const [error, setError] = useState<string | null>(null);
   /** Mỗi lần thử mới tăng số này; kết quả của lần cũ về muộn bị bỏ qua. */
   const request = useRef(0);
 
-  const take = async (get: () => Promise<Float32Array>) => {
+  const take = async (kind: 'record' | 'file', get: () => Promise<Float32Array>) => {
     const mine = ++request.current;
-    setIsBusy(true);
+    setBusy(kind);
+    setSignal(null);
     setError(null);
     try {
       const next = fitClip(await get());
@@ -38,7 +42,7 @@ function PreviewLab({ model, data }: { readonly model: TrainedVectorModel; reado
     } catch (err: unknown) {
       if (mine === request.current) setError(t('project.quick.previewError', { message: getErrorMessage(err) }));
     } finally {
-      if (mine === request.current) setIsBusy(false);
+      if (mine === request.current) setBusy(null);
     }
   };
 
@@ -51,9 +55,9 @@ function PreviewLab({ model, data }: { readonly model: TrainedVectorModel; reado
           type="button"
           className="btn btn-ghost px-2.5 py-1 text-sm"
           disabled={isBusy || !isAudioSupported()}
-          onClick={() => void take(async () => (await recordClip(RECORD_SECONDS)).result)}
+          onClick={() => void take('record', async () => (await recordClip(RECORD_SECONDS)).result)}
         >
-          <Mic /> {isBusy ? t('audio.data.recording') : t('audio.quick.tryRecord')}
+          <Mic /> {busy === 'record' ? t('audio.data.recording') : t('audio.quick.tryRecord')}
         </button>
         <label className="btn btn-ghost cursor-pointer px-2.5 py-1 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary">
           <Upload /> {t('audio.quick.tryFileShort')}
@@ -65,7 +69,7 @@ function PreviewLab({ model, data }: { readonly model: TrainedVectorModel; reado
             onChange={(e) => {
               const file = e.target.files?.[0]; // lấy tệp TRƯỚC khi xóa giá trị ô chọn tệp
               e.target.value = '';
-              if (file) void take(() => decodeAudioFile(file));
+              if (file) void take('file', () => decodeAudioFile(file));
             }}
           />
         </label>
@@ -75,6 +79,7 @@ function PreviewLab({ model, data }: { readonly model: TrainedVectorModel; reado
           </button>
         )}
       </div>
+      {busy === 'file' && <PreviewBusy label={t('project.quick.analyzing')} />}
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}

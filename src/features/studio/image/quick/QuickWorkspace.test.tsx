@@ -29,11 +29,15 @@ function fakeVector(tone: number, n: number): Float32Array {
   return v;
 }
 
+/** Mọi lần biến ảnh thành vector (dùng để kiểm tra không trích lại). */
+const extractSpy = vi.fn();
+
 vi.mock('../feature-loader.browser', () => ({
   loadFeatureExtractor: vi.fn(async () => ({
     modelId: 'mobilenet-v2-035',
     dispose: () => undefined,
     extract: async (images: { data: Uint8ClampedArray }[], onProgress?: (n: number) => void) => {
+      extractSpy(images.length);
       onProgress?.(images.length);
       return images.map((img) => fakeVector(img.data[0]!, img.data[1]!));
     },
@@ -180,11 +184,38 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     expect(within(quick()).getByRole('alert')).toBeInTheDocument();
     expect(within(quick()).queryByRole('list', { name: 'Máy đoán' })).toBeNull();
 
-    await userEvent.click(within(quick()).getByRole('button', { name: /Xem thử bằng webcam/ }));
+    await userEvent.click(within(quick()).getByRole('button', { name: /^Webcam$/ }));
     expect(quick().querySelector('video')).not.toBeNull();
-    await userEvent.click(within(quick()).getByRole('button', { name: 'Dừng xem thử' }));
+    await userEvent.click(within(quick()).getByRole('button', { name: 'Dừng webcam' }));
     expect(quick().querySelector('video')).toBeNull();
-    expect(within(quick()).getByRole('button', { name: /Xem thử bằng webcam/ })).not.toHaveAttribute('aria-pressed');
+    expect(within(quick()).getByRole('button', { name: /^Webcam$/ })).not.toHaveAttribute('aria-pressed');
+  });
+
+  test('bước 3: tải ảnh lên thì báo "Máy đang đoán…" rồi hiện chính ảnh đó kèm lớp máy đoán; bật webcam thì ảnh ẩn đi', async () => {
+    await seed();
+    open();
+    await userEvent.click(await within(await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' })).findByRole('button', { name: 'Huấn luyện nhanh' }));
+    await within(quick()).findByText(/^Xong\./, {}, { timeout: TRAIN_WAIT_MS });
+    let release: () => void = () => undefined;
+    vi.mocked(codec.fileToStoredImage).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve(imageOf(230, 3));
+        }),
+    );
+    await userEvent.upload(within(quick()).getByLabelText('Thử với một tệp ảnh'), new File(['x'], 'giay.png', { type: 'image/png' }));
+    expect(within(quick()).getByRole('status')).toHaveTextContent('Máy đang đoán…');
+    expect(within(quick()).getByRole('img', { name: 'Ảnh đang thử' })).toBeInTheDocument();
+    expect(within(quick()).queryByRole('list', { name: 'Máy đoán' })).toBeNull();
+
+    release();
+    expect(await within(quick()).findByRole('list', { name: 'Máy đoán' })).toBeInTheDocument();
+    expect(within(quick()).queryByText('Máy đang đoán…')).toBeNull();
+    expect(within(quick()).getByRole('figure')).toHaveTextContent('Giấy');
+
+    await userEvent.click(within(quick()).getByRole('button', { name: /^Webcam$/ }));
+    expect(within(quick()).queryByRole('img', { name: 'Ảnh đang thử' })).toBeNull();
+    expect(within(quick()).getByRole('status')).toHaveTextContent('Máy đang đoán…');
   });
 
   test('đang biến ảnh thành vector ở bước 3 thì "Huấn luyện nhanh" chờ; xong thì huấn luyện, không trích lại', async () => {
@@ -209,9 +240,11 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     expect(within(quick()).getByText('Đang tải mô hình nhận dạng ảnh…')).toBeInTheDocument();
     release();
     await waitFor(() => expect(quickTrain).toBeEnabled(), { timeout: TRAIN_WAIT_MS });
+    expect(loader.loadFeatureExtractor).toHaveBeenCalledTimes(1);
+    extractSpy.mockClear();
     await userEvent.click(quickTrain);
     await within(quick()).findByText(/^Xong\./, {}, { timeout: TRAIN_WAIT_MS });
-    expect(loader.loadFeatureExtractor).toHaveBeenCalledTimes(1);
+    expect(extractSpy).not.toHaveBeenCalled();
     expect(await repos.experiments.listRuns(projectId)).toHaveLength(1);
   });
 
@@ -254,7 +287,7 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     open();
     await userEvent.click(await within(await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' })).findByRole('button', { name: 'Huấn luyện nhanh' }));
     await within(quick()).findByText(/^Xong\./, {}, { timeout: TRAIN_WAIT_MS });
-    await userEvent.click(within(quick()).getByRole('button', { name: /Xem thử bằng webcam/ }));
+    await userEvent.click(within(quick()).getByRole('button', { name: /^Webcam$/ }));
     expect(quick().querySelector('video')).not.toBeNull();
     await userEvent.click(within(quick()).getByRole('button', { name: 'Chụp ảnh cho lớp Giấy' }));
     await screen.findByRole('dialog', { name: /Giấy/ });

@@ -860,10 +860,12 @@
       "stale": "The data changed: train again.",
       "error": "Something went wrong: {{message}}",
       "needModel": "Train first, then you can try it.",
-      "liveStart": "Try with the webcam",
-      "liveStop": "Stop trying",
+      "liveStart": "Webcam",
+      "liveStop": "Stop webcam",
       "tryFile": "Try with an image file",
-      "tryFileShort": "Try a file",
+      "tryFileShort": "Image",
+      "analyzing": "The computer is guessing…",
+      "triedPhoto": "Image being tried",
       "resultLabel": "Prediction",
       "previewError": "Could not try the image: {{message}}",
       "epochCounter": "epoch {{epoch}}/{{total}}",
@@ -2037,9 +2039,9 @@
       "uploadShort": "Upload",
       "features": "Turn sounds into 160 numbers",
       "featuresDetail": "Clips: {{count}}",
-      "tryRecord": "Record 1 second to try",
+      "tryRecord": "Microphone",
       "tryFile": "Try with an audio file",
-      "tryFileShort": "Try a file",
+      "tryFileShort": "Sound",
       "play": "Play again"
     },
     "code": {
@@ -2232,11 +2234,8 @@
       "cameraElsewhere": "The camera is open in step 1.",
       "features": "Turn the skeleton into {{count}} numbers",
       "featuresDetail": "Samples: {{count}}",
-      "tryLive": "Try with the camera",
-      "tryLiveStop": "Stop trying",
       "tryFile": "Try with an image",
-      "tryFileShort": "Try an image",
-      "noPose": "No clear pose in the frame yet."
+            "noPose": "No clear pose in the frame yet."
     },
     "code": {
       "empty": "Upload an image (with the camera off) to run the code on that pose.",

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { encodeVector, predictVector, type TrainedVectorModel, type VectorData } from '@/core/ml/vector-classifier';
 import { poseFeatures, type PoseKind } from '@/core/pose/features';
 import { ProbaBars } from '@/features/studio/quick/ProbaBars';
+import { PreviewBusy, useFileUrl } from '@/features/studio/quick/PreviewBusy';
 import { getErrorMessage } from '@/ui/error-message';
 import { Camera, ImageUp, Pause } from '@/ui/icons';
 import { grabFrame, imageFromFile, loadDetector, type PoseDetection } from '../pose-io.browser';
@@ -30,33 +31,56 @@ export function PoseQuickPreview(props: PoseQuickPreviewProps) {
 function PreviewLab({ kind, model, data, camera, setCamera, liveDetection }: PoseQuickPreviewProps & { readonly model: TrainedVectorModel; readonly data: VectorData }) {
   const { t } = useTranslation();
   const [fileDetection, setFileDetection] = useState<PoseDetection | null>(null);
+  /** Ảnh người dùng vừa tải lên để thử: hiện dưới khung xương (không lưu). */
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Mỗi lần thử mới tăng số này; kết quả của lần cũ về muộn bị bỏ qua. */
+  const request = useRef(0);
   const isLive = camera === 'quick';
   const detection = isLive ? liveDetection : fileDetection;
   const features = detection ? poseFeatures(kind, detection.keypoints) : null;
   const prediction = features ? predictVector(model, encodeVector(data, features)) : null;
 
+  const photoUrl = useFileUrl(isLive ? null : photo);
+
   const upload = async (file: File) => {
+    const mine = ++request.current;
+    const isCurrent = () => mine === request.current;
     setError(null);
     setCamera(null);
+    setPhoto(file);
+    setFileDetection(null);
+    setIsAnalyzing(true);
     try {
       const frame = grabFrame(await imageFromFile(file), false);
       if (!frame) throw new Error(t('pose.use.badImage'));
-      setFileDetection(await (await loadDetector(kind))(frame));
+      const next = await (await loadDetector(kind))(frame);
+      if (isCurrent()) setFileDetection(next);
     } catch (err: unknown) {
-      setError(t('project.quick.previewError', { message: getErrorMessage(err) }));
+      if (isCurrent()) setError(t('project.quick.previewError', { message: getErrorMessage(err) }));
+    } finally {
+      if (isCurrent()) setIsAnalyzing(false);
     }
+  };
+
+  const toggleLive = () => {
+    request.current++;
+    setIsAnalyzing(false);
+    setPhoto(null);
+    setFileDetection(null);
+    setCamera(isLive ? null : 'quick');
   };
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn btn-ghost px-2.5 py-1 text-sm" onClick={() => setCamera(isLive ? null : 'quick')}>
+        <button type="button" className="btn btn-ghost px-2.5 py-1 text-sm" onClick={toggleLive}>
           {isLive ? <Pause /> : <Camera />}
-          {isLive ? t('pose.quick.tryLiveStop') : t('pose.quick.tryLive')}
+          {isLive ? t('project.quick.liveStop') : t('project.quick.liveStart')}
         </button>
         <label className="btn btn-ghost cursor-pointer px-2.5 py-1 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary">
-          <ImageUp /> {t('pose.quick.tryFileShort')}
+          <ImageUp /> {t('project.quick.tryFileShort')}
           <input
             type="file"
             accept="image/*"
@@ -75,9 +99,15 @@ function PreviewLab({ kind, model, data, camera, setCamera, liveDetection }: Pos
           {error}
         </p>
       )}
-      {!isLive && fileDetection && (
-        <Skeleton kind={kind} keypoints={fileDetection.keypoints} width={fileDetection.width} height={fileDetection.height} label={t('pose.camera.overlay')} className="max-h-40" />
+      {!isLive && photoUrl && !fileDetection && (
+        <img src={photoUrl} alt={t('project.quick.triedPhoto')} className="max-h-60 w-auto rounded border border-rule opacity-60" />
       )}
+      {!isLive && photoUrl && fileDetection && (
+        <Skeleton kind={kind} keypoints={fileDetection.keypoints} width={fileDetection.width} height={fileDetection.height} label={t('pose.camera.overlay')} className="max-h-60 w-auto rounded border border-rule bg-surface">
+          <image href={photoUrl} width={fileDetection.width} height={fileDetection.height} preserveAspectRatio="none" opacity={0.85} />
+        </Skeleton>
+      )}
+      {(isAnalyzing || (isLive && !liveDetection && !error)) && <PreviewBusy label={t('project.quick.analyzing')} />}
       {detection && !features && <p className="text-sm text-warning">{t('pose.quick.noPose')}</p>}
       {prediction && <ProbaBars classNames={data.classNames} probabilities={prediction.proba} />}
     </div>
