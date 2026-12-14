@@ -33,7 +33,7 @@ export function AudioQuickClasses({ classes, clips, actions }: AudioQuickClasses
         const isRecording = recordingClass?.id === cls.id;
         const isBlocked = busy || !isSupported || count >= MAX_CLIPS_PER_CLASS;
         return (
-          <div key={cls.id} role="group" aria-label={cls.name} className="border-t border-rule pt-3 first:border-t-0 first:pt-0">
+          <div key={cls.id} role="group" aria-label={cls.name} data-flow-source="" className="border-t border-rule pt-3 first:border-t-0 first:pt-0">
             <div className="flex items-center justify-between gap-2">
               <InlineClassName name={cls.name} markerIndex={i} onRename={(name) => actions.rename(cls.id, name)} />
               <span className="shrink-0 font-mono text-xs text-muted">{t('audio.data.clipCount', { n: count })}</span>

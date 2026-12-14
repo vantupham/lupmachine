@@ -32,7 +32,7 @@ export function QuickClasses({ classes, samplesByClass, onWebcam, onUpload, onAd
         // Ô chờ chiếm chỗ các ảnh cũ nhất trong dãy (lưu ý slice(-0) trả về CẢ danh sách).
         const shown = list.slice(Math.max(0, list.length - (THUMBS_PER_CLASS - placeholders)));
         return (
-          <div key={cls.id} role="group" aria-label={cls.name} aria-busy={mine !== null} className="border-t border-rule pt-3 first:border-t-0 first:pt-0">
+          <div key={cls.id} role="group" aria-label={cls.name} aria-busy={mine !== null} data-flow-source="" className="border-t border-rule pt-3 first:border-t-0 first:pt-0">
             <div className="flex items-center justify-between gap-2">
               <InlineClassName name={cls.name} markerIndex={i} onRename={(name) => onRename(cls, name)} />
               <span className="shrink-0 font-mono text-xs text-muted">{t('project.quick.count', { count: list.length })}</span>

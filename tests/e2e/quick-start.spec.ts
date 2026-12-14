@@ -124,8 +124,19 @@ test('khối "Dạy máy trong 3 bước": tải ảnh, Huấn luyện nhanh v�
   await quick.getByLabel('Tải ảnh cho lớp Lớp 2').setInputFiles(await toneImages(page, 'cool', 8));
   await expect(quick.getByRole('group', { name: 'Lớp 2' })).toContainText('8 ảnh');
 
+  // Đường cong nối 3 cột: mỗi lớp một đường sang cột 2, một đường sang cột 3.
+  const flow = quick.getByTestId('quick-flow');
+  await expect(flow).toHaveAttribute('data-flow-phase', 'idle');
+  await expect(flow.locator('path')).toHaveCount(3);
+
   await quick.getByRole('button', { name: 'Huấn luyện nhanh' }).click();
+  // Đang học: ảnh của từng lớp bay theo đường cong vào cột 2.
+  await expect(flow).toHaveAttribute('data-flow-phase', 'training');
+  await expect(flow.locator('[data-flow-chip] img').first()).toBeAttached();
   await expect(quick.getByText(/Xong\. Máy đoán đúng \d+% ảnh huấn luyện\./)).toBeVisible({ timeout: 120_000 });
+  // Học xong: mô hình bay sang cột 3.
+  await expect(flow).toHaveAttribute('data-flow-phase', 'done');
+  await expect(flow.locator('[data-flow-chip]')).toHaveCount(1);
   const bar = page.getByRole('navigation', { name: 'Các bước của dự án' });
   await expect(bar.getByRole('button', { name: 'Bước 4: Huấn luyện (đã xong)' })).toBeVisible();
 
@@ -134,5 +145,7 @@ test('khối "Dạy máy trong 3 bước": tải ảnh, Huấn luyện nhanh v�
   const rows = quick.getByRole('list', { name: 'Máy đoán' }).getByRole('listitem');
   await expect(rows).toHaveCount(2, { timeout: 30_000 });
   await expect(rows.first()).toContainText('Lớp 1');
+  // Ảnh vừa thử hiện cùng kết quả, ghi lớp máy đoán.
+  await expect(quick.getByRole('figure')).toContainText('Lớp 1');
 });
 
