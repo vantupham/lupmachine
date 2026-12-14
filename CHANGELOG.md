@@ -4,6 +4,12 @@
 
 ## [Chưa phát hành]
 
+### Sửa (khối "Dạy máy trong 3 bước": cột Xem thử)
+
+- Khi máy đang đoán, cột 3 hiện dòng **Máy đang đoán…** (ảnh, tư thế, âm thanh); lần thử đầu không còn im lặng vài giây.
+- Tải ảnh lên để thử thì thấy chính ảnh đó cùng kết quả: Studio ảnh ghi lớp máy đoán ngay trên ảnh, Studio tư thế vẽ khung xương lên ảnh.
+- Nút ngắn gọn, đồng bộ giữa các Studio: **Webcam**, **Hình ảnh**, **Micro**, **Âm thanh**.
+
 ### Thêm (học liệu: mang mô hình ra ngoài)
 
 - Từ điển thuật ngữ có nhóm mới **Dùng mô hình**: suy luận, gói mô hình, cổng Serial, kèm liên kết tới Studio và trang Chạy mô hình.

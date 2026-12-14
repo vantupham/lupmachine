@@ -860,10 +860,12 @@
       "stale": "Dữ liệu vừa đổi: hãy huấn luyện lại.",
       "error": "Có lỗi: {{message}}",
       "needModel": "Huấn luyện xong mới xem thử được.",
-      "liveStart": "Xem thử bằng webcam",
-      "liveStop": "Dừng xem thử",
+      "liveStart": "Webcam",
+      "liveStop": "Dừng webcam",
       "tryFile": "Thử với một tệp ảnh",
-      "tryFileShort": "Thử tệp ảnh",
+      "tryFileShort": "Hình ảnh",
+      "analyzing": "Máy đang đoán…",
+      "triedPhoto": "Ảnh đang thử",
       "resultLabel": "Máy đoán",
       "previewError": "Không thử được ảnh: {{message}}",
       "epochCounter": "lượt {{epoch}}/{{total}}",
@@ -2037,9 +2039,9 @@
       "uploadShort": "Tải tệp",
       "features": "Biến âm thanh thành 160 số",
       "featuresDetail": "{{count}} đoạn",
-      "tryRecord": "Thu 1 giây để thử",
+      "tryRecord": "Micro",
       "tryFile": "Thử với một tệp âm thanh",
-      "tryFileShort": "Thử tệp",
+      "tryFileShort": "Âm thanh",
       "play": "Nghe lại"
     },
     "code": {
@@ -2232,11 +2234,8 @@
       "cameraElsewhere": "Camera đang mở ở bước 1.",
       "features": "Biến khung xương thành {{count}} số",
       "featuresDetail": "{{count}} mẫu",
-      "tryLive": "Thử bằng camera",
-      "tryLiveStop": "Dừng thử",
       "tryFile": "Thử với một ảnh",
-      "tryFileShort": "Thử ảnh",
-      "noPose": "Chưa thấy rõ tư thế trong khung hình."
+            "noPose": "Chưa thấy rõ tư thế trong khung hình."
     },
     "code": {
       "empty": "Tải một ảnh lên (camera đang tắt) để chạy mã với tư thế đó.",
