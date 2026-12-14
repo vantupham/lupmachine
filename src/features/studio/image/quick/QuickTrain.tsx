@@ -6,6 +6,7 @@ import type { ImageLab } from '../lab/useImageLab';
 import { ArrowDown } from '@/ui/icons';
 import { revealHeading } from '@/features/studio/quick/reveal-heading';
 import { TrainStages } from './TrainStages';
+import { flowPhaseOf, useReportFlowPhase } from '@/features/studio/quick/flow-phase';
 
 /** Cần ít nhất chừng này lớp có ảnh Huấn luyện mới huấn luyện được (khớp với lab-data). */
 const MIN_CLASSES_WITH_IMAGES = 2;
@@ -27,11 +28,13 @@ export function QuickTrain({ classes, samples, lab }: QuickTrainProps) {
   /** Đã bấm "Huấn luyện nhanh" ít nhất một lần: từ đó mới hiện các chặng. */
   const [hasStarted, setHasStarted] = useState(false);
   const showStages = hasStarted && (isBusy || !lab.isStale);
+  useReportFlowPhase(flowPhaseOf({ isBlocked: !isReady, isBusy, hasFreshModel: lab.snapshot !== null && !lab.isStale }));
 
   return (
     <div className="space-y-3">
       <button
         type="button"
+        data-flow-hub=""
         className="btn btn-primary w-full justify-center py-3 text-base"
         disabled={!isReady || isBusy}
         onClick={() => {

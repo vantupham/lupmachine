@@ -5,6 +5,7 @@ import { revealHeading } from './reveal-heading';
 import { StageList, type StageView } from './StageList';
 import { stageStates } from './stage-states';
 import { usePacedStages } from './usePacedStages';
+import { flowPhaseOf, useReportFlowPhase } from './flow-phase';
 
 export interface QuickStage {
   readonly label: string;
@@ -51,6 +52,7 @@ export function PacedQuickTrain({ stages, trainStage, onTrain, hasModel, isStale
   }));
   const showStages = hasStarted && (paced.isRunning || run.phase === 'error' || !isStale);
   const isIdle = run.phase !== 'error' && !paced.isRunning;
+  useReportFlowPhase(flowPhaseOf({ isBlocked: notReady !== null, isBusy: paced.isRunning, hasFreshModel: hasModel }));
 
   const start = () => {
     setHasStarted(true);
@@ -59,7 +61,7 @@ export function PacedQuickTrain({ stages, trainStage, onTrain, hasModel, isStale
 
   return (
     <div className="space-y-3">
-      <button type="button" className="btn btn-primary w-full justify-center py-3 text-base" disabled={notReady !== null || paced.isRunning} onClick={start}>
+      <button type="button" data-flow-hub="" className="btn btn-primary w-full justify-center py-3 text-base" disabled={notReady !== null || paced.isRunning} onClick={start}>
         {t('project.quick.train')}
       </button>
       {notReady && <p className="text-sm text-warning">{notReady}</p>}

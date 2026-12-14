@@ -61,7 +61,7 @@ export function PoseQuickClasses({ kind, kindLocked, onKindChange, classes, pose
         const isFull = count >= MAX_POSES_PER_CLASS;
         const cannotRecord = busy || camera === null || isFull;
         return (
-          <div key={cls.id} role="group" aria-label={cls.name} className="border-t border-rule pt-3">
+          <div key={cls.id} role="group" aria-label={cls.name} data-flow-source="" className="border-t border-rule pt-3">
             <div className="flex items-center justify-between gap-2">
               <InlineClassName name={cls.name} markerIndex={i} onRename={(name) => actions.rename(cls.id, name)} />
               <span className="shrink-0 font-mono text-xs text-muted">{t('pose.data.poseCount', { n: count })}</span>

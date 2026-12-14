@@ -67,7 +67,7 @@ function GroupRow({ group, index, busy, onAddSentence, onRename }: GroupRowProps
   };
 
   return (
-    <div role="group" aria-label={group.name} className="border-t border-rule pt-3 first:border-t-0 first:pt-0">
+    <div role="group" aria-label={group.name} data-flow-source="" className="border-t border-rule pt-3 first:border-t-0 first:pt-0">
       <div className="flex items-center justify-between gap-2">
         <InlineClassName name={group.name} markerIndex={index} onRename={(name) => onRename(group.name, name)} />
         <span className="shrink-0 font-mono text-xs text-muted">{t('text.data.sentenceCount', { n: group.count })}</span>
