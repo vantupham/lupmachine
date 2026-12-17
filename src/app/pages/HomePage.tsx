@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ProjectTypeCards } from '@/features/studio/quick-start/ProjectTypeCards';
 import { RecentProjects } from '@/features/studio/quick-start/RecentProjects';
+import { PixelSpecimen } from './PixelSpecimen';
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -30,34 +31,5 @@ export function HomePage() {
         </section>
       </div>
     </div>
-  );
-}
-
-/** Minh họa: một mẩu ảnh 6×6 điểm ảnh và các giá trị số máy tính thực sự nhìn thấy. */
-const SPECIMEN: readonly (readonly number[])[] = [
-  [242, 240, 236, 228, 231, 239],
-  [238, 196, 142, 128, 170, 233],
-  [231, 140, 64, 52, 118, 226],
-  [229, 132, 58, 47, 109, 221],
-  [235, 181, 121, 110, 160, 230],
-  [241, 236, 229, 224, 228, 238],
-];
-
-function PixelSpecimen({ caption }: { readonly caption: string }) {
-  return (
-    <figure aria-hidden="true" className="lab-card hidden p-4 lg:block">
-      <div className="grid grid-cols-6 gap-px overflow-hidden rounded-sm bg-rule">
-        {SPECIMEN.flat().map((v, i) => (
-          <div
-            key={i}
-            className="flex aspect-square items-center justify-center font-mono text-[10px] sm:text-xs"
-            style={{ backgroundColor: `rgb(${v} ${v} ${v})`, color: v < 128 ? '#fff' : '#1b2433' }}
-          >
-            {v}
-          </div>
-        ))}
-      </div>
-      <figcaption className="mt-3 text-sm text-muted">{caption}</figcaption>
-    </figure>
   );
 }
