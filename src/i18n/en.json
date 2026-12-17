@@ -26,7 +26,13 @@
   "home": {
     "title": "Teach a computer to recognise images, sounds, gestures and words.",
     "lead": "Teach the computer with your own data, then see how it learns, step by step.",
-    "specimenCaption": "This is how a computer sees an image: each cell is one pixel's brightness, from 0 to 255."
+    "specimenCaption": "This is how a computer sees an image: each cell is one pixel's brightness, from 0 to 255.",
+    "specimenStages": {
+      "photo": "Photo",
+      "pixels": "Pixels",
+      "gray": "Brightness",
+      "numbers": "Numbers"
+    }
   },
   "studio": {
     "title": "Models",

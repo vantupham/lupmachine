@@ -26,7 +26,13 @@
   "home": {
     "title": "Dạy máy tính nhận ra ảnh, âm thanh, cử chỉ và câu chữ.",
     "lead": "Tự dạy máy bằng dữ liệu của em, rồi xem từng bước máy học thế nào.",
-    "specimenCaption": "Máy tính thấy ảnh như thế này: mỗi ô là độ sáng của một điểm ảnh, từ 0 đến 255."
+    "specimenCaption": "Máy tính thấy ảnh như thế này: mỗi ô là độ sáng của một điểm ảnh, từ 0 đến 255.",
+    "specimenStages": {
+      "photo": "Ảnh",
+      "pixels": "Điểm ảnh",
+      "gray": "Độ sáng",
+      "numbers": "Con số"
+    }
   },
   "studio": {
     "title": "Mô hình",
