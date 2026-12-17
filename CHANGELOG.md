@@ -4,6 +4,10 @@
 
 ## [Chưa phát hành]
 
+### Sửa (trình chiếu)
+
+- Khi trình chiếu, bố cục đổi số cột theo **cỡ chữ đang chiếu**, không chỉ theo bề rộng màn hình: chữ càng to thì càng ít cột (ví dụ thẻ bài học ở 175% trên màn hình 768 px hay 1280 px xếp 1 cột thay vì 3 cột dồn chữ). Thoát trình chiếu thì bố cục trở lại như cũ.
+
 ### Thêm (khối "Dạy máy trong 3 bước": dữ liệu đi qua 3 cột)
 
 - Đường cong nối từng lớp ở cột 1 sang nút học ở cột 2, và từ cột 2 sang cột 3, ở cả 5 Studio. Chưa đủ dữ liệu thì đường mờ, nét đứt.
