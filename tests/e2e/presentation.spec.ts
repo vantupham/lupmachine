@@ -8,6 +8,9 @@ test('chế độ trình chiếu: chữ to, ẩn thanh điều hướng và gợ
   });
   await page.goto('./bai-hoc');
   const heading = page.getByRole('heading', { level: 1 });
+  const lessonColumns = () =>
+    page.locator('main ol').first().evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(await lessonColumns()).toBe(3);
   const baseSize = await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
   await page.getByRole('button', { name: 'Trình chiếu', exact: true }).click();
@@ -20,6 +23,11 @@ test('chế độ trình chiếu: chữ to, ẩn thanh điều hướng và gợ
   await page.keyboard.press('+');
   await expect(page.getByTestId('presentation-scale')).toHaveText('150%');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('24px');
+  // Chữ to thì bố cục theo cỡ chữ: 1280 px ở 175% không còn đủ chỗ cho 3 cột thẻ bài học.
+  expect(await lessonColumns()).toBe(3);
+  await page.keyboard.press('+');
+  await expect(page.getByTestId('presentation-scale')).toHaveText('175%');
+  await expect.poll(lessonColumns).toBe(1);
 
   // con trỏ laser đi theo chuột
   await page.keyboard.press('l');
@@ -37,5 +45,6 @@ test('chế độ trình chiếu: chữ to, ẩn thanh điều hướng và gợ
   await page.keyboard.press('Escape');
   await expect(page.getByRole('group', { name: 'Điều khiển trình chiếu' })).toBeHidden();
   await expect(page.getByRole('navigation', { name: /điều hướng/i })).toBeVisible();
+  expect(await lessonColumns()).toBe(3);
   expect(await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(baseSize, 1);
 });

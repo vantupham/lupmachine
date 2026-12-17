@@ -1,5 +1,74 @@
 @import 'tailwindcss';
 
+/*
+ * Cỡ chữ trình chiếu phóng to qua cỡ chữ gốc, nhưng @media (width >= 48rem) luôn tính rem theo cỡ chữ
+ * mặc định của trình duyệt: ở 175% trên màn hình hẹp, trang vẫn giữ 3 cột và chữ bị dồn rất hẹp.
+ * Khi trình chiếu, các mốc sm…2xl đổi sang @container trên <body>, nơi rem là cỡ chữ gốc thật,
+ * nên chữ càng to thì bố cục càng ít cột. Ngoài trình chiếu vẫn là @media như mặc định.
+ * :where() giữ độ ưu tiên như biến thể gốc (để presentation:hidden vẫn thắng md:block…).
+ */
+@custom-variant sm {
+  &:where(:root:not([data-presentation='on']) *) {
+    @media (width >= 40rem) {
+      @slot;
+    }
+  }
+  &:where([data-presentation='on'] *) {
+    @container presentation (width >= 40rem) {
+      @slot;
+    }
+  }
+}
+@custom-variant md {
+  &:where(:root:not([data-presentation='on']) *) {
+    @media (width >= 48rem) {
+      @slot;
+    }
+  }
+  &:where([data-presentation='on'] *) {
+    @container presentation (width >= 48rem) {
+      @slot;
+    }
+  }
+}
+@custom-variant lg {
+  &:where(:root:not([data-presentation='on']) *) {
+    @media (width >= 64rem) {
+      @slot;
+    }
+  }
+  &:where([data-presentation='on'] *) {
+    @container presentation (width >= 64rem) {
+      @slot;
+    }
+  }
+}
+@custom-variant xl {
+  &:where(:root:not([data-presentation='on']) *) {
+    @media (width >= 80rem) {
+      @slot;
+    }
+  }
+  &:where([data-presentation='on'] *) {
+    @container presentation (width >= 80rem) {
+      @slot;
+    }
+  }
+}
+@custom-variant 2xl {
+  &:where(:root:not([data-presentation='on']) *) {
+    @media (width >= 96rem) {
+      @slot;
+    }
+  }
+  &:where([data-presentation='on'] *) {
+    @container presentation (width >= 96rem) {
+      @slot;
+    }
+  }
+}
+
+/* Đặt sau các mốc màn hình để presentation:hidden thắng md:block… như trước. */
 /* Chế độ trình chiếu (giáo viên chiếu lên màn hình lớp): dùng "presentation:hidden" để ẩn chi tiết phụ. */
 @custom-variant presentation (&:where([data-presentation='on'], [data-presentation='on'] *));
 
@@ -324,6 +393,10 @@ body {
 /* Không bao giờ ẩn thông báo lỗi / trạng thái, kể cả khi chúng dùng chữ nhỏ màu nhạt. */
 [data-presentation='on'] main .text-xs.text-muted:not([role='alert'], [role='status'], [aria-live]) {
   display: none;
+}
+
+[data-presentation='on'] body {
+  container: presentation / inline-size;
 }
 
 [data-laser='on'],
