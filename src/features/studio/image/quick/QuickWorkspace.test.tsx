@@ -311,6 +311,24 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     expect((await repos.dataset.listClasses(projectId)).map((c) => c.name)).toEqual(['Chai nhựa', 'Giấy']);
   });
 
+  test('cột 1: lớp có hơn 4 ảnh thì có dấu "…" đứng trước 4 ảnh mới nhất, báo còn bao nhiêu ảnh cũ hơn', async () => {
+    await seed(['Nhựa', 'Giấy'], 6);
+    open();
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    const strip = within(within(region).getByRole('group', { name: 'Nhựa' })).getByRole('list', { name: 'Ảnh mới nhất của lớp Nhựa' });
+    const items = within(strip).getAllByRole('listitem');
+    expect(items).toHaveLength(5);
+    expect(items[0]).toHaveAttribute('data-testid', 'quick-older');
+    expect(within(strip).getByRole('img', { name: 'Còn 2 ảnh cũ hơn' })).toBeInTheDocument();
+  });
+
+  test('cột 1: lớp chỉ có 4 ảnh trở xuống thì không có dấu "…"', async () => {
+    await seed(['Nhựa', 'Giấy'], 4);
+    open();
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    expect(within(region).queryByTestId('quick-older')).toBeNull();
+  });
+
   test('cột 1: nút X trên ảnh thu nhỏ xóa đúng ảnh đó, số ảnh của lớp giảm', async () => {
     await seed(['Nhựa', 'Giấy'], 3);
     open();

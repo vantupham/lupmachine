@@ -30,6 +30,7 @@ export {
   Compass,
   CornerDownRight,
   Download,
+  Ellipsis,
   ExternalLink,
   Film,
   GitFork,

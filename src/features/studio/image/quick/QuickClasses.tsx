@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { ClassRecord, SampleRecord } from '@/storage/db';
 import { ACCEPTED_IMAGE_TYPES } from '../image-file';
 import { useObjectUrl } from '../useObjectUrl';
-import { Camera, ImageUp, Plus } from '@/ui/icons';
+import { Camera, Ellipsis, ImageUp, Plus } from '@/ui/icons';
 import { DeletableThumb, DeleteClassButton } from '@/features/studio/quick/QuickDeleteButtons';
 import { InlineClassName } from '@/features/studio/quick/InlineClassName';
 import { PendingLine, PendingTiles, pendingCount, type PendingSamples } from '../pending-samples';
@@ -51,6 +51,7 @@ export function QuickClasses({ classes, samplesByClass, onWebcam, onUpload, onAd
             </div>
             {(list.length > 0 || placeholders > 0) && (
               <ul aria-label={t('project.quick.thumbsLabel', { name: cls.name })} className="mt-2 flex gap-1">
+                <OlderMarker count={list.length - shown.length} />
                 {shown.map((sample) => (
                   <Thumb
                     key={sample.id}
@@ -92,6 +93,20 @@ export function QuickClasses({ classes, samplesByClass, onWebcam, onUpload, onAd
         <Plus /> {t('project.quick.addClass')}
       </button>
     </div>
+  );
+}
+
+/** Dấu "…" đứng trước dãy ảnh: còn ảnh cũ hơn không hiện ở đây (xem đủ ở bước 1 chi tiết). */
+function OlderMarker({ count }: { readonly count: number }) {
+  const { t } = useTranslation();
+  if (count <= 0) return null;
+  const label = t('project.quick.olderCount', { count });
+  return (
+    <li data-testid="quick-older" className="flex h-10 w-5 items-center justify-center text-muted" title={label}>
+      <span role="img" aria-label={label} className="flex">
+        <Ellipsis />
+      </span>
+    </li>
   );
 }
 
