@@ -4793,6 +4793,10 @@
       "huntLine": "{{n}}. {{tried}}: đáp án đúng {{truth}}, máy đoán {{machine}} ({{confidence}})",
       "huntLineFooled": "{{n}}. {{tried}}: đáp án đúng {{truth}}, máy đoán {{machine}} ({{confidence}}), máy sai",
       "huntReason": "Vì sao máy sai: {{reason}}"
+    },
+    "waiting": {
+      "freeze": "Camera đang chạy. Em dừng hình để ghi quyết định cho khung hình đó.",
+      "cameraOff": "Camera đang chạy. Em tắt camera, khung hình cuối được giữ lại để ghi."
     }
   }
 }

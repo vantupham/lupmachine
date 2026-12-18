@@ -36,6 +36,8 @@ test('Studio tư thế (cơ thể): MoveNet thật nhận ảnh người đứng
   const use = page.getByRole('region', { name: /Sử dụng/ });
   await use.locator('input[type=file]').setInputFiles(join(PHOTOS, 'person-standing.jpg'));
   await expect(page.getByTestId('pose-prediction')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('human-decision').getByRole('button', { name: 'Ghi quyết định' })).toBeVisible();
+  if (process.env.SCREENSHOT_DIR) await page.getByTestId('human-decision').screenshot({ path: `${process.env.SCREENSHOT_DIR}/pose-human-decision.png` });
   await expect(page.getByTestId('pose-try-skeleton').locator('circle[data-value]')).toHaveCount(17);
 
   // Tải gói mô hình, mở index.html trực tiếp (file://): cùng ảnh cho cùng kết quả như Studio; camera giả cũng chạy.

@@ -26,6 +26,7 @@ import { PoseCamera } from './PoseCamera';
 import { grabFrame, imageFromFile, loadDetector, type PoseDetection } from './pose-io.browser';
 import { Skeleton } from './Skeleton';
 import { POSE_MODEL_ITEM_KEYS, poseModelZip } from './pose-model-zip';
+import { HumanDecisionPanel } from '@/features/decision/HumanDecisionPanel';
 import { ClassMarker } from '@/ui/ClassMarker';
 
 /** Tư thế trung bình của mỗi lớp (tọa độ đã chuẩn hóa, gốc tọa độ tại giữa khung vẽ) để vẽ độ quan trọng của khớp. */
@@ -119,6 +120,13 @@ function TryPose({ kind, trained, data }: { readonly kind: PoseKind; readonly tr
           </section>
         )}
       </div>
+      {(live || detection) && (
+        <HumanDecisionPanel
+          classNames={data.classNames}
+          proba={!live && prediction ? prediction.proba : null}
+          waitingHint={live ? t('decision.waiting.cameraOff') : undefined}
+        />
+      )}
       <VectorKnnCode trained={trained} data={data} encoded={live ? null : encoded} emptyHint={t('pose.code.empty')} />
     </div>
   );

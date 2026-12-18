@@ -112,6 +112,15 @@ describe('Bước 6: Sử dụng (Studio ảnh)', () => {
     expect(screen.getByText(/không lưu vào dự án/i)).toBeInTheDocument();
   });
 
+  test('Người quyết định: ảnh tải lên có gợi ý của máy để em duyệt', async () => {
+    vi.mocked(codec.fileToStoredImage).mockResolvedValue(imageOf(240));
+    renderUse();
+    await userEvent.upload(screen.getByLabelText(/tải một ảnh lên để thử/i), new File(['x'], 'moi.jpg', { type: 'image/jpeg' }));
+    await screen.findByTestId('probe-verdict');
+    expect(within(screen.getByTestId('human-decision')).getByTestId('decision-suggestion')).toHaveTextContent(/Máy gợi ý: Giấy/);
+    expect(within(screen.getByTestId('human-decision')).getByRole('button', { name: 'Ghi quyết định' })).toBeInTheDocument();
+  });
+
   test('Mã Python: chưa có ảnh thì nhắc; tải ảnh thì in xác suất từng lớp và câu trả lời như trên trang', async () => {
     vi.mocked(codec.fileToStoredImage).mockResolvedValue(imageOf(240));
     renderUse();
@@ -169,10 +178,13 @@ describe('Bước 6: Sử dụng (Studio ảnh)', () => {
     // ảnh webcam thử cũng không làm mờ / không lưu
     expect(codec.videoFrameToStoredImage).toHaveBeenCalledWith(expect.any(HTMLVideoElement));
     expect(screen.queryByTestId('cam-heatmap')).toBeNull(); // giải thích nặng chỉ chạy khi dừng hình
+    // camera đang chạy: phải dừng hình mới ghi được quyết định
+    expect(within(screen.getByTestId('human-decision')).queryByRole('button', { name: 'Ghi quyết định' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /dừng hình/i }));
     expect(await screen.findByTestId('cam-heatmap')).toBeInTheDocument();
     expect(pause).toHaveBeenCalled(); // hình trên màn đứng yên, khớp với phần giải thích
+    expect(within(screen.getByTestId('human-decision')).getByRole('button', { name: 'Ghi quyết định' })).toBeInTheDocument();
     const calls = vi.mocked(codec.videoFrameToStoredImage).mock.calls.length;
     tone = 20;
     await act(() => new Promise((r) => setTimeout(r, 600)));

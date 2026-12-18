@@ -4793,6 +4793,10 @@
       "huntLine": "{{n}}. {{tried}}: correct {{truth}}, machine said {{machine}} ({{confidence}})",
       "huntLineFooled": "{{n}}. {{tried}}: correct {{truth}}, machine said {{machine}} ({{confidence}}), wrong",
       "huntReason": "Why it failed: {{reason}}"
+    },
+    "waiting": {
+      "freeze": "The camera is running. Freeze a frame to record a decision for it.",
+      "cameraOff": "The camera is running. Turn it off and the last frame stays so you can record it."
     }
   }
 }
