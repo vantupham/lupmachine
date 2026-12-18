@@ -29,6 +29,8 @@ export interface DatasetRepository {
   addSamples(inputs: readonly NewSampleInput[]): Promise<SampleRecord[]>;
   setSplits(changes: readonly { id: string; split: Split }[]): Promise<void>;
   deleteSample(sampleId: string): Promise<void>;
+  /** Xóa mọi ảnh của một lớp (cả Huấn luyện lẫn Kiểm tra) kèm vector đặc trưng; lớp vẫn giữ nguyên. */
+  deleteClassSamples(classId: string): Promise<void>;
   countSamples(projectId: string): Promise<SplitCounts>;
   deleteProjectData(projectId: string): Promise<void>;
   listFeatures(projectId: string, modelId: string): Promise<Map<string, Float32Array>>;
@@ -141,6 +143,16 @@ export function createDexieDatasetRepository(
       await db.transaction('rw', db.samples, db.features, async () => {
         await db.features.where('sampleId').equals(sampleId).delete();
         await db.samples.delete(sampleId);
+      });
+      await touchProjects(db, [projectId], deps.now());
+    },
+
+    async deleteClassSamples(classId) {
+      const projectId = (await db.classes.get(classId))?.projectId;
+      await db.transaction('rw', db.samples, db.features, async () => {
+        const sampleIds = (await db.samples.where('classId').equals(classId).primaryKeys()) as string[];
+        await db.features.where('sampleId').anyOf(sampleIds).delete();
+        await db.samples.bulkDelete(sampleIds);
       });
       await touchProjects(db, [projectId], deps.now());
     },

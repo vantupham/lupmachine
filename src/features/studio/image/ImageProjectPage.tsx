@@ -248,6 +248,15 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
     });
   };
 
+  /** Xóa hết ảnh của lớp (cả ngăn Kiểm tra), giữ lại lớp và tên lớp; hỏi lại trước. */
+  const clearClass = (cls: ClassRecord, count: number) => {
+    if (!window.confirm(t('project.quick.confirmClear', { name: cls.name, count }))) return;
+    void run(async () => {
+      await dataset.deleteClassSamples(cls.id);
+      return null;
+    });
+  };
+
   const improve: ImproveActions = {
     capture: (cls) => {
       webcamFaces.current = 0;
@@ -322,7 +331,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
             onUpload={(c, files) => upload(c, [...files], 'train').catch(logActionError)}
             onAddClass={() => addNextClass().catch(logActionError)}
             onRename={renameClass}
-            onDeleteClass={deleteClass}
+            onClearClass={clearClass}
             onDeleteSample={deleteSampleFromGrid}
             isCapturing={webcam !== null}
             pending={pending}

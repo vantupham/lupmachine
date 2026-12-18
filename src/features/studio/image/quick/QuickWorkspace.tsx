@@ -16,8 +16,8 @@ interface QuickWorkspaceProps {
   readonly onAddClass: () => void;
   /** Đổi tên lớp; trả về false nếu lỗi (ô sửa vẫn mở). */
   readonly onRename: (cls: ClassRecord, name: string) => Promise<boolean>;
-  /** Xóa lớp (người gọi hỏi lại trước khi xóa). */
-  readonly onDeleteClass: (cls: ClassRecord, sampleCount: number) => void;
+  /** Xóa hết ảnh của lớp, giữ lại lớp (người gọi hỏi lại trước khi xóa). */
+  readonly onClearClass: (cls: ClassRecord, sampleCount: number) => void;
   readonly onDeleteSample: (sample: SampleRecord) => void;
   /** Hộp chụp ảnh webcam đang mở. */
   readonly isCapturing: boolean;
@@ -29,7 +29,7 @@ interface QuickWorkspaceProps {
  * Chế độ Khám phá: cả quy trình trên một màn hình như Teachable Machine (thu ảnh → học → thử).
  * Dùng chung mô hình với các bước "mở nắp" bên dưới, nên làm nhanh xong vẫn mở nắp xem được.
  */
-export function QuickWorkspace({ classes, samples, samplesByClass, onWebcam, onUpload, onAddClass, onRename, onDeleteClass, onDeleteSample, isCapturing, pending }: QuickWorkspaceProps) {
+export function QuickWorkspace({ classes, samples, samplesByClass, onWebcam, onUpload, onAddClass, onRename, onClearClass, onDeleteSample, isCapturing, pending }: QuickWorkspaceProps) {
   const { t } = useTranslation();
   const lab = useImageLabContext();
   return (
@@ -37,7 +37,7 @@ export function QuickWorkspace({ classes, samples, samplesByClass, onWebcam, onU
       lead={t('project.quick.lead')}
       columns={[t('project.quick.columns.data'), t('project.quick.columns.train'), t('project.quick.columns.preview')]}
     >
-      <QuickClasses classes={classes} samplesByClass={samplesByClass} onWebcam={onWebcam} onUpload={onUpload} onAddClass={onAddClass} onRename={onRename} onDeleteClass={onDeleteClass} onDeleteSample={onDeleteSample} pending={pending} />
+      <QuickClasses classes={classes} samplesByClass={samplesByClass} onWebcam={onWebcam} onUpload={onUpload} onAddClass={onAddClass} onRename={onRename} onClearClass={onClearClass} onDeleteSample={onDeleteSample} pending={pending} />
       <QuickTrain classes={classes} samples={samples} lab={lab} />
       <QuickPreview classes={classes} lab={lab} isCameraBusy={isCapturing} />
     </QuickLayout>

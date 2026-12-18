@@ -6,10 +6,12 @@ interface DeleteClassButtonProps {
   readonly title: string;
   readonly disabled?: boolean;
   readonly onClick: () => void;
+  /** Icon thay cho thùng rác (ví dụ xóa hết ảnh của lớp mà vẫn giữ lớp). */
+  readonly icon?: ReactNode;
 }
 
 /** Thùng rác cạnh số mẫu của một lớp ở cột 1 "Dạy máy trong 3 bước" (người gọi hỏi lại trước khi xóa). */
-export function DeleteClassButton({ label, title, disabled = false, onClick }: DeleteClassButtonProps) {
+export function DeleteClassButton({ label, title, disabled = false, onClick, icon }: DeleteClassButtonProps) {
   return (
     <button
       type="button"
@@ -19,7 +21,7 @@ export function DeleteClassButton({ label, title, disabled = false, onClick }: D
       title={title}
       className="rounded p-1 text-muted transition-colors hover:bg-danger/10 hover:text-danger disabled:pointer-events-none disabled:opacity-50"
     >
-      <Trash2 />
+      {icon ?? <Trash2 />}
     </button>
   );
 }

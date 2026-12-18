@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { ClassRecord, SampleRecord } from '@/storage/db';
 import { ACCEPTED_IMAGE_TYPES } from '../image-file';
 import { useObjectUrl } from '../useObjectUrl';
-import { Camera, Ellipsis, ImageUp, Plus } from '@/ui/icons';
+import { Camera, Ellipsis, ImageMinus, ImageUp, Plus } from '@/ui/icons';
 import { DeletableThumb, DeleteClassButton } from '@/features/studio/quick/QuickDeleteButtons';
 import { InlineClassName } from '@/features/studio/quick/InlineClassName';
 import { PendingLine, PendingTiles, pendingCount, type PendingSamples } from '../pending-samples';
@@ -17,15 +17,15 @@ interface QuickClassesProps {
   readonly onUpload: (cls: ClassRecord, files: readonly File[]) => void;
   readonly onAddClass: () => void;
   readonly onRename: (cls: ClassRecord, name: string) => Promise<boolean>;
-  /** Xóa lớp (người gọi hỏi lại trước khi xóa). */
-  readonly onDeleteClass: (cls: ClassRecord, sampleCount: number) => void;
+  /** Xóa hết ảnh của lớp, giữ lại lớp (người gọi hỏi lại trước khi xóa). */
+  readonly onClearClass: (cls: ClassRecord, sampleCount: number) => void;
   readonly onDeleteSample: (sample: SampleRecord) => void;
   /** Việc thêm ảnh đang chạy nền (null: không có): hiện ở đúng lớp, khóa nút thêm ảnh của mọi lớp. */
   readonly pending: PendingSamples | null;
 }
 
 /** Cột 1: mỗi lớp một dòng gọn, chụp hoặc tải ảnh thẳng vào ngăn Huấn luyện. */
-export function QuickClasses({ classes, samplesByClass, onWebcam, onUpload, onAddClass, onRename, onDeleteClass, onDeleteSample, pending }: QuickClassesProps) {
+export function QuickClasses({ classes, samplesByClass, onWebcam, onUpload, onAddClass, onRename, onClearClass, onDeleteSample, pending }: QuickClassesProps) {
   const { t } = useTranslation();
   return (
     <div className="space-y-3">
@@ -42,10 +42,11 @@ export function QuickClasses({ classes, samplesByClass, onWebcam, onUpload, onAd
               <div className="flex shrink-0 items-center gap-1">
                 <span className="font-mono text-xs text-muted">{t('project.quick.count', { count: list.length })}</span>
                 <DeleteClassButton
-                  disabled={pending !== null}
-                  onClick={() => onDeleteClass(cls, list.length)}
-                  label={t('project.class.deleteAria', { name: cls.name })}
-                  title={t('project.class.delete')}
+                  icon={<ImageMinus />}
+                  disabled={pending !== null || list.length === 0}
+                  onClick={() => onClearClass(cls, list.length)}
+                  label={t('project.quick.clearAria', { name: cls.name })}
+                  title={t('project.quick.clear')}
                 />
               </div>
             </div>

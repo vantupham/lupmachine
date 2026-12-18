@@ -156,6 +156,20 @@ describe('Mẫu (sample)', () => {
     expect((await repo.listFeatures(PROJECT, 'm1')).size).toBe(0);
   });
 
+  test('xóa hết ảnh của một lớp (cả Huấn luyện lẫn Kiểm tra) mà vẫn giữ lớp; vector đặc trưng của các ảnh đó cũng bị xóa', async () => {
+    const a = await repo.addClass(PROJECT, 'A');
+    const b = await repo.addClass(PROJECT, 'B');
+    const [s1, s2, s3] = await repo.addSamples([sampleFor(a.id), sampleFor(a.id, 'test'), sampleFor(b.id)]);
+    const vector = Float32Array.from([1]);
+    await repo.putFeatures(PROJECT, 'm1', [s1!, s2!, s3!].map((s) => ({ sampleId: s.id, vector })));
+
+    await repo.deleteClassSamples(a.id);
+
+    expect((await repo.listClasses(PROJECT)).map((c) => c.name)).toEqual(['A', 'B']);
+    expect((await repo.listSamples(PROJECT)).map((s) => s.id)).toEqual([s3!.id]);
+    expect([...(await repo.listFeatures(PROJECT, 'm1')).keys()]).toEqual([s3!.id]);
+  });
+
   test('xóa toàn bộ dữ liệu của một dự án', async () => {
     const c = await repo.addClass(PROJECT, 'A');
     const [s] = await repo.addSamples([sampleFor(c.id)]);

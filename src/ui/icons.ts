@@ -36,6 +36,7 @@ export {
   GitFork,
   GraduationCap,
   Image,
+  ImageMinus,
   ImageUp,
   Info,
   Languages,
