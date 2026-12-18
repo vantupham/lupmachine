@@ -2,7 +2,8 @@ import type { SheetInput } from '@/core/export/xlsx';
 import type { AddOutcome, StoredSubmission, SubmissionRepository } from '@/storage/repositories/submission-repository';
 import { rubricTotal, type Assignment } from '@/storage/schemas/assignment';
 import { gradeTotal, gradingMode, isGraded, LEVELS, overallLevel, type Level } from '@/storage/schemas/grade';
-import type { GradingMode } from '@/storage/schemas/assignment';
+import type { GradingMode, Submission } from '@/storage/schemas/assignment';
+import { REFLECTION_FIELDS } from '@/storage/schemas/student-work';
 import { getErrorMessage } from '@/ui/error-message';
 import { floorPercent } from '@/core/percent';
 
@@ -84,6 +85,11 @@ export interface SheetLabels {
   /** Tiêu đề cột mức chung (chấm theo mức). */
   readonly overall: string;
   readonly level: (level: Level) => string;
+  readonly aiUse: string;
+  readonly aiUseNone: string;
+  readonly reflection: string;
+  /** Câu hỏi phản tư, cùng thứ tự với REFLECTION_FIELDS. */
+  readonly reflectionQuestions: readonly string[];
   readonly formatDate: (iso: string) => string;
 }
 
@@ -91,6 +97,8 @@ export interface SheetLabels {
 export function gradeSheet(assignment: Assignment, submissions: readonly StoredSubmission[], labels: SheetLabels): SheetInput {
   const isLevels = gradingMode(assignment) === 'levels';
   const criteria = assignment.rubric.map((c) => (isLevels ? c.criterion : `${c.criterion} (/${c.maxPoints})`));
+  const withAiUse = assignment.requireAiUse === true;
+  const withReflection = assignment.requireReflection === true;
   const levelName = (value: number | null) => (value === null ? null : labels.level(value as Level));
   const header = [
     labels.index,
@@ -102,6 +110,8 @@ export function gradeSheet(assignment: Assignment, submissions: readonly StoredS
     ...criteria,
     isLevels ? labels.overall : `${labels.total} (/${rubricTotal(assignment.rubric)})`,
     labels.comment,
+    ...(withAiUse ? [labels.aiUse] : []),
+    ...(withReflection ? [labels.reflection] : []),
   ];
   const rows = submissions.map((s, i) => {
     const accuracy = testAccuracy(s);
@@ -115,8 +125,30 @@ export function gradeSheet(assignment: Assignment, submissions: readonly StoredS
       ...(isLevels ? s.grade.scores.map(levelName) : s.grade.scores),
       isLevels ? levelName(overallLevel(s.grade.scores)) : gradeTotal(s.grade),
       s.grade.comment,
+      ...(withAiUse ? [aiUseText(s.submission, labels)] : []),
+      ...(withReflection ? [reflectionText(s.submission, labels)] : []),
     ];
   });
-  const widths = [5, 28, 8, 18, 10, 12, ...criteria.map((c) => Math.min(30, Math.max(10, c.length))), 10, 40];
+  const widths = [
+    5, 28, 8, 18, 10, 12,
+    ...criteria.map((c) => Math.min(30, Math.max(10, c.length))),
+    10, 40,
+    ...(withAiUse ? [50] : []),
+    ...(withReflection ? [60] : []),
+  ];
   return { sheetName: assignment.title, header, rows, widths };
+}
+
+/** Một ô Excel: "Công cụ: việc dùng (kiểm chứng)" mỗi công cụ một dòng; bài nộp không có khai báo thì trống. */
+function aiUseText(submission: Submission, labels: SheetLabels): string | null {
+  const { aiUse } = submission;
+  if (!aiUse) return null;
+  if (!aiUse.used) return labels.aiUseNone;
+  return aiUse.entries.map((e) => `${e.tool}: ${e.purpose} (${e.check})`).join('\n');
+}
+
+function reflectionText(submission: Submission, labels: SheetLabels): string | null {
+  const { reflection } = submission;
+  if (!reflection) return null;
+  return REFLECTION_FIELDS.map((field, i) => `${labels.reflectionQuestions[i] ?? ''} ${reflection[field]}`.trim()).join('\n');
 }

@@ -86,11 +86,11 @@ describe('học sinh mở gói bài tập', () => {
 });
 
 describe('học sinh nộp bài', () => {
-  async function studentProject() {
+  async function studentProject(extra: Partial<typeof draft> = {}) {
     const teacher = createTestRepository();
     const starter = await makeImageProject(teacher);
     const student = createTestRepository();
-    const file = await createAssignmentFile(repos(teacher), draft, starter.id, deps);
+    const file = await createAssignmentFile(repos(teacher), { ...draft, ...extra }, starter.id, deps);
     const project = await openAssignmentFile(repos(student), file.bytes, [], deps);
     return { student, project };
   }
@@ -147,5 +147,54 @@ describe('học sinh nộp bài', () => {
     const { submission, project: bundle } = decodeSubmissionPackage((await createSubmissionFile(repos(student), project.id, { students: 'An', className: '' }, true, deps)).bytes);
     expect(submission.includesData).toBe(true);
     expect(bundle.images).toHaveLength(1);
+  });
+
+  describe('bài tập yêu cầu khai báo dùng AI và phiếu phản tư', () => {
+    const required = { requireAiUse: true, requireReflection: true };
+    const reflection = { expected: 'Máy nhận đúng rác', actual: 'Hay nhầm nhựa trong', next: 'Chụp thêm nhựa trong' };
+    const entry = { tool: 'Chatbot', purpose: 'Hỏi nghĩa độ chính xác', check: 'Hỏi cô giáo' };
+
+    async function ready() {
+      const ctx = await studentProject(required);
+      await ctx.student.modelCards.save(ctx.project.id, card);
+      await ctx.student.assignments.saveAnswers(ctx.project.id, ['a', 'b']);
+      return ctx;
+    }
+
+    test('chưa khai báo và chưa phản tư thì chưa nộp được', async () => {
+      const { student, project } = await ready();
+      expect(await submissionBlockers(repos(student), project.id, { students: 'An', className: '' })).toEqual(['ai-use', 'reflection']);
+    });
+
+    test('có dùng AI nhưng thiếu cách kiểm chứng thì vẫn chặn', async () => {
+      const { student, project } = await ready();
+      await student.assignments.saveWork(project.id, { answers: ['a', 'b'], aiUse: { used: true, entries: [{ ...entry, check: '' }] }, reflection });
+      expect(await submissionBlockers(repos(student), project.id, { students: 'An', className: '' })).toEqual(['ai-use']);
+    });
+
+    test('đủ khai báo và phản tư: bài nộp mang theo cả hai', async () => {
+      const { student, project } = await ready();
+      await student.assignments.saveWork(project.id, { answers: ['a', 'b'], aiUse: { used: true, entries: [entry] }, reflection });
+      const { submission } = decodeSubmissionPackage((await createSubmissionFile(repos(student), project.id, { students: 'An', className: '' }, false, deps)).bytes);
+      expect(submission.aiUse).toEqual({ used: true, entries: [entry] });
+      expect(submission.reflection).toEqual(reflection);
+    });
+
+    test('lưu câu trả lời không làm mất bản khai đã lưu', async () => {
+      const { student, project } = await ready();
+      await student.assignments.saveWork(project.id, { answers: ['a', 'b'], aiUse: { used: false, entries: [] }, reflection });
+      const saved = await student.assignments.saveAnswers(project.id, ['c', 'd']);
+      expect(saved.aiUse).toEqual({ used: false, entries: [] });
+      expect(saved.reflection).toEqual(reflection);
+    });
+  });
+
+  test('bài tập không yêu cầu thì bài nộp không có khai báo và phản tư', async () => {
+    const { student, project } = await studentProject();
+    await student.modelCards.save(project.id, card);
+    await student.assignments.saveAnswers(project.id, ['a', 'b']);
+    const { submission } = decodeSubmissionPackage((await createSubmissionFile(repos(student), project.id, { students: 'An', className: '' }, false, deps)).bytes);
+    expect(submission.aiUse).toBeUndefined();
+    expect(submission.reflection).toBeUndefined();
   });
 });

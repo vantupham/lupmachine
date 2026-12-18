@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PROJECT_TYPES } from './manifest';
+import { aiUseSchema, reflectionSchema } from './student-work';
 
 /**
  * Gói bài tập (.lupa) do giáo viên tạo và bài nộp (.lups) của học sinh.
@@ -47,6 +48,10 @@ export const assignmentSchema = z
     rubric: z.array(rubricCriterionSchema).min(1).max(ASSIGNMENT_LIMITS.rubric),
     /** Không có: chấm bằng điểm số (gói bài tập tạo trước khi có chấm theo mức). */
     grading: z.enum(GRADING_MODES).optional(),
+    /** Học sinh phải khai báo đã dùng công cụ AI nào khi làm bài (không có: không yêu cầu). */
+    requireAiUse: z.boolean().optional(),
+    /** Học sinh phải viết phiếu phản tư trước khi nộp (không có: không yêu cầu). */
+    requireReflection: z.boolean().optional(),
     createdAt: z.iso.datetime(),
   })
   .strict();
@@ -107,6 +112,9 @@ export const submissionSchema = z
     /** false: học sinh chọn không kèm dữ liệu gốc (ảnh, âm thanh…), chỉ có số liệu, nhật ký và thẻ mô hình. */
     includesData: z.boolean(),
     summary: factsSummarySchema,
+    /** Chỉ có khi bài tập yêu cầu. */
+    aiUse: aiUseSchema.optional(),
+    reflection: reflectionSchema.optional(),
   })
   .strict();
 

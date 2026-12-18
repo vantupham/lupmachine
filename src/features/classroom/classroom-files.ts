@@ -1,6 +1,7 @@
 import { version as APP_VERSION } from '../../../package.json';
 import { fileSlug } from '@/core/file-name';
 import type { ProjectRecord } from '@/storage/db';
+import type { ProjectAssignment } from '@/storage/repositories/assignment-repository';
 import type { Repositories } from '@/storage/repository-context';
 import type { ProjectBundle } from '@/storage/project-file/bundle';
 import { CURRENT_FORMAT_VERSION } from '@/storage/schemas/manifest';
@@ -15,6 +16,7 @@ import {
   type Submitter,
 } from '@/storage/schemas/assignment';
 import { loadModelCardFacts } from '@/features/model-card/facts';
+import { completeAiUse, isReflectionComplete } from '@/storage/schemas/student-work';
 
 export type ClassroomRepositories = Pick<
   Repositories,
@@ -34,7 +36,7 @@ export interface ClassroomFile {
 }
 
 /** Lý do chưa nộp được bài (hiện cho học sinh kèm cách sửa). */
-export type SubmissionBlocker = 'students' | 'model-card' | 'answers' | 'unsaved-answers';
+export type SubmissionBlocker = 'students' | 'model-card' | 'answers' | 'ai-use' | 'reflection' | 'unsaved-answers';
 
 export class SubmissionBlockedError extends Error {
   constructor(readonly blockers: readonly SubmissionBlocker[]) {
@@ -110,6 +112,8 @@ export async function storedBlockers(repos: ClassroomRepositories, projectId: st
   const blockers: SubmissionBlocker[] = [];
   if (!isModelCardComplete(card)) blockers.push('model-card');
   if (!linked || linked.answers.some((a) => a.trim() === '')) blockers.push('answers');
+  if (linked?.assignment.requireAiUse && !completeAiUse(linked.aiUse)) blockers.push('ai-use');
+  if (linked?.assignment.requireReflection && !isReflectionComplete(linked.reflection)) blockers.push('reflection');
   return blockers;
 }
 
@@ -127,6 +131,15 @@ function withoutRawData(bundle: ProjectBundle): ProjectBundle {
     table: null,
     // Không còn dữ liệu nên không lần chạy nào "chạy lại được" sau khi mở.
     runs: bundle.runs.map((run) => ({ ...run, matchesData: false })),
+  };
+}
+
+/** Khai báo dùng AI và phản tư chỉ vào bài nộp khi bài tập yêu cầu (đã kiểm tra đủ ở bước chặn nộp). */
+function studentWork(linked: ProjectAssignment): Pick<Submission, 'aiUse' | 'reflection'> {
+  const aiUse = linked.assignment.requireAiUse ? completeAiUse(linked.aiUse) : null;
+  return {
+    ...(aiUse ? { aiUse } : {}),
+    ...(linked.assignment.requireReflection ? { reflection: linked.reflection } : {}),
   };
 }
 
@@ -154,6 +167,7 @@ export async function createSubmissionFile(
     submittedAt: deps.now(),
     includesData: includeData,
     summary,
+    ...studentWork(linked),
   };
   const { encodeSubmissionPackage, SUBMISSION_FILE_EXTENSION } = await loadPackage();
   const bytes = encodeSubmissionPackage(

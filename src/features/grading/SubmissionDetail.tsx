@@ -12,6 +12,7 @@ import { GradeForm } from './GradeForm';
 import { LevelGradeForm } from './LevelGradeForm';
 import { gradingMode } from '@/storage/schemas/grade';
 import { SubmissionInquiry } from './SubmissionInquiry';
+import { StudentWorkView } from './StudentWorkView';
 import { ArrowRight } from '@/ui/icons';
 
 interface SubmissionDetailProps {
@@ -55,6 +56,7 @@ export function SubmissionDetail({ submission, onSaved, onDelete, onClose }: Sub
               </dl>
             </div>
           )}
+          <StudentWorkView submission={submission.submission} />
           <div>
             <h3 className="mb-2 font-semibold">{t('grading.detail.modelCard')}</h3>
             {card ? (

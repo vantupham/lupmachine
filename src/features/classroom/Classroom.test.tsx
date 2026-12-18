@@ -114,7 +114,14 @@ describe('Lớp học qua tệp: giáo viên tạo gói, học sinh làm và n�
     await user.click(screen.getByRole('button', { name: 'Tải gói bài tập (.lupa)' }));
     expect(await screen.findByText('Đã tạo phan-loai-y-kien.lupa. Gửi tệp này cho học sinh.')).toBeInTheDocument();
     const lupa = await lastDownload();
-    expect(decodeAssignmentPackage(lupa).assignment).toMatchObject({ title: 'Phân loại ý kiến', teacher: 'Cô Hà', projectType: 'text', questions: ['Câu nào máy hay đoán sai?'] });
+    expect(decodeAssignmentPackage(lupa).assignment).toMatchObject({
+      title: 'Phân loại ý kiến',
+      teacher: 'Cô Hà',
+      projectType: 'text',
+      questions: ['Câu nào máy hay đoán sai?'],
+      requireAiUse: true,
+      requireReflection: true,
+    });
     teacherView.unmount();
 
     // học sinh mở gói ở trang Mô hình
@@ -139,25 +146,40 @@ describe('Lớp học qua tệp: giáo viên tạo gói, học sinh làm và n�
     await waitFor(() => expect(checklist).toHaveTextContent('Ghi họ tên học sinh.'));
     expect(checklist).toHaveTextContent('Điền đủ Thẻ mô hình.');
     expect(checklist).toHaveTextContent('Trả lời và lưu đủ các câu hỏi.');
+    expect(checklist).toHaveTextContent('Khai báo có hay không dùng AI, điền đủ từng công cụ.');
+    expect(checklist).toHaveTextContent('Trả lời đủ 3 câu phản tư.');
     expect(screen.getByRole('button', { name: 'Tải bài nộp (.lups)' })).toBeDisabled();
 
     await user.type(screen.getByLabelText('1. Câu nào máy hay đoán sai?'), 'Câu mỉa mai');
     expect(checklist).toHaveTextContent('Lưu câu trả lời trước khi nộp.');
-    await user.click(screen.getByRole('button', { name: 'Lưu câu trả lời' }));
-    expect(await screen.findByText('Đã lưu câu trả lời.')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Em có dùng công cụ AI' }));
+    await user.type(screen.getByLabelText('Tên công cụ'), 'Chatbot');
+    await user.type(screen.getByLabelText('Em dùng vào việc gì'), 'Tìm câu mỉa mai mẫu');
+    await user.type(screen.getByLabelText('Em kiểm chứng kết quả thế nào'), 'Đọc lại từng câu');
+    await user.type(screen.getByLabelText('Trước khi làm, em mong máy làm được gì?'), 'Nhận đúng khen chê');
+    await user.type(screen.getByLabelText('Kết quả thực tế ra sao? Điều gì khác với em nghĩ?'), 'Nhầm câu mỉa mai');
+    await user.type(screen.getByLabelText('Lần sau em sẽ thay đổi điều gì?'), 'Thêm câu mỉa mai');
+    await user.click(screen.getByRole('button', { name: 'Lưu bài làm' }));
+    expect(await screen.findByText('Đã lưu bài làm.')).toBeInTheDocument();
     await student.modelCards.save(project!.id, { authors: 'An', purpose: 'a', data: 'b', performance: 'c', limitations: 'd', misuse: 'e' });
     await user.type(screen.getByLabelText('Họ tên học sinh'), 'Nguyễn An');
     await user.type(screen.getByLabelText('Lớp'), '8B');
     // điều kiện thẻ mô hình được kiểm tra lại khi câu trả lời được lưu lần nữa
     await user.type(screen.getByLabelText('1. Câu nào máy hay đoán sai?'), '!');
-    await user.click(screen.getByRole('button', { name: 'Lưu câu trả lời' }));
+    await user.click(screen.getByRole('button', { name: 'Lưu bài làm' }));
     await waitFor(() => expect(checklist).toHaveTextContent('Đã đủ điều kiện nộp bài.'));
     expect(screen.getByRole('checkbox', { name: /Kèm dữ liệu gốc/ })).not.toBeChecked();
 
     await user.click(screen.getByRole('button', { name: 'Tải bài nộp (.lups)' }));
     expect(await screen.findByText('Đã tạo phan-loai-y-kien-nguyen-an.lups. Gửi tệp này cho thầy cô.')).toBeInTheDocument();
     const { submission } = decodeSubmissionPackage(await lastDownload());
-    expect(submission).toMatchObject({ submitter: { students: 'Nguyễn An', className: '8B' }, answers: ['Câu mỉa mai!'], includesData: false });
+    expect(submission).toMatchObject({
+      submitter: { students: 'Nguyễn An', className: '8B' },
+      answers: ['Câu mỉa mai!'],
+      includesData: false,
+      aiUse: { used: true, entries: [{ tool: 'Chatbot', purpose: 'Tìm câu mỉa mai mẫu', check: 'Đọc lại từng câu' }] },
+      reflection: { expected: 'Nhận đúng khen chê', actual: 'Nhầm câu mỉa mai', next: 'Thêm câu mỉa mai' },
+    });
   }, 30_000);
 
   test('dự án không gắn bài tập', async () => {

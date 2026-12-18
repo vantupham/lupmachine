@@ -13,6 +13,7 @@ import { SubmissionDetail } from './SubmissionDetail';
 import { SubmissionsTable } from './SubmissionsTable';
 import { formatScore } from './GradeForm';
 import { gradingMode, type Level } from '@/storage/schemas/grade';
+import { REFLECTION_FIELDS } from '@/storage/schemas/student-work';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -109,6 +110,10 @@ export function GradingPanel() {
         no: t('grading.sheet.no'),
         overall: t('grading.sheet.overall'),
         level: (level: Level) => t(`grading.levels.${level}`),
+        aiUse: t('grading.sheet.aiUse'),
+        aiUseNone: t('grading.sheet.aiUseNone'),
+        reflection: t('grading.sheet.reflection'),
+        reflectionQuestions: REFLECTION_FIELDS.map((field) => t(`classroom.reflection.${field}`)),
         formatDate: (iso: string) => new Date(iso).toLocaleString(i18n.language),
       };
       const bytes = writeXlsx(gradeSheet(current.assignment, submissions, labels));

@@ -7,6 +7,8 @@ import { ASSIGNMENT_LIMITS } from '@/storage/schemas/assignment';
 import { gradingMode } from '@/storage/schemas/grade';
 import { getErrorMessage } from '@/ui/error-message';
 import { RubricTable } from './RubricTable';
+import { AiUseFields, ReflectionFields } from './StudentWorkFields';
+import { REFLECTION_FIELDS, type AiUseDraft, type Reflection } from '@/storage/schemas/student-work';
 import { SubmitPanel } from './SubmitPanel';
 import { BackLink } from '@/ui/BackLink';
 
@@ -61,13 +63,13 @@ export function AssignmentPage() {
           <RubricTable rubric={assignment.rubric} mode={gradingMode(assignment)} />
         </section>
       </div>
-      <AnswersForm key={projectId} linked={loaded.linked} onDirtyChange={setHasUnsavedAnswers} onSaved={(linked) => setLoaded({ projectId, linked, failed: false })} />
+      <WorkForm key={projectId} linked={loaded.linked} onDirtyChange={setHasUnsavedAnswers} onSaved={(linked) => setLoaded({ projectId, linked, failed: false })} />
       <SubmitPanel projectId={projectId} answersVersion={loaded.linked.updatedAt} hasUnsavedAnswers={hasUnsavedAnswers} />
     </div>
   );
 }
 
-interface AnswersFormProps {
+interface WorkFormProps {
   readonly linked: ProjectAssignment;
   readonly onSaved: (linked: ProjectAssignment) => void;
   readonly onDirtyChange: (isDirty: boolean) => void;
@@ -75,23 +77,41 @@ interface AnswersFormProps {
 
 type SaveStatus = { readonly kind: 'idle' | 'busy' | 'saved' } | { readonly kind: 'error'; readonly message: string };
 
-function AnswersForm({ linked, onSaved, onDirtyChange }: AnswersFormProps) {
+const sameAiUse = (a: AiUseDraft, b: AiUseDraft) =>
+  a.used === b.used &&
+  a.entries.length === b.entries.length &&
+  a.entries.every((e, i) => e.tool === b.entries[i]?.tool && e.purpose === b.entries[i]?.purpose && e.check === b.entries[i]?.check);
+
+const sameReflection = (a: Reflection, b: Reflection) => REFLECTION_FIELDS.every((field) => a[field] === b[field]);
+
+/** Phần học sinh tự viết: câu trả lời phiếu thí nghiệm, khai báo dùng AI, phiếu phản tư (khi bài yêu cầu). */
+function WorkForm({ linked, onSaved, onDirtyChange }: WorkFormProps) {
   const { t } = useTranslation();
   const assignments = useAssignmentRepository();
   const [draft, setDraft] = useState<string[]>([...linked.answers]);
+  const [aiUse, setAiUse] = useState<AiUseDraft>(linked.aiUse);
+  const [reflection, setReflection] = useState<Reflection>(linked.reflection);
   const [status, setStatus] = useState<SaveStatus>({ kind: 'idle' });
-  const { questions } = linked.assignment;
-  const isDirty = draft.some((a, i) => a !== linked.answers[i]);
+  const { questions, requireAiUse = false, requireReflection = false } = linked.assignment;
+  const hasExtras = requireAiUse || requireReflection;
+  const isDirty = draft.some((a, i) => a !== linked.answers[i]) || !sameAiUse(aiUse, linked.aiUse) || !sameReflection(reflection, linked.reflection);
   const isSaving = status.kind === 'busy';
 
   useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
+
+  const edited = <T,>(set: (value: T) => void) => (value: T) => {
+    set(value);
+    setStatus({ kind: 'idle' });
+  };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setStatus({ kind: 'busy' });
     try {
-      const saved = await assignments.saveAnswers(linked.projectId, draft);
+      const saved = await assignments.saveWork(linked.projectId, { answers: draft, aiUse, reflection });
       setDraft([...saved.answers]);
+      setAiUse(saved.aiUse);
+      setReflection(saved.reflection);
       onSaved(saved);
       setStatus({ kind: 'saved' });
     } catch (err: unknown) {
@@ -100,10 +120,10 @@ function AnswersForm({ linked, onSaved, onDirtyChange }: AnswersFormProps) {
   };
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} aria-labelledby="assignment-questions" className="lab-card space-y-4 p-5">
-      <h2 id="assignment-questions" className="text-xl font-semibold">{t('classroom.assignment.questions')}</h2>
-      {questions.length === 0 && <p className="text-muted">{t('classroom.assignment.noQuestions')}</p>}
+    <form onSubmit={(e) => void handleSubmit(e)} aria-labelledby="assignment-questions" className="lab-card space-y-6 p-5">
       <div className="space-y-4">
+        <h2 id="assignment-questions" className="text-xl font-semibold">{t('classroom.assignment.questions')}</h2>
+        {questions.length === 0 && <p className="text-muted">{t('classroom.assignment.noQuestions')}</p>}
         {questions.map((question, i) => (
           <div key={i}>
             <label htmlFor={`answer-${i}`} className="mb-1 block font-medium">{`${i + 1}. ${question}`}</label>
@@ -124,15 +144,19 @@ function AnswersForm({ linked, onSaved, onDirtyChange }: AnswersFormProps) {
           </div>
         ))}
       </div>
-      {questions.length > 0 && (
+      {requireAiUse && <AiUseFields value={aiUse} readOnly={isSaving} onChange={edited(setAiUse)} />}
+      {requireReflection && <ReflectionFields value={reflection} readOnly={isSaving} onChange={edited(setReflection)} />}
+      {(questions.length > 0 || hasExtras) && (
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" className="btn btn-primary" disabled={!isDirty || isSaving}>
-            {isSaving ? t('classroom.assignment.savingAnswers') : t('classroom.assignment.saveAnswers')}
+            {isSaving ? t('classroom.assignment.savingAnswers') : t(hasExtras ? 'classroom.assignment.saveWork' : 'classroom.assignment.saveAnswers')}
           </button>
-          {isDirty && <span className="text-sm text-warning">{t('classroom.assignment.unsaved')}</span>}
+          {isDirty && <span className="text-sm text-warning">{t(hasExtras ? 'classroom.assignment.unsavedWork' : 'classroom.assignment.unsaved')}</span>}
         </div>
       )}
-      <p role="status" className="text-sm text-accent empty:hidden">{status.kind === 'saved' ? t('classroom.assignment.savedAnswers') : ''}</p>
+      <p role="status" className="text-sm text-accent empty:hidden">
+        {status.kind === 'saved' ? t(hasExtras ? 'classroom.assignment.savedWork' : 'classroom.assignment.savedAnswers') : ''}
+      </p>
       <p role="alert" className="text-sm text-danger empty:hidden">{status.kind === 'error' ? status.message : ''}</p>
     </form>
   );

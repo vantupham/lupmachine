@@ -157,6 +157,9 @@ export interface AssignmentRecord {
   readonly projectId: string;
   readonly assignment: unknown;
   readonly answers: unknown;
+  /** Bản nháp khai báo dùng AI và phiếu phản tư (bản ghi cũ không có). */
+  readonly aiUse?: unknown;
+  readonly reflection?: unknown;
   readonly updatedAt: string;
 }
 

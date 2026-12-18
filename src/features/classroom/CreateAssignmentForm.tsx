@@ -84,6 +84,8 @@ export function CreateAssignmentForm() {
   const [instructions, setInstructions] = useState('');
   const [questions, setQuestions] = useState<string[]>([]);
   const [grading, setGrading] = useState<GradingMode>('points');
+  const [requireAiUse, setRequireAiUse] = useState(true);
+  const [requireReflection, setRequireReflection] = useState(true);
   const [rubric, setRubric] = useState<RubricCriterion[]>(() => defaultRubric(t));
   const [starterId, setStarterId] = useState('');
   const [projects, setProjects] = useState<readonly ProjectRecord[]>([]);
@@ -111,7 +113,7 @@ export function CreateAssignmentForm() {
     }
     setStatus({ kind: 'busy' });
     try {
-      const draft = { title, teacher, instructions, projectType, questions, rubric: rubricForMode(rubric, grading), grading };
+      const draft = { title, teacher, instructions, projectType, questions, rubric: rubricForMode(rubric, grading), grading, requireAiUse, requireReflection };
       const file = await createAssignmentFile(repos, draft, starters.some((p) => p.id === starterId) ? starterId : null);
       downloadBytes(file.fileName, file.bytes);
       setStatus({ kind: 'done', file: file.fileName });
@@ -151,6 +153,17 @@ export function CreateAssignmentForm() {
         />
       </div>
       <QuestionsEditor questions={questions} onChange={setQuestions} />
+      <fieldset className="space-y-2">
+        <legend className="mb-1 font-semibold">{t('classroom.create.studentWorkTitle')}</legend>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={requireAiUse} onChange={(e) => setRequireAiUse(e.target.checked)} />
+          {t('classroom.create.requireAiUse')}
+        </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-1" checked={requireReflection} onChange={(e) => setRequireReflection(e.target.checked)} />
+          {t('classroom.create.requireReflection')}
+        </label>
+      </fieldset>
       <fieldset>
         <legend className="mb-2 font-semibold">{t('classroom.create.gradingLabel')}</legend>
         <div className="flex flex-wrap gap-2">
