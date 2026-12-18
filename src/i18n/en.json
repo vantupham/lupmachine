@@ -855,6 +855,7 @@
       "captureShort": "Capture",
       "upload": "Upload images for class {{name}}",
       "uploadShort": "Upload",
+      "olderCount": "Older images not shown: {{count}}",
       "thumbsLabel": "Latest images of class {{name}}",
       "deleteSampleAria": "Delete image {{n}} of class {{name}}",
       "addClass": "Add class",

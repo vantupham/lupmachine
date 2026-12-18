@@ -855,6 +855,7 @@
       "captureShort": "Chụp",
       "upload": "Tải ảnh cho lớp {{name}}",
       "uploadShort": "Tải ảnh",
+      "olderCount": "Còn {{count}} ảnh cũ hơn",
       "thumbsLabel": "Ảnh mới nhất của lớp {{name}}",
       "deleteSampleAria": "Xóa ảnh {{n}} của lớp {{name}}",
       "addClass": "Thêm lớp",
