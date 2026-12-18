@@ -239,6 +239,15 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
   /** Xóa từ lưới ảnh bước 1 (không hỏi lại, trừ ảnh Kiểm tra). Danh tính cố định cho các ô ảnh đã memo. */
   const deleteSampleFromGrid = useStableCallback((sample: SampleRecord) => deleteSample(sample));
 
+  /** Xóa lớp cùng mọi ảnh của lớp, sau khi hỏi lại (dùng chung cho khối làm nhanh và bước 1). */
+  const deleteClass = (cls: ClassRecord, count: number) => {
+    if (!window.confirm(t('project.class.confirmDelete', { name: cls.name, count }))) return;
+    void run(async () => {
+      await dataset.deleteClass(cls.id);
+      return null;
+    });
+  };
+
   const improve: ImproveActions = {
     capture: (cls) => {
       webcamFaces.current = 0;
@@ -313,6 +322,8 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
             onUpload={(c, files) => upload(c, [...files], 'train').catch(logActionError)}
             onAddClass={() => addNextClass().catch(logActionError)}
             onRename={renameClass}
+            onDeleteClass={deleteClass}
+            onDeleteSample={deleteSampleFromGrid}
             isCapturing={webcam !== null}
             pending={pending}
           />
@@ -357,11 +368,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
                 setWebcam({ cls: c, split });
               }}
               onRename={renameClass}
-              onDelete={(c, count) => {
-                if (window.confirm(t('project.class.confirmDelete', { name: c.name, count }))) {
-                  void run(async () => { await dataset.deleteClass(c.id); return null; });
-                }
-              }}
+              onDelete={deleteClass}
               onInspect={setInspecting}
               onMove={moveSample}
               onDeleteSample={deleteSampleFromGrid}

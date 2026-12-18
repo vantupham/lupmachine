@@ -855,6 +855,8 @@
       "captureShort": "Chụp",
       "upload": "Tải ảnh cho lớp {{name}}",
       "uploadShort": "Tải ảnh",
+      "thumbsLabel": "Ảnh mới nhất của lớp {{name}}",
+      "deleteSampleAria": "Xóa ảnh {{n}} của lớp {{name}}",
       "addClass": "Thêm lớp",
       "train": "Huấn luyện nhanh",
       "needClasses": "Cần ít nhất 2 lớp có ảnh.",

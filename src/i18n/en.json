@@ -855,6 +855,8 @@
       "captureShort": "Capture",
       "upload": "Upload images for class {{name}}",
       "uploadShort": "Upload",
+      "thumbsLabel": "Latest images of class {{name}}",
+      "deleteSampleAria": "Delete image {{n}} of class {{name}}",
       "addClass": "Add class",
       "train": "Quick train",
       "needClasses": "At least 2 classes need images.",
