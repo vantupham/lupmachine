@@ -23,6 +23,8 @@ export type AddOutcome = 'added' | 'replaced' | 'older';
 export interface SubmissionRepository {
   listAssignments(): Promise<AssignmentSummary[]>;
   listByAssignment(assignmentId: string): Promise<StoredSubmission[]>;
+  /** Mọi bài nộp đã nhận (không kèm dự án), cho hồ sơ học sinh qua nhiều bài tập. */
+  listAll(): Promise<StoredSubmission[]>;
   /** Dự án đầy đủ của một bài nộp (chỉ đọc khi cần). */
   getProject(id: string): Promise<ProjectBundle | null>;
   /**
@@ -73,6 +75,10 @@ export function createDexieSubmissionRepository(db: LupDatabase, deps: Repositor
       return (await db.submissions.where('assignmentId').equals(assignmentId).toArray()).sort((a, b) =>
         collator.compare(a.submission.submitter.students, b.submission.submitter.students),
       );
+    },
+
+    async listAll() {
+      return db.submissions.toArray();
     },
 
     async getProject(id) {
