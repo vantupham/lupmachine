@@ -216,7 +216,10 @@ describe('Studio văn bản: xóa ngay ở cột 1 của "Dạy máy trong 3 bư
     expect((await repos.tables.get(projectId))!.csv).not.toContain(last);
 
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    await userEvent.click(within(quick()).getByRole('button', { name: 'Xóa nhóm thể thao' }));
+    // Số câu đổi trước khi việc lưu xong hẳn: chờ nút mở khóa rồi mới bấm (CI chậm có thể bấm trúng lúc còn khóa).
+    const deleteSport = within(quick()).getByRole('button', { name: 'Xóa nhóm thể thao' });
+    await waitFor(() => expect(deleteSport).toBeEnabled());
+    await userEvent.click(deleteSport);
     expect(confirm).toHaveBeenCalledWith('Xóa nhóm "thể thao" và cả 24 câu của nhóm? Không thể hoàn tác.');
     await waitFor(() => expect(within(quick()).queryByRole('group', { name: 'thể thao' })).toBeNull());
     expect((await repos.tables.get(projectId))!.csv).not.toMatch(/^thể thao,/m);

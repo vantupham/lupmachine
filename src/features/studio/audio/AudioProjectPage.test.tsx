@@ -183,6 +183,8 @@ describe('Studio âm thanh: xóa ngay ở cột 1 của "Dạy máy trong 3 bư�
     expect(await within(bell).findByText('15 đoạn')).toBeInTheDocument();
 
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    // Số đoạn đổi trước khi việc xóa xong hẳn: chờ nút mở khóa rồi mới bấm.
+    await waitFor(() => expect(within(region).getByRole('button', { name: 'Xóa nhóm Còi' })).toBeEnabled());
     await userEvent.click(within(region).getByRole('button', { name: 'Xóa nhóm Còi' }));
     expect(confirm).toHaveBeenLastCalledWith('Xóa nhóm "Còi" và mọi đoạn âm thanh của nhóm?');
     expect(within(region).getByRole('group', { name: 'Còi' })).toBeInTheDocument();
