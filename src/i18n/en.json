@@ -521,7 +521,27 @@
       "leaves": "When does it leave?"
     },
     "lockedStart": "Click \"Train\" to start.",
-    "lockedPredict": "Make a prediction and view the accuracy by region before step 2."
+    "lockedPredict": "Make a prediction and view the accuracy by region before step 2.",
+    "verify": {
+      "cases": "Choose an answer to verify",
+      "done": "checked",
+      "asked": "You asked:",
+      "answer": "The chatbot's answer",
+      "claimLegend": "Sentence {{n}} is",
+      "kinds": {
+        "ok": "Correct",
+        "wrong": "False",
+        "fake-source": "Made-up source"
+      },
+      "check": "Check",
+      "markAll": "Mark every sentence to check.",
+      "right": "Your mark is right.",
+      "wrongMark": "Not quite, this sentence is: {{kind}}.",
+      "missingWrong": "Not quite.",
+      "score": "You got {{correct}}/{{total}} right.",
+      "caught": "Caught {{caught}}/{{planted}} planted errors.",
+      "retry": "Try again"
+    }
   },
   "about": {
     "title": "About & Privacy",
