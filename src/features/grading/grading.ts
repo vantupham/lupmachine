@@ -1,7 +1,8 @@
 import type { SheetInput } from '@/core/export/xlsx';
 import type { AddOutcome, StoredSubmission, SubmissionRepository } from '@/storage/repositories/submission-repository';
 import { rubricTotal, type Assignment } from '@/storage/schemas/assignment';
-import { gradeTotal, isGraded } from '@/storage/schemas/grade';
+import { gradeTotal, gradingMode, isGraded, LEVELS, overallLevel, type Level } from '@/storage/schemas/grade';
+import type { GradingMode } from '@/storage/schemas/assignment';
 import { getErrorMessage } from '@/ui/error-message';
 import { floorPercent } from '@/core/percent';
 
@@ -42,20 +43,30 @@ export interface ClassStats {
   /** Trung bình tổng điểm của các bài đã chấm đủ. */
   readonly averageTotal: number | null;
   readonly averageAccuracy: number | null;
+  /** Chấm theo mức: số bài ở mỗi mức chung (chỉ tính bài đã chấm đủ). Chấm điểm số: null. */
+  readonly levelCounts: Readonly<Record<Level, number>> | null;
 }
 
 function mean(values: readonly number[]): number | null {
   return values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
 }
 
-export function classStats(submissions: readonly StoredSubmission[]): ClassStats {
+function countLevels(submissions: readonly StoredSubmission[]): Record<Level, number> {
+  const levels = submissions.map((s) => overallLevel(s.grade.scores));
+  return Object.fromEntries(LEVELS.map((level) => [level, levels.filter((l) => l === level).length])) as Record<Level, number>;
+}
+
+export function classStats(submissions: readonly StoredSubmission[], mode: GradingMode = 'points'): ClassStats {
   const totals = submissions.map((s) => gradeTotal(s.grade)).filter((t): t is number => t !== null);
   const accuracies = submissions.map(testAccuracy).filter((a): a is number => a !== null);
+  const isLevels = mode === 'levels';
   return {
     count: submissions.length,
     graded: submissions.filter((s) => isGraded(s.grade)).length,
-    averageTotal: mean(totals),
+    // Cộng các mức lại không có ý nghĩa: chấm theo mức thì đếm số bài ở từng mức.
+    averageTotal: isLevels ? null : mean(totals),
     averageAccuracy: mean(accuracies),
+    levelCounts: isLevels ? countLevels(submissions) : null,
   };
 }
 
@@ -70,12 +81,17 @@ export interface SheetLabels {
   readonly comment: string;
   readonly yes: string;
   readonly no: string;
+  /** Tiêu đề cột mức chung (chấm theo mức). */
+  readonly overall: string;
+  readonly level: (level: Level) => string;
   readonly formatDate: (iso: string) => string;
 }
 
 /** Bảng điểm cả lớp để xuất Excel: mỗi học sinh một dòng, mỗi tiêu chí rubric một cột. */
 export function gradeSheet(assignment: Assignment, submissions: readonly StoredSubmission[], labels: SheetLabels): SheetInput {
-  const criteria = assignment.rubric.map((c) => `${c.criterion} (/${c.maxPoints})`);
+  const isLevels = gradingMode(assignment) === 'levels';
+  const criteria = assignment.rubric.map((c) => (isLevels ? c.criterion : `${c.criterion} (/${c.maxPoints})`));
+  const levelName = (value: number | null) => (value === null ? null : labels.level(value as Level));
   const header = [
     labels.index,
     labels.students,
@@ -84,7 +100,7 @@ export function gradeSheet(assignment: Assignment, submissions: readonly StoredS
     labels.includesData,
     labels.accuracy,
     ...criteria,
-    `${labels.total} (/${rubricTotal(assignment.rubric)})`,
+    isLevels ? labels.overall : `${labels.total} (/${rubricTotal(assignment.rubric)})`,
     labels.comment,
   ];
   const rows = submissions.map((s, i) => {
@@ -96,8 +112,8 @@ export function gradeSheet(assignment: Assignment, submissions: readonly StoredS
       labels.formatDate(s.submission.submittedAt),
       s.submission.includesData ? labels.yes : labels.no,
       accuracy === null ? null : floorPercent(accuracy),
-      ...s.grade.scores,
-      gradeTotal(s.grade),
+      ...(isLevels ? s.grade.scores.map(levelName) : s.grade.scores),
+      isLevels ? levelName(overallLevel(s.grade.scores)) : gradeTotal(s.grade),
       s.grade.comment,
     ];
   });

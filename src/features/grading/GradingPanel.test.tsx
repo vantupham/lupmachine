@@ -4,7 +4,7 @@ import { unzipSync } from 'fflate';
 import i18n from '@/i18n';
 import { encodeSubmissionPackage } from '@/storage/classroom/package';
 import { CURRENT_FORMAT_VERSION } from '@/storage/schemas/manifest';
-import type { Submission } from '@/storage/schemas/assignment';
+import type { Assignment, Submission } from '@/storage/schemas/assignment';
 import type { ProjectBundle } from '@/storage/project-file/bundle';
 import { createTestRepository, renderWithRepositories } from '../../../tests/setup/render';
 import { sampleAssignment } from '../../../tests/setup/sample-assignment';
@@ -30,9 +30,20 @@ function project(): ProjectBundle {
   };
 }
 
-function lups(students: string, accuracy: number, extra: Partial<ProjectBundle> = {}): File {
+const levelAssignment: Assignment = {
+  ...sampleAssignment,
+  id: '2a9d4c1b-7e3f-4b6a-8c5d-9e0f1a2b3c4d',
+  title: 'Nhận rác theo mức',
+  grading: 'levels',
+  rubric: [
+    { criterion: 'Dữ liệu', description: '', maxPoints: 3, levels: ['Thiếu mẫu', 'Đủ mẫu', 'Đủ và cân bằng'] },
+    { criterion: 'Trách nhiệm', description: '', maxPoints: 3, levels: ['', '', ''] },
+  ],
+};
+
+function lups(students: string, accuracy: number, extra: Partial<ProjectBundle> = {}, assignment: Assignment = sampleAssignment): File {
   const submission: Submission = {
-    assignment: sampleAssignment,
+    assignment,
     submitter: { students, className: '7A' },
     answers: [`Trả lời của ${students}`, 'Chụp thêm'],
     submittedAt: '2026-11-25T10:00:00.000Z',
@@ -115,6 +126,32 @@ describe('Góc giáo viên – chấm bài', () => {
     expect(sheet).toContain('>An<');
     expect(sheet).toContain('<v>9.5</v>');
     expect(sheet).toContain('Thẻ mô hình tốt');
+  }, 30_000);
+
+  test('chấm theo mức: chọn mức từng tiêu chí, gợi ý mức chung, đếm bài theo mức', async () => {
+    const user = userEvent.setup();
+    renderWithRepositories('/giao-vien?tab=cham-bai', createTestRepository());
+    await user.upload(screen.getByLabelText('Chọn tệp .lups'), [lups('An', 0.9, {}, levelAssignment), lups('Bình', 0.5, {}, levelAssignment)]);
+    const table = await screen.findByTestId('submissions-table');
+    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(3));
+    expect(within(table).getByRole('columnheader', { name: 'Mức chung' })).toBeInTheDocument();
+
+    await user.click(within(table).getByRole('button', { name: 'Chấm bài An' }));
+    const detail = await screen.findByRole('region', { name: 'Bài của An' });
+    const data = within(detail).getByRole('group', { name: 'Dữ liệu' });
+    expect(within(data).getByText('Đủ và cân bằng')).toBeInTheDocument();
+    await user.click(within(data).getByRole('radio', { name: /Hoàn thành tốt/ }));
+    expect(within(detail).getByTestId('grade-overall')).toHaveTextContent('Mức chung (gợi ý): –');
+    await user.click(within(within(detail).getByRole('group', { name: 'Trách nhiệm' })).getByRole('radio', { name: /^Hoàn thành$/ }));
+    expect(within(detail).getByTestId('grade-overall')).toHaveTextContent('Mức chung (gợi ý): Hoàn thành tốt');
+    await user.type(within(detail).getByLabelText('Nhận xét'), 'Dữ liệu rất cân bằng');
+    await user.click(within(detail).getByRole('button', { name: 'Lưu đánh giá' }));
+    expect(await within(detail).findByText('Đã lưu đánh giá.')).toBeInTheDocument();
+
+    await waitFor(() => expect(screen.getByTestId('class-stats')).toHaveTextContent('Mức chung: 1 hoàn thành tốt, 0 hoàn thành, 0 chưa hoàn thành'));
+    expect(screen.getByTestId('class-stats')).not.toHaveTextContent('Điểm trung bình');
+    const anRow = within(table).getByRole('rowheader', { name: 'An' }).closest('tr')!;
+    expect(within(anRow).getAllByTitle('Hoàn thành tốt')).toHaveLength(2);
   }, 30_000);
 
   test('mở dự án của học sinh thành dự án trong trang Mô hình của giáo viên', async () => {

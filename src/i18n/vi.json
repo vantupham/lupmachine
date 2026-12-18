@@ -240,7 +240,14 @@
       "questionRequired": "Câu hỏi không được để trống.",
       "rubricTemplates": "Mẫu thang chấm",
       "useDefaultRubric": "Sản phẩm",
-      "useSkillsRubric": "5 năng lực"
+      "useSkillsRubric": "5 năng lực",
+      "useAiRubric": "Năng lực AI",
+      "gradingLabel": "Cách chấm",
+      "gradingPoints": "Điểm số",
+      "gradingLevels": "Mức đạt được",
+      "gradingLevelsHint": "Mỗi tiêu chí ghi một trong 3 mức kèm nhận xét, không cộng điểm.",
+      "levelLabel": "Tiêu chí {{n}}: mô tả mức {{level}}",
+      "levelPlaceholder": "Học sinh làm được gì ở mức này (không bắt buộc)"
     },
     "defaultRubric": {
       "dataName": "Dữ liệu",
@@ -292,7 +299,8 @@
       "submitting": "Đang tạo bài nộp…",
       "submitted": "Đã tạo {{file}}. Gửi tệp này cho thầy cô.",
       "submitError": "Không tạo được bài nộp: {{message}}",
-      "checkError": "Không kiểm tra được điều kiện nộp bài. Tải lại trang để thử lại."
+      "checkError": "Không kiểm tra được điều kiện nộp bài. Tải lại trang để thử lại.",
+      "levelsNote": "Bài được ghi mức đạt và nhận xét, không tính điểm."
     },
     "skillsRubric": {
       "describeName": "Mô tả",
@@ -305,6 +313,36 @@
       "experimentDescription": "Mỗi lần chỉ đổi một thứ, đoán trước rồi so với lần chạy trước.",
       "improveName": "Cải tiến",
       "improveDescription": "Sửa dữ liệu hoặc cài đặt dựa trên bằng chứng, giữ tập Kiểm tra công bằng, có kết luận."
+    },
+    "aiRubric": {
+      "humanName": "Con người quyết định",
+      "humanDescription": "Biết khi nào nên dùng AI, tự kiểm tra lại kết quả của máy trước khi dùng.",
+      "humanLevels": [
+        "Tin ngay kết quả của máy, chưa kiểm tra lại.",
+        "Kiểm tra lại một số kết quả, nêu được lúc nào không nên dùng máy.",
+        "Kiểm tra có bằng chứng, nêu rõ việc nào phải để con người quyết định."
+      ],
+      "safetyName": "An toàn và trách nhiệm",
+      "safetyDescription": "Xin phép khi thu dữ liệu, giữ kín thông tin cá nhân, nghĩ tới người có thể bị thiệt.",
+      "safetyLevels": [
+        "Thu dữ liệu chưa xin phép hoặc để lộ thông tin cá nhân.",
+        "Có xin phép và giữ kín thông tin cá nhân.",
+        "Như trên, và chỉ ra nhóm người có thể bị máy đối xử chưa công bằng."
+      ],
+      "dataName": "Dữ liệu và mô hình",
+      "dataDescription": "Dữ liệu đủ và cân bằng, giải thích được máy học từ dữ liệu ra sao.",
+      "dataLevels": [
+        "Dữ liệu thiếu hoặc lệch, chưa giải thích được kết quả.",
+        "Dữ liệu đủ, đọc được độ chính xác và nhóm hay bị nhầm.",
+        "Dữ liệu đủ và cân bằng, giải thích được vì sao máy nhầm."
+      ],
+      "designName": "Thiết kế và cải tiến",
+      "designDescription": "Nêu rõ vấn đề cần giải, thử rồi sửa sản phẩm dựa trên bằng chứng.",
+      "designLevels": [
+        "Chưa nêu rõ vấn đề, chưa thử lại sau khi sửa.",
+        "Nêu rõ vấn đề, có ít nhất một lần sửa và thử lại.",
+        "Sửa nhiều lần có so sánh trước sau, rút ra cách làm cho lần sau."
+      ]
     }
   },
   "grading": {
@@ -341,7 +379,8 @@
       "notGraded": "chưa chấm",
       "dataYes": "có",
       "dataNo": "không",
-      "open": "Chấm bài {{students}}"
+      "open": "Chấm bài {{students}}",
+      "overall": "Mức chung"
     },
     "detail": {
       "title": "Bài của {{students}}",
@@ -365,7 +404,12 @@
       "delete": "Xóa bài nộp này",
       "confirmDelete": "Xóa bài nộp của {{students}} khỏi máy này?",
       "close": "Đóng",
-      "invalidScore": "Điểm từ 0 đến {{max}}, ví dụ 2,5."
+      "invalidScore": "Điểm từ 0 đến {{max}}, ví dụ 2,5.",
+      "levelsTitle": "Đánh giá theo mức",
+      "overall": "Mức chung (gợi ý)",
+      "overallHint": "Có tiêu chí chưa hoàn thành thì chưa hoàn thành; từ một nửa số tiêu chí tốt thì hoàn thành tốt.",
+      "saveLevels": "Lưu đánh giá",
+      "savedLevels": "Đã lưu đánh giá."
     },
     "export": "Xuất bảng điểm Excel (.xlsx)",
     "exportError": "Không xuất được: {{message}}",
@@ -381,9 +425,22 @@
       "total": "Tổng",
       "comment": "Nhận xét",
       "yes": "Có",
-      "no": "Không"
+      "no": "Không",
+      "overall": "Mức chung"
     },
-    "loadError": "Không đọc được bài nộp đã lưu: {{message}}"
+    "loadError": "Không đọc được bài nộp đã lưu: {{message}}",
+    "levels": {
+      "1": "Chưa hoàn thành",
+      "2": "Hoàn thành",
+      "3": "Hoàn thành tốt"
+    },
+    "levelsShort": {
+      "1": "C",
+      "2": "H",
+      "3": "T"
+    },
+    "levelLegend": "T: Hoàn thành tốt · H: Hoàn thành · C: Chưa hoàn thành",
+    "statsLevels": "Mức chung: {{good}} hoàn thành tốt, {{done}} hoàn thành, {{notYet}} chưa hoàn thành"
   },
   "ethics": {
     "title": "Phòng đạo đức AI",
@@ -2265,7 +2322,7 @@
       "features": "Biến khung xương thành {{count}} số",
       "featuresDetail": "{{count}} mẫu",
       "tryFile": "Thử với một ảnh",
-            "noPose": "Chưa thấy rõ tư thế trong khung hình."
+      "noPose": "Chưa thấy rõ tư thế trong khung hình."
     },
     "code": {
       "empty": "Tải một ảnh lên (camera đang tắt) để chạy mã với tư thế đó.",

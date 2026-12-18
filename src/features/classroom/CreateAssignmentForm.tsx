@@ -4,7 +4,8 @@ import type { ProjectRecord } from '@/storage/db';
 import { useRepositories } from '@/storage/repository-context';
 import { PROJECT_TYPES } from '@/storage/schemas/manifest';
 import type { ProjectType } from '@/storage/schemas/project';
-import { ASSIGNMENT_LIMITS, type RubricCriterion } from '@/storage/schemas/assignment';
+import { ASSIGNMENT_LIMITS, GRADING_MODES, type GradingMode, type RubricCriterion } from '@/storage/schemas/assignment';
+import { rubricForMode } from '@/storage/schemas/grade';
 import { downloadBytes } from '@/ui/download';
 import { getErrorMessage } from '@/ui/error-message';
 import { createAssignmentFile } from './classroom-files';
@@ -34,11 +35,37 @@ function skillsRubric(t: Translate): RubricCriterion[] {
   }));
 }
 
-type RubricTemplate = 'product' | 'skills';
-const RUBRIC_TEMPLATES: Record<RubricTemplate, (t: Translate) => RubricCriterion[]> = { product: defaultRubric, skills: skillsRubric };
+/** Thang chấm năng lực AI: 4 nhóm, mỗi nhóm có sẵn mô tả 3 mức. */
+const AI_GROUPS = [
+  ['human', 2],
+  ['safety', 3],
+  ['data', 3],
+  ['design', 2],
+] as const;
+
+function aiRubric(t: Translate): RubricCriterion[] {
+  return AI_GROUPS.map(([group, maxPoints]) => ({
+    criterion: t(`classroom.aiRubric.${group}Name`),
+    description: t(`classroom.aiRubric.${group}Description`),
+    maxPoints,
+    levels: t(`classroom.aiRubric.${group}Levels`, { returnObjects: true }) as string[],
+  }));
+}
+
+type RubricTemplate = 'product' | 'skills' | 'ai';
+const RUBRIC_TEMPLATES: Record<RubricTemplate, (t: Translate) => RubricCriterion[]> = { product: defaultRubric, skills: skillsRubric, ai: aiRubric };
+const TEMPLATE_LABELS: Record<RubricTemplate, string> = {
+  product: 'classroom.create.useDefaultRubric',
+  skills: 'classroom.create.useSkillsRubric',
+  ai: 'classroom.create.useAiRubric',
+};
+
+const sameLevels = (a: readonly string[] | undefined, b: readonly string[] | undefined) =>
+  (a ?? []).length === (b ?? []).length && (a ?? []).every((text, i) => text === b?.[i]);
 
 const sameRubric = (a: readonly RubricCriterion[], b: readonly RubricCriterion[]) =>
-  a.length === b.length && a.every((c, i) => c.criterion === b[i]?.criterion && c.description === b[i]?.description && c.maxPoints === b[i]?.maxPoints);
+  a.length === b.length &&
+  a.every((c, i) => c.criterion === b[i]?.criterion && c.description === b[i]?.description && c.maxPoints === b[i]?.maxPoints && sameLevels(c.levels, b[i]?.levels));
 
 /** Lỗi nhập liệu thường gặp, báo bằng lời dễ hiểu trước khi kiểm tra bằng schema. */
 function validationError(t: Translate, title: string, questions: readonly string[], rubric: readonly RubricCriterion[]): string | null {
@@ -56,6 +83,7 @@ export function CreateAssignmentForm() {
   const [projectType, setProjectType] = useState<ProjectType>('image');
   const [instructions, setInstructions] = useState('');
   const [questions, setQuestions] = useState<string[]>([]);
+  const [grading, setGrading] = useState<GradingMode>('points');
   const [rubric, setRubric] = useState<RubricCriterion[]>(() => defaultRubric(t));
   const [starterId, setStarterId] = useState('');
   const [projects, setProjects] = useState<readonly ProjectRecord[]>([]);
@@ -83,7 +111,7 @@ export function CreateAssignmentForm() {
     }
     setStatus({ kind: 'busy' });
     try {
-      const draft = { title, teacher, instructions, projectType, questions, rubric };
+      const draft = { title, teacher, instructions, projectType, questions, rubric: rubricForMode(rubric, grading), grading };
       const file = await createAssignmentFile(repos, draft, starters.some((p) => p.id === starterId) ? starterId : null);
       downloadBytes(file.fileName, file.bytes);
       setStatus({ kind: 'done', file: file.fileName });
@@ -123,26 +151,47 @@ export function CreateAssignmentForm() {
         />
       </div>
       <QuestionsEditor questions={questions} onChange={setQuestions} />
+      <fieldset>
+        <legend className="mb-2 font-semibold">{t('classroom.create.gradingLabel')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {GRADING_MODES.map((mode) => (
+            <label key={mode} className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-sm ${grading === mode ? 'border-primary' : 'border-rule'}`}>
+              <input
+                type="radio"
+                name="assignment-grading"
+                checked={grading === mode}
+                onChange={() => {
+                  setGrading(mode);
+                  setRubric((current) => rubricForMode(current, mode));
+                }}
+              />
+              {t(mode === 'points' ? 'classroom.create.gradingPoints' : 'classroom.create.gradingLevels')}
+            </label>
+          ))}
+        </div>
+        {grading === 'levels' && <p className="mt-1 text-xs text-muted">{t('classroom.create.gradingLevelsHint')}</p>}
+      </fieldset>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted">{t('classroom.create.rubricTemplates')}:</span>
         <span className="inline-flex overflow-hidden rounded border border-rule" role="group" aria-label={t('classroom.create.rubricTemplates')}>
           {(Object.keys(RUBRIC_TEMPLATES) as RubricTemplate[]).map((key) => {
-            const isCurrent = sameRubric(rubric, RUBRIC_TEMPLATES[key](t));
+            const template = rubricForMode(RUBRIC_TEMPLATES[key](t), grading);
+            const isCurrent = sameRubric(rubric, template);
             return (
               <button
                 key={key}
                 type="button"
                 aria-pressed={isCurrent}
-                onClick={() => setRubric(RUBRIC_TEMPLATES[key](t))}
+                onClick={() => setRubric(template)}
                 className={`px-3 py-1 ${isCurrent ? 'bg-ink text-paper' : ''}`}
               >
-                {t(key === 'product' ? 'classroom.create.useDefaultRubric' : 'classroom.create.useSkillsRubric')}
+                {t(TEMPLATE_LABELS[key])}
               </button>
             );
           })}
         </span>
       </div>
-      <RubricEditor rubric={rubric} onChange={setRubric} />
+      <RubricEditor rubric={rubric} mode={grading} onChange={setRubric} />
       <div>
         <label htmlFor="assignment-starter" className="mb-1 block font-semibold">{t('classroom.create.starterLabel')}</label>
         <select id="assignment-starter" value={starterId} onChange={(e) => setStarterId(e.target.value)} className="w-full rounded border border-rule bg-paper px-3 py-2">

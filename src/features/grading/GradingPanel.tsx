@@ -12,6 +12,7 @@ import { ImportSubmissions } from './ImportSubmissions';
 import { SubmissionDetail } from './SubmissionDetail';
 import { SubmissionsTable } from './SubmissionsTable';
 import { formatScore } from './GradeForm';
+import { gradingMode, type Level } from '@/storage/schemas/grade';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -106,6 +107,8 @@ export function GradingPanel() {
         comment: t('grading.sheet.comment'),
         yes: t('grading.sheet.yes'),
         no: t('grading.sheet.no'),
+        overall: t('grading.sheet.overall'),
+        level: (level: Level) => t(`grading.levels.${level}`),
         formatDate: (iso: string) => new Date(iso).toLocaleString(i18n.language),
       };
       const bytes = writeXlsx(gradeSheet(current.assignment, submissions, labels));
@@ -116,7 +119,7 @@ export function GradingPanel() {
   };
 
   const selected = submissions.find((s) => s.id === selectedId) ?? null;
-  const stats = classStats(submissions);
+  const stats = classStats(submissions, current ? gradingMode(current.assignment) : 'points');
 
   return (
     <div className="space-y-6">
@@ -148,6 +151,9 @@ export function GradingPanel() {
           <h2 id="class-title" className="text-xl font-semibold">{current.assignment.title}</h2>
           <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm" data-testid="class-stats">
             <span>{t('grading.statsGraded', { graded: stats.graded, count: stats.count })}</span>
+            {stats.levelCounts && (
+              <span>{t('grading.statsLevels', { good: stats.levelCounts[3], done: stats.levelCounts[2], notYet: stats.levelCounts[1] })}</span>
+            )}
             {stats.averageTotal !== null && <span>{t('grading.statsAverage', { value: formatScore(stats.averageTotal, i18n.language), max: rubricTotal(current.assignment.rubric) })}</span>}
             {stats.averageAccuracy !== null && <span>{t('grading.statsAccuracy', { value: floorPercent(stats.averageAccuracy) })}</span>}
           </p>

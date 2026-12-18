@@ -1,7 +1,7 @@
 import type { LupDatabase, SubmissionRecord } from '../db';
 import type { ProjectBundle } from '../project-file/bundle';
 import type { Assignment, RubricCriterion, Submission } from '../schemas/assignment';
-import { emptyGrade, gradeSchema, type Grade } from '../schemas/grade';
+import { emptyGrade, gradeSchema, gradingMode, type Grade } from '../schemas/grade';
 import type { RepositoryDeps } from './project-repository';
 
 /**
@@ -108,7 +108,8 @@ export function createDexieSubmissionRepository(db: LupDatabase, deps: Repositor
       return db.transaction('rw', db.submissions, async () => {
         const record = await db.submissions.get(id);
         if (!record) throw new Error(`Không tìm thấy bài nộp: ${id}`);
-        const grade = gradeSchema(record.submission.assignment.rubric).parse(input);
+        const { assignment } = record.submission;
+        const grade = gradeSchema(assignment.rubric, gradingMode(assignment)).parse(input);
         const updated: SubmissionRecord = { ...record, grade };
         await db.submissions.put(updated);
         return updated;

@@ -68,6 +68,39 @@ describe('Lớp học qua tệp: giáo viên tạo gói, học sinh làm và n�
     expect(screen.queryByLabelText('Tiêu chí 4')).toBeNull();
   });
 
+  test('giáo viên: chấm theo mức với mẫu Năng lực AI, gói ghi mô tả 3 mức cho mỗi tiêu chí', async () => {
+    const user = userEvent.setup();
+    renderWithRepositories('/giao-vien', createTestRepository());
+    await user.type(screen.getByLabelText('Tên bài'), 'Dạy máy nhận rác');
+    await user.click(screen.getByRole('radio', { name: 'Mức đạt được' }));
+    expect(screen.queryByTestId('rubric-total')).toBeNull();
+    expect(screen.queryByLabelText('Điểm tối đa tiêu chí 1')).toBeNull();
+
+    await user.click(within(screen.getByRole('group', { name: 'Mẫu thang chấm' })).getByRole('button', { name: 'Năng lực AI' }));
+    const names = [1, 2, 3, 4].map((n) => (screen.getByLabelText(`Tiêu chí ${n}`) as HTMLInputElement).value);
+    expect(names).toEqual(['Con người quyết định', 'An toàn và trách nhiệm', 'Dữ liệu và mô hình', 'Thiết kế và cải tiến']);
+    expect(screen.getByLabelText('Tiêu chí 1: mô tả mức Chưa hoàn thành')).toHaveValue('Tin ngay kết quả của máy, chưa kiểm tra lại.');
+
+    await user.click(screen.getByRole('button', { name: 'Tải gói bài tập (.lupa)' }));
+    const { assignment } = decodeAssignmentPackage(await lastDownload());
+    expect(assignment.grading).toBe('levels');
+    expect(assignment.rubric).toHaveLength(4);
+    expect(assignment.rubric.every((c) => c.maxPoints === 3 && c.levels?.length === 3)).toBe(true);
+  });
+
+  test('giáo viên: quay lại chấm điểm số thì gói không còn mô tả mức', async () => {
+    const user = userEvent.setup();
+    renderWithRepositories('/giao-vien', createTestRepository());
+    await user.type(screen.getByLabelText('Tên bài'), 'Bài 2');
+    await user.click(screen.getByRole('radio', { name: 'Mức đạt được' }));
+    await user.click(screen.getByRole('radio', { name: 'Điểm số' }));
+    expect(screen.getByTestId('rubric-total')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tải gói bài tập (.lupa)' }));
+    const { assignment } = decodeAssignmentPackage(await lastDownload());
+    expect(assignment.grading).toBe('points');
+    expect(assignment.rubric.every((c) => c.levels === undefined)).toBe(true);
+  });
+
   test('trọn vòng: tạo gói → học sinh mở → trả lời → điền thẻ → nộp bài không kèm dữ liệu gốc', async () => {
     const user = userEvent.setup();
     const teacher = createTestRepository();
