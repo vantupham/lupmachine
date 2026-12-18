@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { useAssignmentRepository } from '@/storage/repository-context';
 import type { ProjectAssignment } from '@/storage/repositories/assignment-repository';
 import { ASSIGNMENT_LIMITS } from '@/storage/schemas/assignment';
+import { gradingMode } from '@/storage/schemas/grade';
 import { getErrorMessage } from '@/ui/error-message';
 import { RubricTable } from './RubricTable';
 import { SubmitPanel } from './SubmitPanel';
@@ -57,7 +58,7 @@ export function AssignmentPage() {
         </section>
         <section aria-labelledby="assignment-rubric" className="lab-card space-y-2 p-5">
           <h2 id="assignment-rubric" className="text-xl font-semibold">{t('classroom.assignment.rubric')}</h2>
-          <RubricTable rubric={assignment.rubric} />
+          <RubricTable rubric={assignment.rubric} mode={gradingMode(assignment)} />
         </section>
       </div>
       <AnswersForm key={projectId} linked={loaded.linked} onDirtyChange={setHasUnsavedAnswers} onSaved={(linked) => setLoaded({ projectId, linked, failed: false })} />

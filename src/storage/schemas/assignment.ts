@@ -16,6 +16,7 @@ export const ASSIGNMENT_LIMITS = {
   criterion: 120,
   criterionDescription: 500,
   maxPoints: 100,
+  levelDescription: 200,
   students: 200,
   className: 50,
 } as const;
@@ -25,8 +26,14 @@ export const rubricCriterionSchema = z
     criterion: z.string().trim().min(1).max(ASSIGNMENT_LIMITS.criterion),
     description: z.string().trim().max(ASSIGNMENT_LIMITS.criterionDescription),
     maxPoints: z.number().int().min(1).max(ASSIGNMENT_LIMITS.maxPoints),
+    /** Chỉ khi chấm theo mức: mô tả mức 1 (chưa hoàn thành), 2 (hoàn thành), 3 (hoàn thành tốt). */
+    levels: z.array(z.string().trim().max(ASSIGNMENT_LIMITS.levelDescription)).length(3).optional(),
   })
   .strict();
+
+/** Cách chấm: điểm số theo rubric, hoặc mức đạt được kèm nhận xét. */
+export const GRADING_MODES = ['points', 'levels'] as const;
+export type GradingMode = (typeof GRADING_MODES)[number];
 
 export const assignmentSchema = z
   .object({
@@ -38,6 +45,8 @@ export const assignmentSchema = z
     projectType: z.enum(PROJECT_TYPES),
     questions: z.array(z.string().trim().min(1).max(ASSIGNMENT_LIMITS.question)).max(ASSIGNMENT_LIMITS.questions),
     rubric: z.array(rubricCriterionSchema).min(1).max(ASSIGNMENT_LIMITS.rubric),
+    /** Không có: chấm bằng điểm số (gói bài tập tạo trước khi có chấm theo mức). */
+    grading: z.enum(GRADING_MODES).optional(),
     createdAt: z.iso.datetime(),
   })
   .strict();

@@ -9,6 +9,8 @@ import { PROJECT_NAME_MAX_LENGTH } from '@/storage/schemas/manifest';
 import { getErrorMessage } from '@/ui/error-message';
 import { FactsPanel } from '@/features/model-card/FactsPanel';
 import { GradeForm } from './GradeForm';
+import { LevelGradeForm } from './LevelGradeForm';
+import { gradingMode } from '@/storage/schemas/grade';
 import { SubmissionInquiry } from './SubmissionInquiry';
 import { ArrowRight } from '@/ui/icons';
 
@@ -72,7 +74,11 @@ export function SubmissionDetail({ submission, onSaved, onDelete, onClose }: Sub
           <SubmissionInquiry submissionId={submission.id} projectType={summary.projectType} />
         </div>
         <div className="space-y-5">
-          <GradeForm key={submission.id} submission={submission} onSaved={onSaved} />
+          {gradingMode(assignment) === 'levels' ? (
+            <LevelGradeForm key={submission.id} submission={submission} onSaved={onSaved} />
+          ) : (
+            <GradeForm key={submission.id} submission={submission} onSaved={onSaved} />
+          )}
           <OpenProjectButton submission={submission} />
           <button type="button" onClick={() => void onDelete(submission)} className="btn btn-ghost text-sm text-danger">
             {t('grading.detail.delete')}

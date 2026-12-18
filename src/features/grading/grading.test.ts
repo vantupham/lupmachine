@@ -3,7 +3,7 @@ import { LupDatabase } from '@/storage/db';
 import { encodeSubmissionPackage, encodeAssignmentPackage } from '@/storage/classroom/package';
 import { createDexieSubmissionRepository } from '@/storage/repositories/submission-repository';
 import { CURRENT_FORMAT_VERSION } from '@/storage/schemas/manifest';
-import type { Submission } from '@/storage/schemas/assignment';
+import type { Assignment, Submission } from '@/storage/schemas/assignment';
 import type { ProjectBundle } from '@/storage/project-file/bundle';
 import { sampleAssignment } from '../../../tests/setup/sample-assignment';
 import { classStats, gradeSheet, importSubmissionFiles, type SheetLabels } from './grading';
@@ -49,6 +49,8 @@ const labels: SheetLabels = {
   comment: 'Nhận xét',
   yes: 'Có',
   no: 'Không',
+  overall: 'Mức chung',
+  level: (level) => ['Chưa hoàn thành', 'Hoàn thành', 'Hoàn thành tốt'][level - 1] ?? '',
   formatDate: (iso) => iso.slice(0, 10),
 };
 
@@ -92,8 +94,8 @@ describe('thống kê lớp và bảng điểm', () => {
   }
 
   test('đếm bài đã chấm, trung bình tổng điểm và độ chính xác', async () => {
-    expect(classStats(await stored())).toEqual({ count: 3, graded: 2, averageTotal: 7.5, averageAccuracy: 0.6875 });
-    expect(classStats([])).toEqual({ count: 0, graded: 0, averageTotal: null, averageAccuracy: null });
+    expect(classStats(await stored())).toEqual({ count: 3, graded: 2, averageTotal: 7.5, averageAccuracy: 0.6875, levelCounts: null });
+    expect(classStats([])).toEqual({ count: 0, graded: 0, averageTotal: null, averageAccuracy: null, levelCounts: null });
   });
 
   test('bảng điểm: cột theo rubric, chưa chấm đủ thì tổng để trống', async () => {
@@ -106,5 +108,57 @@ describe('thống kê lớp và bảng điểm', () => {
       [3, 'Chi', '7A', '2026-11-25', 'Không', 50, null, null, null, ''],
     ]);
     expect(sheet.widths).toHaveLength(sheet.header.length);
+  });
+});
+
+describe('chấm theo mức', () => {
+  const levelAssignment: Assignment = {
+    ...sampleAssignment,
+    id: '0b6c7a52-3f1e-4f43-9a8e-5c1d2e3f4a5b',
+    grading: 'levels',
+    rubric: [
+      { criterion: 'Dữ liệu', description: '', maxPoints: 3, levels: ['', '', ''] },
+      { criterion: 'Thẻ mô hình', description: '', maxPoints: 3, levels: ['', '', ''] },
+    ],
+  };
+  const levelSubmission = (students: string): Submission => ({ ...submission(students, null), assignment: levelAssignment });
+
+  async function stored() {
+    const repo = createDexieSubmissionRepository(db);
+    const a = await repo.add(levelSubmission('An'), project, 'a.lups');
+    const b = await repo.add(levelSubmission('Bình'), project, 'b.lups');
+    const c = await repo.add(levelSubmission('Chi'), project, 'c.lups');
+    await repo.add(levelSubmission('Dung'), project, 'd.lups');
+    await repo.saveGrade(a.record.id, { scores: [3, 2], comment: 'Tốt' });
+    await repo.saveGrade(b.record.id, { scores: [2, 2], comment: '' });
+    await repo.saveGrade(c.record.id, { scores: [1, 3], comment: 'Cần thêm dữ liệu' });
+    return repo.listByAssignment(levelAssignment.id);
+  }
+
+  test('không lưu được mức ngoài 1, 2, 3', async () => {
+    const repo = createDexieSubmissionRepository(db);
+    const { record } = await repo.add(levelSubmission('An'), project, 'a.lups');
+    await expect(repo.saveGrade(record.id, { scores: [0, 2], comment: '' })).rejects.toThrow();
+  });
+
+  test('thống kê đếm số bài theo mức chung, không tính điểm trung bình', async () => {
+    expect(classStats(await stored(), 'levels')).toEqual({
+      count: 4,
+      graded: 3,
+      averageTotal: null,
+      averageAccuracy: null,
+      levelCounts: { 1: 1, 2: 1, 3: 1 },
+    });
+  });
+
+  test('bảng Excel ghi tên mức thay cho điểm và có cột mức chung', async () => {
+    const sheet = gradeSheet(levelAssignment, await stored(), labels);
+    expect(sheet.header).toEqual(['STT', 'Họ tên', 'Lớp', 'Nộp lúc', 'Kèm dữ liệu', 'Độ chính xác (%)', 'Dữ liệu', 'Thẻ mô hình', 'Mức chung', 'Nhận xét']);
+    expect(sheet.rows.map((r) => r.slice(6))).toEqual([
+      ['Hoàn thành tốt', 'Hoàn thành', 'Hoàn thành tốt', 'Tốt'],
+      ['Hoàn thành', 'Hoàn thành', 'Hoàn thành', ''],
+      ['Chưa hoàn thành', 'Hoàn thành tốt', 'Chưa hoàn thành', 'Cần thêm dữ liệu'],
+      [null, null, null, ''],
+    ]);
   });
 });

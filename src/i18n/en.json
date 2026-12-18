@@ -240,7 +240,14 @@
       "questionRequired": "Questions cannot be empty.",
       "rubricTemplates": "Rubric template",
       "useDefaultRubric": "Product",
-      "useSkillsRubric": "5 skills"
+      "useSkillsRubric": "5 skills",
+      "useAiRubric": "AI competencies",
+      "gradingLabel": "Grading",
+      "gradingPoints": "Points",
+      "gradingLevels": "Levels",
+      "gradingLevelsHint": "Each criterion gets one of 3 levels plus a comment; no points are added.",
+      "levelLabel": "Criterion {{n}}: description of level {{level}}",
+      "levelPlaceholder": "What students can do at this level (optional)"
     },
     "defaultRubric": {
       "dataName": "Data",
@@ -292,7 +299,8 @@
       "submitting": "Creating submission…",
       "submitted": "Created {{file}}. Send this file to your teacher.",
       "submitError": "Could not create the submission: {{message}}",
-      "checkError": "Could not check the submission requirements. Reload the page to try again."
+      "checkError": "Could not check the submission requirements. Reload the page to try again.",
+      "levelsNote": "Work is given a level and a comment, not points."
     },
     "skillsRubric": {
       "describeName": "Describe",
@@ -305,6 +313,36 @@
       "experimentDescription": "Changes one thing at a time, guesses first, then compares with the previous run.",
       "improveName": "Improve",
       "improveDescription": "Fixes data or settings based on evidence, keeps the Test split fair, and draws a conclusion."
+    },
+    "aiRubric": {
+      "humanName": "People decide",
+      "humanDescription": "Knows when to use AI and checks the machine's results before using them.",
+      "humanLevels": [
+        "Trusts the machine's results without checking.",
+        "Checks some results and says when the machine should not be used.",
+        "Checks with evidence and says which decisions must stay with people."
+      ],
+      "safetyName": "Safety and responsibility",
+      "safetyDescription": "Asks permission when collecting data, keeps personal information private, thinks about who could be harmed.",
+      "safetyLevels": [
+        "Collects data without permission or exposes personal information.",
+        "Asks permission and keeps personal information private.",
+        "As above, and names groups the machine may treat unfairly."
+      ],
+      "dataName": "Data and model",
+      "dataDescription": "Enough, balanced data; explains how the machine learns from it.",
+      "dataLevels": [
+        "Data is missing or skewed; cannot explain the results.",
+        "Enough data; reads accuracy and the most confused groups.",
+        "Enough, balanced data; explains why the machine gets things wrong."
+      ],
+      "designName": "Design and improvement",
+      "designDescription": "States the problem clearly, tests and fixes the product based on evidence.",
+      "designLevels": [
+        "Problem unclear; no retest after changes.",
+        "Problem clear; at least one fix followed by a retest.",
+        "Several fixes compared before and after, with lessons for next time."
+      ]
     }
   },
   "grading": {
@@ -341,7 +379,8 @@
       "notGraded": "not graded",
       "dataYes": "yes",
       "dataNo": "no",
-      "open": "Grade {{students}}"
+      "open": "Grade {{students}}",
+      "overall": "Overall"
     },
     "detail": {
       "title": "Work by {{students}}",
@@ -365,7 +404,12 @@
       "delete": "Delete this submission",
       "confirmDelete": "Delete the submission from {{students}} from this computer?",
       "close": "Close",
-      "invalidScore": "Score from 0 to {{max}}, e.g. 2.5."
+      "invalidScore": "Score from 0 to {{max}}, e.g. 2.5.",
+      "levelsTitle": "Assess by level",
+      "overall": "Overall level (suggested)",
+      "overallHint": "Any criterion not yet means not yet; at least half achieved well means achieved well.",
+      "saveLevels": "Save assessment",
+      "savedLevels": "Assessment saved."
     },
     "export": "Export grade sheet to Excel (.xlsx)",
     "exportError": "Could not export: {{message}}",
@@ -381,9 +425,22 @@
       "total": "Total",
       "comment": "Comment",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "overall": "Overall level"
     },
-    "loadError": "Could not read stored submissions: {{message}}"
+    "loadError": "Could not read stored submissions: {{message}}",
+    "levels": {
+      "1": "Not yet",
+      "2": "Achieved",
+      "3": "Achieved well"
+    },
+    "levelsShort": {
+      "1": "N",
+      "2": "A",
+      "3": "W"
+    },
+    "levelLegend": "W: Achieved well · A: Achieved · N: Not yet",
+    "statsLevels": "Overall: {{good}} achieved well, {{done}} achieved, {{notYet}} not yet"
   },
   "ethics": {
     "title": "AI Ethics Lab",
@@ -2265,7 +2322,7 @@
       "features": "Turn the skeleton into {{count}} numbers",
       "featuresDetail": "Samples: {{count}}",
       "tryFile": "Try with an image",
-            "noPose": "No clear pose in the frame yet."
+      "noPose": "No clear pose in the frame yet."
     },
     "code": {
       "empty": "Upload an image (with the camera off) to run the code on that pose.",
