@@ -1,15 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CatPhoto } from './CatPhoto';
+import { ElephantPhoto } from './ElephantPhoto';
 import { HippoPhoto } from './HippoPhoto';
+import { PandaPhoto } from './PandaPhoto';
+import type { PhotoProps } from './photo-props';
+import { RabbitPhoto } from './RabbitPhoto';
 import {
-  SPECIMEN_PIXELS,
   SPECIMEN_SIZE,
   SPECIMEN_STAGES,
   STAGE_DURATION_MS,
+  nextAnimal,
   nextStage,
+  randomAnimal,
+  specimenPixels,
+  type AnimalId,
   type SpecimenPixel,
   type SpecimenStage,
 } from './pixel-specimen-data';
+
+const PHOTOS: Readonly<Record<AnimalId, ComponentType<PhotoProps>>> = {
+  hippo: HippoPhoto,
+  elephant: ElephantPhoto,
+  rabbit: RabbitPhoto,
+  cat: CatPhoto,
+  panda: PandaPhoto,
+};
 
 /** Độ trễ giữa hai đường chéo liền nhau, để ảnh đổi dần như một làn sóng. */
 const WAVE_STEP_MS = 40;
@@ -21,18 +37,32 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
-/** Chạy vòng các chặng; người dùng giảm chuyển động thì đứng yên ở chặng cuối (bảng số). */
-function useSpecimenStage(): SpecimenStage {
+interface SpecimenState {
+  readonly animal: AnimalId;
+  readonly stage: SpecimenStage;
+}
+
+/** Sang chặng sau; hết bảng số thì quay về ảnh của con vật kế tiếp. */
+function advance(state: SpecimenState): SpecimenState {
+  const stage = nextStage(state.stage);
+  return { stage, animal: stage === 'photo' ? nextAnimal(state.animal) : state.animal };
+}
+
+/**
+ * Bắt đầu từ một con vật ngẫu nhiên rồi chạy vòng các chặng, mỗi vòng một con.
+ * Người dùng giảm chuyển động thì đứng yên ở bảng số của con vật đó.
+ */
+function useSpecimenCycle(): SpecimenState {
   const [isStill] = useState(prefersReducedMotion);
-  const [stage, setStage] = useState<SpecimenStage>(isStill ? 'numbers' : 'photo');
+  const [state, setState] = useState<SpecimenState>(() => ({ animal: randomAnimal(), stage: isStill ? 'numbers' : 'photo' }));
 
   useEffect(() => {
     if (isStill) return undefined;
-    const timer = window.setTimeout(() => setStage(nextStage), STAGE_DURATION_MS[stage]);
+    const timer = window.setTimeout(() => setState(advance), STAGE_DURATION_MS[state.stage]);
     return () => window.clearTimeout(timer);
-  }, [isStill, stage]);
+  }, [isStill, state.stage]);
 
-  return stage;
+  return state;
 }
 
 interface PixelCellProps {
@@ -71,14 +101,16 @@ function PixelCell({ pixel, index, stage }: PixelCellProps) {
   );
 }
 
-/** Minh họa trang chủ: ảnh con hà mã → các điểm ảnh → độ sáng → bảng số 0–255 máy tính thực sự thấy. */
+/** Minh họa trang chủ: ảnh một con vật → các điểm ảnh → độ sáng → bảng số 0–255 máy tính thực sự thấy. */
 export function PixelSpecimen({ caption }: { readonly caption: string }) {
   const { t } = useTranslation();
-  const stage = useSpecimenStage();
+  const { animal, stage } = useSpecimenCycle();
   const isPhoto = stage === 'photo';
+  const pixels = useMemo(() => specimenPixels(animal), [animal]);
+  const Photo = PHOTOS[animal];
 
   return (
-    <figure aria-hidden="true" className="lab-card hidden p-4 lg:block" data-stage={stage}>
+    <figure aria-hidden="true" className="lab-card hidden p-4 lg:block" data-stage={stage} data-animal={animal}>
       <div className="relative overflow-hidden rounded-sm bg-rule">
         <div
           className="grid"
@@ -88,11 +120,11 @@ export function PixelSpecimen({ caption }: { readonly caption: string }) {
             transition: 'gap 500ms ease',
           }}
         >
-          {SPECIMEN_PIXELS.map((pixel, i) => (
+          {pixels.map((pixel, i) => (
             <PixelCell key={i} pixel={pixel} index={i} stage={stage} />
           ))}
         </div>
-        <HippoPhoto
+        <Photo
           className="pointer-events-none absolute inset-0 h-full w-full"
           style={{
             opacity: isPhoto ? 1 : 0,
@@ -110,7 +142,7 @@ export function PixelSpecimen({ caption }: { readonly caption: string }) {
               s === stage ? 'bg-accent text-accent-ink' : 'bg-rule/40 text-muted'
             }`}
           >
-            {i + 1}. {t(`home.specimenStages.${s}`)}
+            {i + 1}. {s === 'photo' ? t('home.specimenPhotoOf', { animal: t(`home.specimenAnimals.${animal}`) }) : t(`home.specimenStages.${s}`)}
           </li>
         ))}
       </ol>
