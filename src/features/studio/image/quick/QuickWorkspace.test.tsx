@@ -311,6 +311,40 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     expect((await repos.dataset.listClasses(projectId)).map((c) => c.name)).toEqual(['Chai nhựa', 'Giấy']);
   });
 
+  test('cột 1: nút X trên ảnh thu nhỏ xóa đúng ảnh đó, số ảnh của lớp giảm', async () => {
+    await seed(['Nhựa', 'Giấy'], 3);
+    open();
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    const plastic = within(region).getByRole('group', { name: 'Nhựa' });
+    expect(within(plastic).getAllByRole('listitem')).toHaveLength(3);
+
+    await userEvent.click(within(plastic).getByRole('button', { name: 'Xóa ảnh 3 của lớp Nhựa' }));
+    expect(await within(plastic).findByText('2 ảnh')).toBeInTheDocument();
+    expect(within(plastic).getAllByRole('listitem')).toHaveLength(2);
+    const left = await repos.dataset.listSamples(projectId);
+    expect(left).toHaveLength(5);
+    // Ảnh của lớp Nhựa có byte [20, k]: ảnh 3 (k = 2, mới nhất) đã bị xóa.
+    const plasticLeft = left.map((x) => [...new Uint8Array(x.image.bytes)]).filter(([tone]) => tone === 20).map(([, k]) => k);
+    expect(plasticLeft.sort()).toEqual([0, 1]);
+  });
+
+  test('cột 1: thùng rác cạnh tên lớp hỏi lại rồi xóa lớp cùng mọi ảnh; bấm Hủy thì giữ nguyên', async () => {
+    await seed(['Nhựa', 'Giấy', 'Kim loại'], 2);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    open();
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+
+    await userEvent.click(within(region).getByRole('button', { name: 'Xóa lớp Giấy' }));
+    expect(confirm).toHaveBeenLastCalledWith('Xóa lớp "Giấy" và toàn bộ 2 ảnh của lớp? Không thể hoàn tác.');
+    expect(within(region).getByRole('group', { name: 'Giấy' })).toBeInTheDocument();
+
+    await userEvent.click(within(region).getByRole('button', { name: 'Xóa lớp Giấy' }));
+    await waitFor(() => expect(within(quick()).queryByRole('group', { name: 'Giấy' })).toBeNull());
+    expect((await repos.dataset.listClasses(projectId)).map((c) => c.name)).toEqual(['Nhựa', 'Kim loại']);
+    expect(await repos.dataset.listSamples(projectId)).toHaveLength(4);
+    confirm.mockRestore();
+  });
+
   test('"Huấn luyện nhanh" hiện từng chặng: tải mô hình → vector → học từng lượt → sẵn sàng', async () => {
     await seed();
     open();
