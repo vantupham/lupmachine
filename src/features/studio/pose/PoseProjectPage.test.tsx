@@ -163,6 +163,8 @@ describe('Studio tư thế: xóa ngay ở cột 1 của "Dạy máy trong 3 bư�
     expect(await within(raise).findByText('14 mẫu')).toBeInTheDocument();
 
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    // Số mẫu đổi trước khi việc xóa xong hẳn: chờ nút mở khóa rồi mới bấm.
+    await waitFor(() => expect(within(region).getByRole('button', { name: 'Xóa nhóm Dang tay' })).toBeEnabled());
     await userEvent.click(within(region).getByRole('button', { name: 'Xóa nhóm Dang tay' }));
     expect(confirm).toHaveBeenCalledWith('Xóa nhóm "Dang tay" và mọi mẫu tư thế của nhóm?');
     await waitFor(() => expect(within(region).queryByRole('group', { name: 'Dang tay' })).toBeNull());
