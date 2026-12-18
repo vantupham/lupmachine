@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { IdeaSheet } from '@/features/idea/IdeaSheet';
 import { ModelCardLink } from '@/features/model-card/ModelCardLink';
 import { NotebookProvider } from '@/features/notebook/NotebookContext';
 import { NotebookPrintLink } from '@/features/notebook/NotebookPrintLink';
@@ -103,6 +104,7 @@ export function AudioProjectPage({ projectId }: { readonly projectId: string }) 
           {data && <VectorLectureButton projectId={projectId} projectName={state.project.name} data={data} lab={lab} problems={problems} describe={audioDescriber} />}
         </div>
         <p className="max-w-3xl text-muted"><TermText text={t('audio.lead')} /></p>
+        <IdeaSheet />
       </header>
 
       <StepBar targets={STEP_TARGETS} />

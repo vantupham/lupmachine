@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { IdeaSheet } from '@/features/idea/IdeaSheet';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { stratifiedSplit } from '@/core/data/split';
@@ -299,6 +300,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
           <NotebookPrintLink projectId={projectId} />
           <ImageLectureButton projectId={projectId} projectName={projectName} classes={classes} samples={samples} />
         </div>
+        <IdeaSheet />
       </header>
 
       <StepBar targets={IMAGE_STEP_TARGETS} />

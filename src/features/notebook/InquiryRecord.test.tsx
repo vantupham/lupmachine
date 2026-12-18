@@ -58,6 +58,20 @@ describe('Sổ tay và thí nghiệm của một dự án', () => {
     expect(rows).toHaveLength(2 + 4);
   });
 
+  test('phiếu ý tưởng: hiện câu đã trả lời ở trên ghi chép các bước, không tính là ghi chép của bước', () => {
+    render(<InquiryRecord projectType="image" notes={[...notes, { step: 'idea-need-ai', text: 'Cần, vì nhãn màu không đủ' }]} runs={[]} />);
+    expect(screen.getByTestId('inquiry-summary')).toHaveTextContent('2/6 bước có ghi chép');
+    const idea = screen.getByTestId('inquiry-idea');
+    expect(within(idea).getByRole('heading', { name: 'Phiếu ý tưởng' })).toBeInTheDocument();
+    expect(within(idea).getAllByRole('listitem')).toHaveLength(1);
+    expect(idea).toHaveTextContent('Việc này có cần AI không? Có cách nào đơn giản hơn không?Cần, vì nhãn màu không đủ');
+  });
+
+  test('bản in: phiếu ý tưởng đủ 5 câu, câu chưa trả lời chừa dòng viết tay', () => {
+    render(<InquiryRecord projectType="image" notes={[]} runs={[]} isPrint />);
+    expect(within(screen.getByTestId('inquiry-idea')).getAllByRole('listitem')).toHaveLength(5);
+  });
+
   test('chưa có gì: nói rõ chưa ghi chép, chưa huấn luyện', () => {
     render(<InquiryRecord projectType="image" notes={[]} runs={[]} />);
     expect(screen.getByText('Chưa có ghi chép nào.')).toBeInTheDocument();
