@@ -247,7 +247,10 @@
       "gradingLevels": "Mức đạt được",
       "gradingLevelsHint": "Mỗi tiêu chí ghi một trong 3 mức kèm nhận xét, không cộng điểm.",
       "levelLabel": "Tiêu chí {{n}}: mô tả mức {{level}}",
-      "levelPlaceholder": "Học sinh làm được gì ở mức này (không bắt buộc)"
+      "levelPlaceholder": "Học sinh làm được gì ở mức này (không bắt buộc)",
+      "studentWorkTitle": "Học sinh khai thêm khi nộp",
+      "requireAiUse": "Khai báo đã dùng công cụ AI nào, vào việc gì, kiểm chứng ra sao",
+      "requireReflection": "Phiếu phản tư: mong đợi, kết quả thực tế, lần sau sẽ làm gì"
     },
     "defaultRubric": {
       "dataName": "Dữ liệu",
@@ -291,7 +294,9 @@
         "students": "Ghi họ tên học sinh.",
         "model-card": "Điền đủ Thẻ mô hình.",
         "answers": "Trả lời và lưu đủ các câu hỏi.",
-        "unsaved-answers": "Lưu câu trả lời trước khi nộp."
+        "unsaved-answers": "Lưu câu trả lời trước khi nộp.",
+        "ai-use": "Khai báo có hay không dùng AI, điền đủ từng công cụ.",
+        "reflection": "Trả lời đủ 3 câu phản tư."
       },
       "ready": "Đã đủ điều kiện nộp bài.",
       "openModelCard": "Mở Thẻ mô hình",
@@ -300,7 +305,10 @@
       "submitted": "Đã tạo {{file}}. Gửi tệp này cho thầy cô.",
       "submitError": "Không tạo được bài nộp: {{message}}",
       "checkError": "Không kiểm tra được điều kiện nộp bài. Tải lại trang để thử lại.",
-      "levelsNote": "Bài được ghi mức đạt và nhận xét, không tính điểm."
+      "levelsNote": "Bài được ghi mức đạt và nhận xét, không tính điểm.",
+      "saveWork": "Lưu bài làm",
+      "savedWork": "Đã lưu bài làm.",
+      "unsavedWork": "Có phần chưa lưu."
     },
     "skillsRubric": {
       "describeName": "Mô tả",
@@ -343,6 +351,29 @@
         "Nêu rõ vấn đề, có ít nhất một lần sửa và thử lại.",
         "Sửa nhiều lần có so sánh trước sau, rút ra cách làm cho lần sau."
       ]
+    },
+    "aiUse": {
+      "title": "Khai báo dùng AI",
+      "lead": "Ghi lại công cụ AI em đã dùng khi làm bài, trừ mô hình em tự dạy ở đây.",
+      "note": "Khai báo trung thực không bị trừ điểm.",
+      "usedNo": "Em không dùng công cụ AI nào khác",
+      "usedYes": "Em có dùng công cụ AI",
+      "entry": "Công cụ {{n}}",
+      "tool": "Tên công cụ",
+      "toolPlaceholder": "Ví dụ: chatbot, công cụ dịch, công cụ tạo ảnh",
+      "purpose": "Em dùng vào việc gì",
+      "purposePlaceholder": "Ví dụ: hỏi nghĩa của ma trận nhầm lẫn",
+      "check": "Em kiểm chứng kết quả thế nào",
+      "checkPlaceholder": "Ví dụ: so với sách giáo khoa, hỏi thầy cô",
+      "add": "Thêm công cụ",
+      "remove": "Xóa công cụ {{n}}"
+    },
+    "reflection": {
+      "title": "Phiếu phản tư",
+      "lead": "Nhìn lại dự án để lần sau làm tốt hơn.",
+      "expected": "Trước khi làm, em mong máy làm được gì?",
+      "actual": "Kết quả thực tế ra sao? Điều gì khác với em nghĩ?",
+      "next": "Lần sau em sẽ thay đổi điều gì?"
     }
   },
   "grading": {
@@ -409,7 +440,11 @@
       "overall": "Mức chung (gợi ý)",
       "overallHint": "Có tiêu chí chưa hoàn thành thì chưa hoàn thành; từ một nửa số tiêu chí tốt thì hoàn thành tốt.",
       "saveLevels": "Lưu đánh giá",
-      "savedLevels": "Đã lưu đánh giá."
+      "savedLevels": "Đã lưu đánh giá.",
+      "aiUse": "Khai báo dùng AI",
+      "aiUseNone": "Không dùng công cụ AI nào khác.",
+      "aiUseCheck": "Kiểm chứng: {{check}}",
+      "reflection": "Phiếu phản tư"
     },
     "export": "Xuất bảng điểm Excel (.xlsx)",
     "exportError": "Không xuất được: {{message}}",
@@ -426,7 +461,10 @@
       "comment": "Nhận xét",
       "yes": "Có",
       "no": "Không",
-      "overall": "Mức chung"
+      "overall": "Mức chung",
+      "aiUse": "Khai báo dùng AI",
+      "reflection": "Phản tư",
+      "aiUseNone": "Không dùng"
     },
     "loadError": "Không đọc được bài nộp đã lưu: {{message}}",
     "levels": {

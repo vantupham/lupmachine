@@ -154,6 +154,29 @@ describe('Góc giáo viên – chấm bài', () => {
     expect(within(anRow).getAllByTitle('Hoàn thành tốt')).toHaveLength(2);
   }, 30_000);
 
+  test('xem khai báo dùng AI và phiếu phản tư của học sinh', async () => {
+    const user = userEvent.setup();
+    const required: Assignment = { ...sampleAssignment, id: '8e7d6c5b-4a39-4281-9f0e-1d2c3b4a5968', title: 'Có khai báo', requireAiUse: true, requireReflection: true };
+    const submission: Submission = {
+      assignment: required,
+      submitter: { students: 'Chi', className: '7A' },
+      answers: ['a', 'b'],
+      submittedAt: '2026-11-25T10:00:00.000Z',
+      includesData: false,
+      summary: { projectType: 'image', classes: [], table: null, latestRun: null },
+      aiUse: { used: true, entries: [{ tool: 'Chatbot', purpose: 'Hỏi nghĩa độ chính xác', check: 'Hỏi cô' }] },
+      reflection: { expected: 'Nhận đúng rác', actual: 'Hay nhầm nhựa', next: 'Chụp thêm nhựa' },
+    };
+    renderWithRepositories('/giao-vien?tab=cham-bai', createTestRepository());
+    await user.upload(screen.getByLabelText('Chọn tệp .lups'), [new File([encodeSubmissionPackage({ submission, project: project() }, meta) as Uint8Array<ArrayBuffer>], 'chi.lups')]);
+    const table = await screen.findByTestId('submissions-table');
+    await user.click(await within(table).findByRole('button', { name: 'Chấm bài Chi' }));
+    const detail = await screen.findByRole('region', { name: 'Bài của Chi' });
+    expect(within(detail).getByText('Chatbot')).toBeInTheDocument();
+    expect(within(detail).getByText('Kiểm chứng: Hỏi cô')).toBeInTheDocument();
+    expect(within(detail).getByText('Hay nhầm nhựa')).toBeInTheDocument();
+  }, 30_000);
+
   test('mở dự án của học sinh thành dự án trong trang Mô hình của giáo viên', async () => {
     const user = userEvent.setup();
     const r = createTestRepository();

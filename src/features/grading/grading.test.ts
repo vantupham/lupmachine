@@ -51,6 +51,10 @@ const labels: SheetLabels = {
   no: 'Không',
   overall: 'Mức chung',
   level: (level) => ['Chưa hoàn thành', 'Hoàn thành', 'Hoàn thành tốt'][level - 1] ?? '',
+  aiUse: 'Khai báo dùng AI',
+  aiUseNone: 'Không dùng',
+  reflection: 'Phản tư',
+  reflectionQuestions: ['Mong đợi?', 'Thực tế?', 'Lần sau?'],
   formatDate: (iso) => iso.slice(0, 10),
 };
 
@@ -160,5 +164,27 @@ describe('chấm theo mức', () => {
       ['Chưa hoàn thành', 'Hoàn thành tốt', 'Chưa hoàn thành', 'Cần thêm dữ liệu'],
       [null, null, null, ''],
     ]);
+  });
+});
+
+describe('bảng Excel có khai báo dùng AI và phản tư', () => {
+  const required: Assignment = { ...sampleAssignment, id: '5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a', requireAiUse: true, requireReflection: true };
+
+  test('thêm 2 cột cuối; mỗi công cụ một dòng trong ô', async () => {
+    const repo = createDexieSubmissionRepository(db);
+    const reflection = { expected: 'Nhận đúng', actual: 'Hay nhầm', next: 'Chụp thêm' };
+    await repo.add(
+      { ...submission('An', null), assignment: required, aiUse: { used: true, entries: [{ tool: 'Chatbot', purpose: 'Hỏi bài', check: 'Hỏi cô' }] }, reflection },
+      project,
+      'a.lups',
+    );
+    await repo.add({ ...submission('Bình', null), assignment: required, aiUse: { used: false, entries: [] }, reflection }, project, 'b.lups');
+    const sheet = gradeSheet(required, await repo.listByAssignment(required.id), labels);
+    expect(sheet.header.slice(-2)).toEqual(['Khai báo dùng AI', 'Phản tư']);
+    expect(sheet.rows.map((r) => r.slice(-2))).toEqual([
+      ['Chatbot: Hỏi bài (Hỏi cô)', 'Mong đợi? Nhận đúng\nThực tế? Hay nhầm\nLần sau? Chụp thêm'],
+      ['Không dùng', 'Mong đợi? Nhận đúng\nThực tế? Hay nhầm\nLần sau? Chụp thêm'],
+    ]);
+    expect(sheet.widths).toHaveLength(sheet.header.length);
   });
 });

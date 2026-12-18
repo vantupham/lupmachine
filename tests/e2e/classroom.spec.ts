@@ -66,7 +66,11 @@ test('lớp học qua tệp: giáo viên tạo .lupa (kèm dự án mẫu), họ
   await student.getByRole('link', { name: 'Làm bài và nộp bài', exact: true }).click();
   await expect(student.getByText('Huấn luyện mô hình, thêm ảnh tự vẽ, ghi độ chính xác.')).toBeVisible();
   await student.getByLabel('1. Hình nào hay bị nhầm nhất?').fill('Vuông và tam giác');
-  await student.getByRole('button', { name: 'Lưu câu trả lời' }).click();
+  await student.getByRole('radio', { name: 'Em không dùng công cụ AI nào khác' }).check();
+  await student.getByLabel('Trước khi làm, em mong máy làm được gì?').fill('Nhận đúng cả ba hình');
+  await student.getByLabel('Kết quả thực tế ra sao? Điều gì khác với em nghĩ?').fill('Hay nhầm vuông với tam giác');
+  await student.getByLabel('Lần sau em sẽ thay đổi điều gì?').fill('Vẽ thêm tam giác');
+  await student.getByRole('button', { name: 'Lưu bài làm' }).click();
   await student.getByLabel('Họ tên học sinh').fill('Lê Chi');
   await student.getByLabel('Lớp', { exact: true }).fill('9C');
   await expect(student.getByTestId('submit-checklist')).toContainText('Đã đủ điều kiện nộp bài.');
@@ -78,7 +82,13 @@ test('lớp học qua tệp: giáo viên tạo .lupa (kèm dự án mẫu), họ
   expect(lups.name).toBe('nhan-dang-hinh-le-chi.lups');
   const files = unzipSync(new Uint8Array(readFileSync(lups.path)));
   const submission = JSON.parse(new TextDecoder().decode(files['submission.json']));
-  expect(submission).toMatchObject({ submitter: { students: 'Lê Chi', className: '9C' }, answers: ['Vuông và tam giác'], includesData: false });
+  expect(submission).toMatchObject({
+    submitter: { students: 'Lê Chi', className: '9C' },
+    answers: ['Vuông và tam giác'],
+    includesData: false,
+    aiUse: { used: false, entries: [] },
+    reflection: { expected: 'Nhận đúng cả ba hình', actual: 'Hay nhầm vuông với tam giác', next: 'Vẽ thêm tam giác' },
+  });
   expect(submission.summary.classes).toEqual([
     { name: 'Hình tròn', count: 24, train: 18, test: 6 },
     { name: 'Hình vuông', count: 24, train: 18, test: 6 },

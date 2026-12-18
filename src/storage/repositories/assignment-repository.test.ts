@@ -23,7 +23,14 @@ describe('AssignmentRepository', () => {
 
   test('gắn bài tập, câu trả lời ban đầu rỗng đúng số câu hỏi', async () => {
     await repo.attach('p1', sampleAssignment);
-    expect(await repo.get('p1')).toEqual({ projectId: 'p1', assignment: sampleAssignment, answers: ['', ''], updatedAt: '2026-11-24T09:00:00.000Z' });
+    expect(await repo.get('p1')).toEqual({
+      projectId: 'p1',
+      assignment: sampleAssignment,
+      answers: ['', ''],
+      aiUse: { used: null, entries: [] },
+      reflection: { expected: '', actual: '', next: '' },
+      updatedAt: '2026-11-24T09:00:00.000Z',
+    });
   });
 
   test('lưu câu trả lời (cắt khoảng trắng), từ chối câu quá dài', async () => {

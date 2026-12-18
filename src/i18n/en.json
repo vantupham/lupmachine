@@ -247,7 +247,10 @@
       "gradingLevels": "Levels",
       "gradingLevelsHint": "Each criterion gets one of 3 levels plus a comment; no points are added.",
       "levelLabel": "Criterion {{n}}: description of level {{level}}",
-      "levelPlaceholder": "What students can do at this level (optional)"
+      "levelPlaceholder": "What students can do at this level (optional)",
+      "studentWorkTitle": "Students also fill in before submitting",
+      "requireAiUse": "Declare which AI tools they used, for what, and how they checked the results",
+      "requireReflection": "Reflection: what they expected, what happened, what they will change next time"
     },
     "defaultRubric": {
       "dataName": "Data",
@@ -291,7 +294,9 @@
         "students": "Write the student name(s).",
         "model-card": "Complete the Model card.",
         "answers": "Answer and save all questions.",
-        "unsaved-answers": "Save your answers before submitting."
+        "unsaved-answers": "Save your answers before submitting.",
+        "ai-use": "Declare whether you used AI and fill in every tool.",
+        "reflection": "Answer all 3 reflection questions."
       },
       "ready": "Ready to submit.",
       "openModelCard": "Open Model card",
@@ -300,7 +305,10 @@
       "submitted": "Created {{file}}. Send this file to your teacher.",
       "submitError": "Could not create the submission: {{message}}",
       "checkError": "Could not check the submission requirements. Reload the page to try again.",
-      "levelsNote": "Work is given a level and a comment, not points."
+      "levelsNote": "Work is given a level and a comment, not points.",
+      "saveWork": "Save your work",
+      "savedWork": "Work saved.",
+      "unsavedWork": "Some changes are not saved."
     },
     "skillsRubric": {
       "describeName": "Describe",
@@ -343,6 +351,29 @@
         "Problem clear; at least one fix followed by a retest.",
         "Several fixes compared before and after, with lessons for next time."
       ]
+    },
+    "aiUse": {
+      "title": "AI use declaration",
+      "lead": "List the AI tools you used for this work, except the models you trained here.",
+      "note": "An honest declaration never costs you marks.",
+      "usedNo": "I did not use any other AI tool",
+      "usedYes": "I used AI tools",
+      "entry": "Tool {{n}}",
+      "tool": "Tool name",
+      "toolPlaceholder": "For example: chatbot, translator, image generator",
+      "purpose": "What you used it for",
+      "purposePlaceholder": "For example: asking what a confusion matrix means",
+      "check": "How you checked the result",
+      "checkPlaceholder": "For example: compared with the textbook, asked the teacher",
+      "add": "Add a tool",
+      "remove": "Remove tool {{n}}"
+    },
+    "reflection": {
+      "title": "Reflection",
+      "lead": "Look back at the project to do better next time.",
+      "expected": "Before you started, what did you expect the machine to do?",
+      "actual": "What actually happened? What surprised you?",
+      "next": "What will you change next time?"
     }
   },
   "grading": {
@@ -409,7 +440,11 @@
       "overall": "Overall level (suggested)",
       "overallHint": "Any criterion not yet means not yet; at least half achieved well means achieved well.",
       "saveLevels": "Save assessment",
-      "savedLevels": "Assessment saved."
+      "savedLevels": "Assessment saved.",
+      "aiUse": "AI use declaration",
+      "aiUseNone": "Did not use any other AI tool.",
+      "aiUseCheck": "Checked by: {{check}}",
+      "reflection": "Reflection"
     },
     "export": "Export grade sheet to Excel (.xlsx)",
     "exportError": "Could not export: {{message}}",
@@ -426,7 +461,10 @@
       "comment": "Comment",
       "yes": "Yes",
       "no": "No",
-      "overall": "Overall level"
+      "overall": "Overall level",
+      "aiUse": "AI use",
+      "reflection": "Reflection",
+      "aiUseNone": "None"
     },
     "loadError": "Could not read stored submissions: {{message}}",
     "levels": {
