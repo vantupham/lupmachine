@@ -346,19 +346,26 @@ describe('khối làm nhanh kiểu Teachable Machine (chế độ Khám phá)', 
     expect(plasticLeft.sort()).toEqual([0, 1]);
   });
 
-  test('cột 1: thùng rác cạnh tên lớp hỏi lại rồi xóa lớp cùng mọi ảnh; bấm Hủy thì giữ nguyên', async () => {
+  test('cột 1: nút xóa tất cả ảnh hỏi lại rồi xóa hết ảnh của lớp (cả ảnh Kiểm tra) nhưng giữ lớp; bấm Hủy thì giữ nguyên', async () => {
     await seed(['Nhựa', 'Giấy', 'Kim loại'], 2);
+    const paper = (await repos.dataset.listClasses(projectId)).find((c) => c.name === 'Giấy')!;
+    await repos.dataset.addSamples([{ projectId, classId: paper.id, split: 'test', source: 'upload', image: imageOf(230, 9) }]);
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     open();
     const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    expect(within(region).queryByRole('button', { name: 'Xóa lớp Giấy' })).toBeNull();
+    const group = within(region).getByRole('group', { name: 'Giấy' });
+    expect(within(group).getByText('3 ảnh')).toBeInTheDocument();
 
-    await userEvent.click(within(region).getByRole('button', { name: 'Xóa lớp Giấy' }));
-    expect(confirm).toHaveBeenLastCalledWith('Xóa lớp "Giấy" và toàn bộ 2 ảnh của lớp? Không thể hoàn tác.');
-    expect(within(region).getByRole('group', { name: 'Giấy' })).toBeInTheDocument();
+    await userEvent.click(within(group).getByRole('button', { name: 'Xóa tất cả ảnh của lớp Giấy' }));
+    expect(confirm).toHaveBeenLastCalledWith('Xóa tất cả 3 ảnh của lớp "Giấy" (kể cả ảnh Kiểm tra)? Lớp vẫn được giữ lại. Không thể hoàn tác.');
+    expect(within(group).getByText('3 ảnh')).toBeInTheDocument();
 
-    await userEvent.click(within(region).getByRole('button', { name: 'Xóa lớp Giấy' }));
-    await waitFor(() => expect(within(quick()).queryByRole('group', { name: 'Giấy' })).toBeNull());
-    expect((await repos.dataset.listClasses(projectId)).map((c) => c.name)).toEqual(['Nhựa', 'Kim loại']);
+    await userEvent.click(within(group).getByRole('button', { name: 'Xóa tất cả ảnh của lớp Giấy' }));
+    const cleared = within(quick()).getByRole('group', { name: 'Giấy' });
+    expect(await within(cleared).findByText('0 ảnh')).toBeInTheDocument();
+    expect(within(cleared).getByRole('button', { name: 'Xóa tất cả ảnh của lớp Giấy' })).toBeDisabled();
+    expect((await repos.dataset.listClasses(projectId)).map((c) => c.name)).toEqual(['Nhựa', 'Giấy', 'Kim loại']);
     expect(await repos.dataset.listSamples(projectId)).toHaveLength(4);
     confirm.mockRestore();
   });
