@@ -67,6 +67,19 @@ describe('Sổ tay và thí nghiệm của một dự án', () => {
     expect(idea).toHaveTextContent('Việc này có cần AI không? Có cách nào đơn giản hơn không?Cần, vì nhãn màu không đủ');
   });
 
+  test('nhật ký duyệt kết quả và săn lỗi: mỗi nhật ký một mục riêng, không tính là ghi chép của bước', () => {
+    const extra = [
+      { step: 'human-review', text: 'Duyệt kết quả (ngưỡng tin cậy 80%)' },
+      { step: 'error-hunt', text: 'Săn lỗi: lừa được máy 2/3 lần sau 4 lần thử' },
+    ];
+    render(<InquiryRecord projectType="text" notes={[...notes, ...extra]} runs={[]} />);
+    expect(screen.getByTestId('inquiry-summary')).toHaveTextContent('2/6 bước có ghi chép');
+    const review = screen.getByTestId('inquiry-human-review');
+    expect(within(review).getByRole('heading', { name: 'Nhật ký duyệt kết quả' })).toBeInTheDocument();
+    expect(review).toHaveTextContent('ngưỡng tin cậy 80%');
+    expect(within(screen.getByTestId('inquiry-error-hunt')).getByRole('heading', { name: 'Nhật ký săn lỗi' })).toBeInTheDocument();
+  });
+
   test('bản in: phiếu ý tưởng đủ 5 câu, câu chưa trả lời chừa dòng viết tay', () => {
     render(<InquiryRecord projectType="image" notes={[]} runs={[]} isPrint />);
     expect(within(screen.getByTestId('inquiry-idea')).getAllByRole('listitem')).toHaveLength(5);

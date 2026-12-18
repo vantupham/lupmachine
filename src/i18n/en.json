@@ -2616,7 +2616,9 @@
       "filled": "With notes",
       "version": "Printed content"
     },
-    "dataAudit": "Data error report"
+    "dataAudit": "Data error report",
+    "humanReview": "Review log",
+    "errorHunt": "Error hunt log"
   },
   "trials": {
     "settings": {
@@ -4733,6 +4735,64 @@
         "question": "If the machine is wrong, who is affected? Which decisions must people make themselves?",
         "placeholder": "For example: rubbish in the wrong bin; the monitor double-checks"
       }
+    }
+  },
+  "decision": {
+    "title": "Human decides",
+    "lead": "The machine only suggests, with a confidence. You make the final call.",
+    "modeLabel": "Mode",
+    "threshold": "Confidence threshold",
+    "thresholdHint": "Below this threshold the machine is not sure enough and you decide yourself.",
+    "noSuggestion": "The machine cannot predict this sample yet.",
+    "suggestion": "Machine suggests: {{cls}} ({{confidence}})",
+    "sure": "Above the threshold. Still check before you decide.",
+    "unsure": "Below the threshold. You need to decide yourself.",
+    "clear": "Clear log",
+    "columns": {
+      "sample": "Sample",
+      "tried": "What you tried",
+      "machine": "Machine suggests",
+      "confidence": "Confidence",
+      "final": "Your call",
+      "truth": "Correct answer"
+    },
+    "review": {
+      "tab": "Review results",
+      "lead": "Try each sample, read the machine's suggestion, then make your call.",
+      "legend": "Your final answer",
+      "record": "Record decision",
+      "overriddenTag": "(you changed it)",
+      "logCaption": "Review log",
+      "summary": "{{total}} reviewed · {{unsure}} below threshold · {{overridden}} changed by you · {{confidentWrong}} confident but wrong"
+    },
+    "hunt": {
+      "tab": "Error hunt",
+      "lead": "Find samples that fool the machine. Goal: fool it {{goal}} times.",
+      "truth": "The correct answer is",
+      "tried": "What did you try?",
+      "triedPlaceholder": "E.g. a sarcastic sentence, a very large number",
+      "record": "Record try",
+      "fooled": "The machine got it wrong. You fooled it.",
+      "notFooled": "The machine is still right. Try another way.",
+      "fooledTag": "(fooled)",
+      "logCaption": "Error hunt log",
+      "progress": "Fooled the machine {{fooled}}/{{goal}} times in {{tries}} tries",
+      "goalReached": "Goal reached. Write why the machine failed, then save it to the Notebook.",
+      "confidentNote": "{{count}} wrong answers were above the threshold: confident does not mean correct.",
+      "reason": "Why did the machine fail?",
+      "reasonPlaceholder": "E.g. the training data had no sarcastic sentences"
+    },
+    "note": {
+      "save": "Save to Notebook",
+      "saved": "Saved to the Notebook. The printed notebook and the submission include it.",
+      "error": "Could not save to the Notebook: {{message}}",
+      "reviewTitle": "Review results (confidence threshold {{threshold}})",
+      "reviewSummary": "{{total}} reviewed · {{unsure}} below threshold · {{overridden}} changed by you · {{confidentWrong}} confident but wrong",
+      "reviewLine": "{{n}}. Machine suggested {{machine}} ({{confidence}}), you chose {{final}}",
+      "huntTitle": "Error hunt: fooled the machine {{fooled}}/{{goal}} times in {{tries}} tries",
+      "huntLine": "{{n}}. {{tried}}: correct {{truth}}, machine said {{machine}} ({{confidence}})",
+      "huntLineFooled": "{{n}}. {{tried}}: correct {{truth}}, machine said {{machine}} ({{confidence}}), wrong",
+      "huntReason": "Why it failed: {{reason}}"
     }
   }
 }

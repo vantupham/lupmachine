@@ -7,6 +7,7 @@ import { ExactBadge } from '@/ui/ExactBadge';
 import { ClassMarker } from '@/ui/ClassMarker';
 import { TextPredictCode } from './TextCodePanels';
 import { FormulaDetails } from '@/ui/FormulaDetails';
+import { HumanDecisionPanel } from '@/features/decision/HumanDecisionPanel';
 
 const MAX_ROWS = 10;
 
@@ -110,7 +111,8 @@ export function TextUseSection({ trained, data }: { readonly trained: TrainedTex
           {ex.unknownTerms.length > 0 && <p className="text-xs text-warning">{t('text.represent.unknown', { words: ex.unknownTerms.join(', ') })}</p>}
         </section>
       </div>
-    <TextPredictCode data={data} trained={trained} sentence={text} />
+      <HumanDecisionPanel classNames={data.classNames} proba={text.trim() ? predictedEx.proba : null} sample={text} />
+      <TextPredictCode data={data} trained={trained} sentence={text} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { encodeCells, type FeatureEncoder, type PreparedData } from '@/core/tabu
 import { colorFor } from '@/features/studio/image/lab/class-style';
 import { ClassMarker } from '@/ui/ClassMarker';
 import { PredictCode } from './TabularCodePanels';
+import { HumanDecisionPanel } from '@/features/decision/HumanDecisionPanel';
 import { FormulaDetails } from '@/ui/FormulaDetails';
 
 /** Mỗi lời giải thích chỉ liệt kê các đóng góp lớn nhất để học sinh dễ đọc. */
@@ -168,6 +169,13 @@ export function UseSection({ trained, data }: { readonly trained: TrainedModel; 
           )}
         </section>
       </div>
+      {data.task === 'classification' && (
+        <HumanDecisionPanel
+          classNames={data.classNames}
+          proba={prediction?.proba ?? null}
+          sample={data.encoders.map((e, i) => `${e.name}=${values[i] ?? ''}`).join(', ')}
+        />
+      )}
       <PredictCode trained={trained} data={data} row={row} />
     </div>
   );

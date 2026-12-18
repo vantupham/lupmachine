@@ -10,6 +10,7 @@ import { diffTrialSetup } from '@/core/experiments/trial-diff';
 import type { BundleTrial } from '@/storage/project-file/bundle';
 import { describeTrialChange, formatScore } from '@/features/trials/trial-text';
 import { IDEA_FIELDS, ideaStep } from '@/features/idea/idea-fields';
+import { ERROR_HUNT_NOTE_STEP, HUMAN_REVIEW_NOTE_STEP } from '@/features/decision/decision-note';
 
 /** Bản in: số dòng trống cho mỗi bước chưa ghi, và số hàng trống thêm vào bảng thí nghiệm. */
 const PRINT_NOTE_LINES = 3;
@@ -37,7 +38,10 @@ export function InquiryRecord({ projectType, notes, runs, trials = [], isPrint =
   const isTrialStudio = projectType !== 'image';
   const logged: readonly { readonly guess?: unknown; readonly conclusion?: string | undefined }[] = isTrialStudio ? trials : ordered;
   const shownSteps = isPrint ? steps : steps.filter((step) => textOf.has(step));
-  const auditNote = textOf.get(DATA_AUDIT_NOTE_STEP);
+  const extraNotes = EXTRA_NOTES.flatMap(({ step, title, testId }) => {
+    const text = textOf.get(step);
+    return text ? [{ step, title, testId, text }] : [];
+  });
 
   return (
     <div className="space-y-5" data-testid="inquiry-record">
@@ -65,16 +69,23 @@ export function InquiryRecord({ projectType, notes, runs, trials = [], isPrint =
           </ol>
         )}
       </div>
-      {auditNote && (
-        <div className="break-inside-avoid text-sm" data-testid="inquiry-data-audit">
-          <h3 className="mb-1 font-semibold">{t('inquiry.dataAudit')}</h3>
-          <p className="whitespace-pre-wrap">{auditNote}</p>
+      {extraNotes.map(({ step, title, testId, text }) => (
+        <div key={step} className="break-inside-avoid text-sm" data-testid={testId}>
+          <h3 className="mb-1 font-semibold">{t(title)}</h3>
+          <p className="whitespace-pre-wrap">{text}</p>
         </div>
-      )}
+      ))}
       {isTrialStudio ? <TrialsTable trials={trials} isPrint={isPrint} /> : <RunsTable runs={ordered} isPrint={isPrint} />}
     </div>
   );
 }
+
+/** Ghi chép riêng ngoài các bước: phiếu phân tích lỗi dữ liệu, nhật ký duyệt kết quả và săn lỗi. */
+const EXTRA_NOTES = [
+  { step: DATA_AUDIT_NOTE_STEP, title: 'inquiry.dataAudit', testId: 'inquiry-data-audit' },
+  { step: HUMAN_REVIEW_NOTE_STEP, title: 'inquiry.humanReview', testId: 'inquiry-human-review' },
+  { step: ERROR_HUNT_NOTE_STEP, title: 'inquiry.errorHunt', testId: 'inquiry-error-hunt' },
+] as const;
 
 /** Phiếu ý tưởng: chỉ hiện câu đã trả lời; bản in hiện đủ 5 câu và chừa dòng viết tay. */
 function IdeaEntries({ textOf, isPrint }: { readonly textOf: (step: string) => string | undefined; readonly isPrint: boolean }) {
