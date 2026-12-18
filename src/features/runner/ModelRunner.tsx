@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { ModelFile } from '@/core/model-export/schema';
 import { formatPercent } from '@/features/playground/controls';
+import { AgentPanel } from './AgentPanel';
 import { AudioPanel } from './AudioPanel';
 import { FormPanel } from './FormPanel';
 import { ImagePanel } from './ImagePanel';
@@ -74,6 +75,7 @@ export function ModelRunner({ opened }: { readonly opened: OpenedPackage }) {
           <SerialConnect output={output} />
         </div>
       </div>
+      {classes.length > 0 && <AgentPanel classes={classes} output={output} />}
     </div>
   );
 }

@@ -4676,6 +4676,44 @@
       "failed": "Could not connect: {{error}}",
       "lost": "Connection lost: {{error}}",
       "closed": "Disconnected."
+    },
+    "agent": {
+      "title": "AI agent",
+      "lead": "Turn your model into an agent: sense, predict, decide, then act.",
+      "pipeline": "Agent blocks",
+      "blocks": {
+        "sense": "Sense",
+        "model": "Model",
+        "decide": "Decide",
+        "act": "Act"
+      },
+      "waiting": "Waiting for input: photo, camera, microphone or the form above.",
+      "sensed": "Input received.",
+      "guess": "Predicts {{cls}} ({{confidence}})",
+      "reasons": {
+        "rule": "Sure enough, follow the rule for {{cls}}.",
+        "unsure": "Not sure enough, hand over to a person.",
+        "no-action": "No action set for {{cls}}."
+      },
+      "rules": "Agent rules",
+      "when": "When it sees {{cls}}:",
+      "nothing": "Do nothing",
+      "otherwise": "If not sure enough:",
+      "askHuman": "Ask a person to check",
+      "threshold": "Threshold to act alone",
+      "thresholdHint": "Below this threshold the agent does not act alone, it asks a person.",
+      "logEmpty": "The log is empty. The agent only logs when the situation changes.",
+      "logTitle": "Action log ({{count}})",
+      "clearLog": "Clear log",
+      "simulated": "Actions here are simulated on screen. A real board receives the class name through Connect board and does what you programmed.",
+      "suggestions": {
+        "bulb-green": "Turn on the green light",
+        "bulb-red": "Turn on the red light",
+        "bell": "Ring the bell",
+        "door": "Open the door",
+        "greet": "Show a greeting",
+        "notify": "Tell the teacher"
+      }
     }
   },
   "portfolio": {

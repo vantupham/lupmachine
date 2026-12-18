@@ -4676,6 +4676,44 @@
       "failed": "Không kết nối được: {{error}}",
       "lost": "Mất kết nối: {{error}}",
       "closed": "Đã ngắt kết nối."
+    },
+    "agent": {
+      "title": "Tác nhân AI",
+      "lead": "Ghép mô hình của em thành tác nhân: cảm nhận, đoán, quyết định rồi hành động.",
+      "pipeline": "Các khối của tác nhân",
+      "blocks": {
+        "sense": "Cảm nhận",
+        "model": "Mô hình",
+        "decide": "Quyết định",
+        "act": "Hành động"
+      },
+      "waiting": "Chờ đầu vào: ảnh, camera, micro hoặc ô nhập ở trên.",
+      "sensed": "Đã nhận đầu vào.",
+      "guess": "Đoán {{cls}} ({{confidence}})",
+      "reasons": {
+        "rule": "Đủ chắc, làm theo luật của lớp {{cls}}.",
+        "unsure": "Chưa đủ chắc, giao cho người.",
+        "no-action": "Lớp {{cls}} chưa có hành động."
+      },
+      "rules": "Luật của tác nhân",
+      "when": "Khi thấy {{cls}} thì",
+      "nothing": "Không làm gì",
+      "otherwise": "Chưa đủ chắc thì:",
+      "askHuman": "Hỏi người kiểm tra",
+      "threshold": "Ngưỡng tự hành động",
+      "thresholdHint": "Dưới ngưỡng này, tác nhân không tự làm mà hỏi người.",
+      "logEmpty": "Nhật ký trống. Tác nhân chỉ ghi khi tình huống đổi.",
+      "logTitle": "Nhật ký hành động ({{count}})",
+      "clearLog": "Xóa nhật ký",
+      "simulated": "Hành động ở đây là mô phỏng trên màn hình. Mạch thật nhận tên lớp qua Kết nối mạch rồi làm việc em lập trình.",
+      "suggestions": {
+        "bulb-green": "Bật đèn xanh",
+        "bulb-red": "Bật đèn đỏ",
+        "bell": "Phát chuông",
+        "door": "Mở cửa",
+        "greet": "Hiện lời chào",
+        "notify": "Báo thầy cô"
+      }
     }
   },
   "portfolio": {
