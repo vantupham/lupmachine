@@ -4707,5 +4707,32 @@
     "name": "Họ tên",
     "loadError": "Không đọc được bài nộp đã lưu: {{message}}",
     "loading": "Đang tải hồ sơ…"
+  },
+  "idea": {
+    "title": "Phiếu ý tưởng",
+    "progress": "{{filled}}/{{total}} câu",
+    "lead": "Trả lời trước khi thu dữ liệu: em giải bài toán gì, có nên dùng AI không.",
+    "fields": {
+      "problem": {
+        "question": "Em muốn máy giúp việc gì? Vấn đề đó là gì?",
+        "placeholder": "Ví dụ: lớp em hay bỏ nhầm rác vào thùng"
+      },
+      "users": {
+        "question": "Ai sẽ dùng, dùng ở đâu, khi nào?",
+        "placeholder": "Ví dụ: bạn trực nhật, cạnh thùng rác cuối lớp"
+      },
+      "need-ai": {
+        "question": "Việc này có cần AI không? Có cách nào đơn giản hơn không?",
+        "placeholder": "Ví dụ: dán nhãn màu lên thùng có đủ không?"
+      },
+      "data": {
+        "question": "Máy cần học từ dữ liệu nào? Em xin phép thu dữ liệu thế nào?",
+        "placeholder": "Ví dụ: ảnh rác tự chụp, không chụp mặt người"
+      },
+      "risk": {
+        "question": "Nếu máy đoán sai thì ai bị ảnh hưởng? Việc nào con người phải tự quyết định?",
+        "placeholder": "Ví dụ: rác bỏ nhầm; bạn trực nhật kiểm tra lại"
+      }
+    }
   }
 }

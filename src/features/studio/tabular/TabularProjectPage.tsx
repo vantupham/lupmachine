@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { IdeaSheet } from '@/features/idea/IdeaSheet';
 import { TabularGrowth } from '@/features/studio/growth/StudioGrowth';
 import { ModelCardLink } from '@/features/model-card/ModelCardLink';
 import { NotebookProvider } from '@/features/notebook/NotebookContext';
@@ -127,6 +128,7 @@ export function TabularProjectPage({ projectId }: { readonly projectId: string }
         </div>
         <p className="max-w-3xl text-muted"><TermText text={t('tabular.lead')} /></p>
         {saveError && <p role="alert" className="text-sm text-danger">{saveError}</p>}
+        <IdeaSheet />
       </header>
 
       <StepBar targets={STEP_TARGETS} />

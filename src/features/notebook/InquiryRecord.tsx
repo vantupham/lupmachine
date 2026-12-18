@@ -9,6 +9,7 @@ import { WriteLines } from '@/features/lessons/WorksheetRecords';
 import { diffTrialSetup } from '@/core/experiments/trial-diff';
 import type { BundleTrial } from '@/storage/project-file/bundle';
 import { describeTrialChange, formatScore } from '@/features/trials/trial-text';
+import { IDEA_FIELDS, ideaStep } from '@/features/idea/idea-fields';
 
 /** Bản in: số dòng trống cho mỗi bước chưa ghi, và số hàng trống thêm vào bảng thí nghiệm. */
 const PRINT_NOTE_LINES = 3;
@@ -51,6 +52,7 @@ export function InquiryRecord({ projectType, notes, runs, trials = [], isPrint =
           })}
         </p>
       )}
+      <IdeaEntries textOf={(step) => textOf.get(step)} isPrint={isPrint} />
       <div>
         <h3 className="mb-2 font-semibold">{t('inquiry.notesTitle')}</h3>
         {shownSteps.length === 0 ? (
@@ -70,6 +72,29 @@ export function InquiryRecord({ projectType, notes, runs, trials = [], isPrint =
         </div>
       )}
       {isTrialStudio ? <TrialsTable trials={trials} isPrint={isPrint} /> : <RunsTable runs={ordered} isPrint={isPrint} />}
+    </div>
+  );
+}
+
+/** Phiếu ý tưởng: chỉ hiện câu đã trả lời; bản in hiện đủ 5 câu và chừa dòng viết tay. */
+function IdeaEntries({ textOf, isPrint }: { readonly textOf: (step: string) => string | undefined; readonly isPrint: boolean }) {
+  const { t } = useTranslation();
+  const shown = IDEA_FIELDS.filter((field) => isPrint || textOf(ideaStep(field)));
+  if (shown.length === 0) return null;
+  return (
+    <div data-testid="inquiry-idea">
+      <h3 className="mb-2 font-semibold">{t('idea.title')}</h3>
+      <ol className="space-y-3">
+        {shown.map((field) => {
+          const text = textOf(ideaStep(field));
+          return (
+            <li key={field} className="break-inside-avoid text-sm">
+              <p className="font-medium">{t(`idea.fields.${field}.question`)}</p>
+              {text ? <p className="whitespace-pre-wrap">{text}</p> : <WriteLines count={PRINT_NOTE_LINES} />}
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

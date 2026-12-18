@@ -4707,5 +4707,32 @@
     "name": "Name",
     "loadError": "Could not read saved submissions: {{message}}",
     "loading": "Loading portfolios…"
+  },
+  "idea": {
+    "title": "Idea sheet",
+    "progress": "{{filled}}/{{total}} answered",
+    "lead": "Answer before collecting data: what problem you are solving, and whether AI is the right tool.",
+    "fields": {
+      "problem": {
+        "question": "What do you want the machine to help with? What is the problem?",
+        "placeholder": "For example: our class often puts rubbish in the wrong bin"
+      },
+      "users": {
+        "question": "Who will use it, where and when?",
+        "placeholder": "For example: the cleaning monitor, next to the bins"
+      },
+      "need-ai": {
+        "question": "Does this really need AI? Is there a simpler way?",
+        "placeholder": "For example: would coloured labels on the bins be enough?"
+      },
+      "data": {
+        "question": "What data must the machine learn from? How will you ask permission to collect it?",
+        "placeholder": "For example: our own photos of rubbish, no faces"
+      },
+      "risk": {
+        "question": "If the machine is wrong, who is affected? Which decisions must people make themselves?",
+        "placeholder": "For example: rubbish in the wrong bin; the monitor double-checks"
+      }
+    }
   }
 }
