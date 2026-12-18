@@ -58,3 +58,24 @@ test('gradient descent và k-means chạy tới cuối', async ({ page }) => {
   await expect(page.getByText(/thuật toán dừng \(hội tụ\)/)).toBeVisible({ timeout: 30_000 });
   await screenshot(page, 'playground-kmeans');
 });
+
+test('Chatbot truy xuất: hỏi cách khác vẫn tìm được, câu lạ thì nói chưa biết, dạy thêm một cặp hỏi–đáp', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
+  await page.goto('./thu-nghiem/chatbot-truy-xuat');
+  await expect(page.getByRole('heading', { level: 1, name: 'Chatbot truy xuất' })).toBeVisible();
+  const ask = async (text: string) => {
+    await page.getByLabel('Câu hỏi cho chatbot').fill(text);
+    await page.getByRole('button', { name: 'Hỏi', exact: true }).click();
+  };
+  await ask('mấy giờ được vào thư viện');
+  await expect(page.getByTestId('bot-reply').last()).toContainText('Thư viện mở vào giờ ra chơi');
+  await expect(page.getByTestId('shared-terms')).toContainText('thư viện');
+  await ask('Hôm nay trời có mưa không?');
+  await expect(page.getByTestId('bot-reply').last()).toContainText('Mình chưa có câu trả lời');
+  await page.getByLabel('Câu hỏi mới').fill('Câu lạc bộ cờ vua họp khi nào?');
+  await page.getByLabel('Câu trả lời', { exact: true }).fill('Chiều thứ Năm ở phòng 204.');
+  await page.getByRole('button', { name: 'Thêm cặp hỏi–đáp' }).click();
+  await ask('cờ vua họp hôm nào');
+  await expect(page.getByTestId('bot-reply').last()).toHaveText(/Chiều thứ Năm ở phòng 204/);
+  if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/retrieval-chatbot.png`, fullPage: true });
+});

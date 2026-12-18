@@ -1341,7 +1341,7 @@
   },
   "playground": {
     "title": "Thuật toán",
-    "lead": "Sáu thuật toán học máy cơ bản trên dữ liệu 2 chiều, chạy từng bước.",
+    "lead": "Bảy thuật toán học máy cơ bản, chạy từng bước.",
     "back": "Thuật toán",
     "exact": "Chính xác",
     "algos": {
@@ -1538,6 +1538,42 @@
           ],
           "next": "Trong Mô hình ảnh, LUP Machine dùng một mạng nơ-ron rất lớn đã được huấn luyện sẵn (MobileNet) để biến ảnh thành vector, rồi huấn luyện thêm một tầng cuối trên dữ liệu của em. Trang Gradient descent cho thấy riêng bước sửa trọng số."
         }
+      },
+      "retrieval-chatbot": {
+        "name": "Chatbot truy xuất",
+        "summary": "Tìm câu hỏi gần nhất trong bộ hỏi–đáp bằng TF-IDF và cosin. Không đủ gần thì nói chưa biết.",
+        "concept": "truy xuất · độ tương đồng cosin",
+        "intro": "Chatbot tìm câu hỏi giống nhất trong bộ hỏi–đáp. Không đủ giống thì nói chưa biết.",
+        "exactHint": "Điểm tương đồng là cosin thật giữa hai vector TF-IDF, tính ngay trên trang.",
+        "explainer": {
+          "title": "Chatbot truy xuất là gì?",
+          "whatIs": "Chatbot truy xuất trả lời bằng cách tìm trong một bộ hỏi–đáp có sẵn. Nó không tự viết câu mới: nó so câu của em với từng câu hỏi trong bộ, chọn câu giống nhất rồi đưa ra câu trả lời đã soạn. Nhiều chatbot lớn cũng làm bước \"tìm tài liệu trước\" như vậy rồi mới viết câu trả lời, để bám vào nguồn có thật.",
+          "how": [
+            "Biến mỗi câu hỏi trong bộ thành vector TF-IDF: từ hiếm nặng ký hơn từ hay gặp.",
+            "Bỏ các từ để hỏi như \"có, không, gì, nào\" (nếu bật), rồi biến câu của em thành vector theo cùng bộ từ. Từ máy chưa gặp bị bỏ qua.",
+            "Tính độ tương đồng cosin giữa câu của em và từng câu hỏi: 1 là giống hệt, 0 là không chung từ nào.",
+            "Câu gần nhất vượt ngưỡng thì đưa ra câu trả lời của nó. Không câu nào vượt ngưỡng thì nói chưa biết."
+          ],
+          "analogy": "Giống bạn trực thư viện có một tập phiếu hỏi–đáp. Ai hỏi gì, bạn lật tìm phiếu có câu hỏi giống nhất rồi đọc câu trả lời trên phiếu. Không có phiếu nào giống thì bạn nói \"mình chưa biết, để mình hỏi thầy cô\".",
+          "tryIt": [
+            "Hỏi \"Thư viện mở cửa lúc nào?\" rồi hỏi cách khác: \"mấy giờ được vào thư viện\". Xem những từ chung nào làm hai câu gần nhau.",
+            "Hỏi một câu không có trong bộ, ví dụ \"Hôm nay trời có mưa không?\": chatbot nói chưa biết thay vì bịa.",
+            "Bỏ chọn **Bỏ qua từ để hỏi** rồi hỏi lại câu trên: chatbot trả lời nhầm sang câu về điện thoại, chỉ vì hai câu cùng có \"có… không\".",
+            "Kéo **Ngưỡng tương đồng** xuống thấp: chatbot trả lời cả câu chẳng liên quan. Kéo lên cao: nó hay nói chưa biết.",
+            "Bấm **Thêm cặp hỏi–đáp** để dạy thêm một câu rồi hỏi lại: chatbot biết ngay, không cần huấn luyện."
+          ],
+          "strengths": [
+            "Chỉ trả lời điều có trong bộ, nên dễ kiểm soát và dễ sửa.",
+            "Thấy rõ vì sao chọn câu trả lời: từ chung và điểm tương đồng.",
+            "Chạy ngay trên máy, không cần mạng."
+          ],
+          "weaknesses": [
+            "Chỉ so từ, không hiểu nghĩa: \"điện thoại\" và \"di động\" không chung chữ nào nên máy không thấy gần nhau.",
+            "Câu trả lời đúng hay sai là do người soạn bộ hỏi–đáp.",
+            "Không biết gì ngoài bộ hỏi–đáp."
+          ],
+          "next": "So với Studio văn bản: cùng cách biến câu thành vector TF-IDF, nhưng ở đây máy không học ranh giới giữa các nhóm mà chỉ tìm câu gần nhất, giống k-NN với k = 1."
+        }
       }
     },
     "datasets": {
@@ -1666,6 +1702,35 @@
       "weaknesses": "Yếu",
       "next": "Xem tiếp",
       "label": "Giải thích {{name}}"
+    },
+    "retrieval": {
+      "chatTitle": "Hỏi chatbot nội quy trường",
+      "empty": "Chưa có câu hỏi nào. Em gõ câu hỏi ở ô dưới.",
+      "you": "Em:",
+      "bot": "Chatbot:",
+      "ask": "Câu hỏi cho chatbot",
+      "askPlaceholder": "Ví dụ: thư viện mở lúc mấy giờ?",
+      "send": "Hỏi",
+      "unknown": "Mình chưa có câu trả lời cho câu này. Em hỏi thầy cô nhé.",
+      "minScore": "Ngưỡng tương đồng",
+      "minScoreHint": "Câu gần nhất phải đạt ít nhất mức này thì chatbot mới trả lời.",
+      "howTitle": "Máy tìm thế nào cho \"{{query}}\"",
+      "answered": "Câu gần nhất đạt {{score}}, từ ngưỡng {{min}} trở lên nên chatbot trả lời bằng câu trả lời của nó.",
+      "notAnswered": "Câu gần nhất chỉ đạt {{score}}, dưới ngưỡng {{min}}, nên chatbot nói chưa biết.",
+      "nearest": "Các câu hỏi gần nhất",
+      "shared": "Từ chung làm nên điểm:",
+      "noShared": "Không có từ chung nào với câu hỏi trong bộ.",
+      "unknownWords": "Từ máy chưa gặp trong bộ hỏi–đáp: {{words}}",
+      "pairsTitle": "Bộ hỏi–đáp ({{count}} cặp)",
+      "pairsNote": "Bộ mẫu về nội quy một trường. Em sửa theo trường mình.",
+      "resetPairs": "Bộ mẫu",
+      "removePair": "Xóa cặp \"{{question}}\"",
+      "newQuestion": "Câu hỏi mới",
+      "newAnswer": "Câu trả lời",
+      "addPair": "Thêm cặp hỏi–đáp",
+      "full": "Đã đủ {{max}} cặp.",
+      "stopWords": "Bỏ qua từ để hỏi",
+      "stopWordsHint": "Các từ như {{words}} có ở rất nhiều câu nên dễ làm máy nhầm."
     }
   },
   "tabular": {
@@ -4027,7 +4092,7 @@
     },
     "playground": {
       "title": "Thuật toán học máy trực quan: k-NN, cây quyết định, k-means",
-      "summary": "Sáu thuật toán học máy cơ bản chạy từng bước trên dữ liệu 2 chiều: k-NN, cây quyết định, hồi quy tuyến tính, gradient descent, k-means và mạng nơ-ron."
+      "summary": "Bảy thuật toán học máy cơ bản chạy từng bước: k-NN, cây quyết định, hồi quy tuyến tính, gradient descent, k-means, mạng nơ-ron và chatbot truy xuất."
     },
     "algo": {
       "title": "{{name}}: minh họa trực quan từng bước",
