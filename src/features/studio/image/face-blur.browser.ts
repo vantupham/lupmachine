@@ -17,10 +17,17 @@ export function isFaceDetectorReady(): boolean {
   return isReady;
 }
 
+/** Cỡ ảnh chạy thử: đúng cỡ khung lưu, để lần chạy thử biên dịch sẵn đúng các phép tính sẽ dùng. */
+const WARMUP_SIZE = 224;
+
 async function createDetector(): Promise<DetectFaces> {
   await initBackend();
   const [{ loadGraphModel }, { createFaceDetector }] = await Promise.all([import('@tensorflow/tfjs-converter'), import('@/core/face/blazeface')]);
-  return createFaceDetector(await loadGraphModel(`${import.meta.env.BASE_URL}models/${FACE_MODEL_ID}/model.json`));
+  const detect = createFaceDetector(await loadGraphModel(`${import.meta.env.BASE_URL}models/${FACE_MODEL_ID}/model.json`));
+  // Lần suy luận đầu trên WebGL phải biên dịch shader (có thể mất vài giây): chạy thử trên ảnh trống
+  // để khung hình thật đầu tiên không bị chậm.
+  await detect({ data: new Uint8ClampedArray(WARMUP_SIZE * WARMUP_SIZE * 4), width: WARMUP_SIZE, height: WARMUP_SIZE });
+  return detect;
 }
 
 /** Mỗi phiên chỉ nạp một lần; lỗi mạng thì cho phép thử lại. */
@@ -37,6 +44,11 @@ function loadFaceDetector(): Promise<DetectFaces> {
     );
   }
   return loading;
+}
+
+/** Nạp sẵn và chạy thử bộ phát hiện khuôn mặt (ví dụ ngay khi mở webcam), để lần chụp đầu không phải chờ. */
+export async function prepareFaceDetector(): Promise<void> {
+  await loadFaceDetector();
 }
 
 /** Tìm và pixel hóa khuôn mặt trên canvas; trả về số khuôn mặt đã làm mờ. Lỗi thì ném ra (người gọi không được lưu ảnh). */

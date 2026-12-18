@@ -14,6 +14,7 @@ import { DeepCheckPanel } from './deep-check/DeepCheckPanel';
 import { StepBar, type StepTargets } from '@/features/studio/StepBar';
 import { ProjectTitle } from '@/features/studio/ProjectTitle';
 import { WebcamCapture } from './WebcamCapture';
+import { prepareFaceDetector } from './face-blur.browser';
 import { useProjectData } from './useProjectData';
 import { useImageUpload } from './useImageUpload';
 import { useFaceBlurSetting } from './face-blur-setting';
@@ -390,6 +391,7 @@ function ProjectWorkspace({ projectId, projectName, classes, samples, reload }: 
           title={t('project.webcam.title', { name: webcam.cls.name })}
           remaining={MAX_SAMPLES_PER_CLASS - (byClass.get(webcam.cls.id)?.length ?? 0)}
           captureFrame={(video) => videoFrameToStoredImage(video, { blurFaces, onFaces: (n) => (webcamFaces.current += n) })}
+          prepare={blurFaces ? prepareFaceDetector : undefined}
           onDone={saveWebcam}
         />
       )}
