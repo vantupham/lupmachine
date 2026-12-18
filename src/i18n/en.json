@@ -380,7 +380,8 @@
     "tabs": {
       "label": "Teacher tasks",
       "create": "Create assignment",
-      "grade": "Grade"
+      "grade": "Grade",
+      "portfolio": "Student portfolios"
     },
     "importTitle": "Receive submissions (.lups)",
     "importLead": "Choose submission files. A resubmission replaces the old one; grades are kept.",
@@ -4674,5 +4675,37 @@
       "lost": "Connection lost: {{error}}",
       "closed": "Disconnected."
     }
+  },
+  "portfolio": {
+    "title": "Student portfolios",
+    "lead": "Every received submission, grouped by student, to follow progress over the school year.",
+    "empty": "No submissions yet. Import them in the Grading tab.",
+    "classLabel": "Class",
+    "allClasses": "All classes",
+    "export": "Export class portfolio to Excel (.xlsx)",
+    "exportError": "Could not export: {{message}}",
+    "print": "Print portfolio",
+    "studentsTitle": "Students",
+    "studentOption": "{{name}} ({{count}} submissions)",
+    "open": "Open the portfolio of {{name}}",
+    "profileTitle": "Portfolio of {{name}}",
+    "classMeta": "Class {{className}} · {{count}} submissions",
+    "submittedAt": "Submitted {{date}}",
+    "groupWith": "Worked with: {{names}}",
+    "result": "Result",
+    "notGraded": "not graded",
+    "comment": "Teacher's comment",
+    "noComment": "(no comment yet)",
+    "criteria": "By criterion",
+    "reportTitle": "Class report by criterion",
+    "reportNote": "Combines work assessed by level; criteria with the same name are counted together, once per student per submission.",
+    "reportEmpty": "No work assessed by level yet.",
+    "criterion": "Criterion",
+    "sheetName": "Portfolio {{className}}",
+    "sheetAll": "Student portfolios",
+    "index": "No.",
+    "name": "Name",
+    "loadError": "Could not read saved submissions: {{message}}",
+    "loading": "Loading portfolios…"
   }
 }

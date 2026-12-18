@@ -380,7 +380,8 @@
     "tabs": {
       "label": "Việc của giáo viên",
       "create": "Tạo bài tập",
-      "grade": "Chấm bài"
+      "grade": "Chấm bài",
+      "portfolio": "Hồ sơ học sinh"
     },
     "importTitle": "Nhận bài nộp (.lups)",
     "importLead": "Chọn các tệp bài nộp. Bài nộp lại sẽ thay bài cũ, điểm đã chấm được giữ.",
@@ -4674,5 +4675,37 @@
       "lost": "Mất kết nối: {{error}}",
       "closed": "Đã ngắt kết nối."
     }
+  },
+  "portfolio": {
+    "title": "Hồ sơ học sinh",
+    "lead": "Gom mọi bài nộp đã nhận theo từng học sinh để theo dõi cả năm học.",
+    "empty": "Chưa nhận bài nộp nào. Nhận bài ở tab Chấm bài.",
+    "classLabel": "Lớp",
+    "allClasses": "Tất cả các lớp",
+    "export": "Xuất Excel hồ sơ lớp (.xlsx)",
+    "exportError": "Không xuất được: {{message}}",
+    "print": "In hồ sơ",
+    "studentsTitle": "Học sinh",
+    "studentOption": "{{name}} ({{count}} bài)",
+    "open": "Xem hồ sơ {{name}}",
+    "profileTitle": "Hồ sơ của {{name}}",
+    "classMeta": "Lớp {{className}} · {{count}} bài đã nộp",
+    "submittedAt": "Nộp lúc {{date}}",
+    "groupWith": "Làm cùng: {{names}}",
+    "result": "Kết quả",
+    "notGraded": "chưa chấm",
+    "comment": "Nhận xét của thầy cô",
+    "noComment": "(chưa có nhận xét)",
+    "criteria": "Từng tiêu chí",
+    "reportTitle": "Báo cáo lớp theo tiêu chí",
+    "reportNote": "Gộp các bài chấm theo mức; tiêu chí cùng tên được tính chung, mỗi học sinh một lần mỗi bài.",
+    "reportEmpty": "Chưa có bài chấm theo mức nào.",
+    "criterion": "Tiêu chí",
+    "sheetName": "Hồ sơ {{className}}",
+    "sheetAll": "Hồ sơ học sinh",
+    "index": "STT",
+    "name": "Họ tên",
+    "loadError": "Không đọc được bài nộp đã lưu: {{message}}",
+    "loading": "Đang tải hồ sơ…"
   }
 }
