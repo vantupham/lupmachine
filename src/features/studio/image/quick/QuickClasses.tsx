@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import type { ClassRecord, SampleRecord } from '@/storage/db';
 import { ACCEPTED_IMAGE_TYPES } from '../image-file';
 import { useObjectUrl } from '../useObjectUrl';
-import { Camera, ImageUp, Plus, Trash2, X } from '@/ui/icons';
+import { Camera, ImageUp, Plus } from '@/ui/icons';
+import { DeletableThumb, DeleteClassButton } from '@/features/studio/quick/QuickDeleteButtons';
 import { InlineClassName } from '@/features/studio/quick/InlineClassName';
 import { PendingLine, PendingTiles, pendingCount, type PendingSamples } from '../pending-samples';
 
@@ -40,16 +41,12 @@ export function QuickClasses({ classes, samplesByClass, onWebcam, onUpload, onAd
               <InlineClassName name={cls.name} markerIndex={i} onRename={(name) => onRename(cls, name)} />
               <div className="flex shrink-0 items-center gap-1">
                 <span className="font-mono text-xs text-muted">{t('project.quick.count', { count: list.length })}</span>
-                <button
-                  type="button"
+                <DeleteClassButton
                   disabled={pending !== null}
                   onClick={() => onDeleteClass(cls, list.length)}
-                  aria-label={t('project.class.deleteAria', { name: cls.name })}
+                  label={t('project.class.deleteAria', { name: cls.name })}
                   title={t('project.class.delete')}
-                  className="rounded p-1 text-muted transition-colors hover:bg-danger/10 hover:text-danger disabled:pointer-events-none disabled:opacity-50"
-                >
-                  <Trash2 />
-                </button>
+                />
               </div>
             </div>
             {(list.length > 0 || placeholders > 0) && (
@@ -104,22 +101,13 @@ interface ThumbProps {
   readonly onDelete: (sample: SampleRecord) => void;
 }
 
-/** Ảnh thu nhỏ; nút xóa (dấu X) ở góc hiện khi rê chuột / đưa phím Tab tới (màn hình cảm ứng: luôn hiện). */
+/** Ảnh thu nhỏ, có nút xóa ở góc. */
 function Thumb({ sample, deleteLabel, onDelete }: ThumbProps) {
   const { t } = useTranslation();
   const url = useObjectUrl(sample.image);
   return (
-    <li className="group relative size-10 overflow-hidden rounded-sm border border-rule">
+    <DeletableThumb className="size-10" deleteLabel={deleteLabel} deleteTitle={t('project.class.deleteSample')} onDelete={() => onDelete(sample)}>
       <img src={url} alt="" width={40} height={40} loading="lazy" className="h-full w-full object-cover" />
-      <button
-        type="button"
-        onClick={() => onDelete(sample)}
-        aria-label={deleteLabel}
-        title={t('project.class.deleteSample')}
-        className="absolute top-0 right-0 flex size-4 items-center justify-center rounded-bl-sm bg-ink/75 text-[10px] text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-danger focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
-      >
-        <X />
-      </button>
-    </li>
+    </DeletableThumb>
   );
 }

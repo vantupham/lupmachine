@@ -194,3 +194,42 @@ describe('Studio văn bản: khối "Dạy máy trong 3 bước" (Khám phá)', 
     expect(within(region).getByRole('alert')).toHaveTextContent('Đã có nhóm tên này.');
   });
 });
+
+describe('Studio văn bản: xóa ngay ở cột 1 của "Dạy máy trong 3 bước"', () => {
+  beforeEach(() => useModeStore.setState({ mode: 'explore' }));
+  const quick = () => screen.getByRole('region', { name: 'Dạy máy trong 3 bước' });
+  afterEach(() => vi.restoreAllMocks());
+
+  test('X trên câu mới nhất xóa đúng câu đó khỏi bảng; thùng rác hỏi lại rồi xóa mọi câu của nhóm', async () => {
+    const { repos, projectId } = await setup();
+    render(repos, projectId);
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    await userEvent.click(within(region).getByRole('button', { name: /Chủ đề: thời tiết/ }));
+    const weather = await within(region).findByRole('group', { name: 'thời tiết' });
+    const recent = within(weather).getByRole('list', { name: 'Các câu mới nhất của nhóm thời tiết' });
+    const items = within(recent).getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    const last = items[2]!.textContent!;
+
+    await userEvent.click(within(weather).getByRole('button', { name: `Xóa câu "${last}"` }));
+    await waitFor(() => expect(within(quick()).getByRole('group', { name: 'thời tiết' })).toHaveTextContent('23 câu'));
+    expect((await repos.tables.get(projectId))!.csv).not.toContain(last);
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await userEvent.click(within(quick()).getByRole('button', { name: 'Xóa nhóm thể thao' }));
+    expect(confirm).toHaveBeenCalledWith('Xóa nhóm "thể thao" và cả 24 câu của nhóm? Không thể hoàn tác.');
+    await waitFor(() => expect(within(quick()).queryByRole('group', { name: 'thể thao' })).toBeNull());
+    expect((await repos.tables.get(projectId))!.csv).not.toMatch(/^thể thao,/m);
+  });
+
+  test('nhóm chưa có câu nào thì xóa ngay, không hỏi lại', async () => {
+    const { repos, projectId } = await setup();
+    const confirm = vi.spyOn(window, 'confirm');
+    render(repos, projectId);
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    await userEvent.click(within(region).getByRole('button', { name: 'Xóa nhóm Nhóm 2' }));
+    expect(within(region).queryByRole('group', { name: 'Nhóm 2' })).toBeNull();
+    expect(within(region).getByRole('group', { name: 'Nhóm 1' })).toBeInTheDocument();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+});

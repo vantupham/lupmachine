@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import type { PoseKind } from '@/core/pose/features';
+import { unpackKeypoints, type PoseKind } from '@/core/pose/features';
+import { colorFor } from '@/features/studio/image/lab/class-style';
+import { DeletableThumb, DeleteClassButton } from '@/features/studio/quick/QuickDeleteButtons';
 import type { ClassRecord, PoseSampleRecord } from '@/storage/db';
 import { MAX_POSES_PER_CLASS } from '@/storage/repositories/pose-repository';
 import { InlineClassName } from '@/features/studio/quick/InlineClassName';
@@ -7,7 +9,11 @@ import { Camera, ImageUp, Plus } from '@/ui/icons';
 import type { PoseDetection } from '../pose-io.browser';
 import { PoseCamera } from '../PoseCamera';
 import { PoseKindPicker } from '../PoseDataSection';
+import { Skeleton } from '../Skeleton';
 import { BURST_COUNT, type PoseData } from '../usePoseData';
+
+/** Số mẫu mới nhất hiện ở mỗi nhóm, đủ để thấy vừa ghi được gì và xóa mẫu hỏng. */
+const POSES_SHOWN = 4;
 
 interface PoseQuickClassesProps {
   readonly kind: PoseKind;
@@ -57,15 +63,42 @@ export function PoseQuickClasses({ kind, kindLocked, onKindChange, classes, pose
       {classes.length > 0 && camera === null && <p className="text-xs text-muted">{t('pose.quick.needCamera')}</p>}
 
       {classes.map((cls, i) => {
-        const count = poses.filter((p) => p.classId === cls.id).length;
+        const mine = poses.filter((p) => p.classId === cls.id);
+        const count = mine.length;
         const isFull = count >= MAX_POSES_PER_CLASS;
         const cannotRecord = busy || camera === null || isFull;
         return (
           <div key={cls.id} role="group" aria-label={cls.name} data-flow-source="" className="border-t border-rule pt-3">
             <div className="flex items-center justify-between gap-2">
               <InlineClassName name={cls.name} markerIndex={i} onRename={(name) => actions.rename(cls.id, name)} />
-              <span className="shrink-0 font-mono text-xs text-muted">{t('pose.data.poseCount', { n: count })}</span>
+              <div className="flex shrink-0 items-center gap-1">
+                <span className="font-mono text-xs text-muted">{t('pose.data.poseCount', { n: count })}</span>
+                <DeleteClassButton
+                  disabled={busy}
+                  label={t('audio.data.deleteClassAria', { name: cls.name })}
+                  title={t('audio.data.deleteClass')}
+                  onClick={() => {
+                    if (window.confirm(t('pose.data.confirmDeleteClass', { name: cls.name }))) void actions.deleteClass(cls.id);
+                  }}
+                />
+              </div>
             </div>
+            {count > 0 && (
+              <ul aria-label={t('pose.quick.posesLabel', { name: cls.name })} className="mt-2 flex gap-1">
+                {mine.slice(-POSES_SHOWN).map((pose) => (
+                  <DeletableThumb
+                    key={pose.id}
+                    className="size-10"
+                    disabled={busy}
+                    deleteLabel={t('pose.quick.deletePoseAria', { n: mine.indexOf(pose) + 1, name: cls.name })}
+                    deleteTitle={t('pose.data.deletePose')}
+                    onDelete={() => void actions.deletePose(pose.id)}
+                  >
+                    <Skeleton kind={pose.kind} keypoints={unpackKeypoints(pose.keypoints)} width={pose.width} height={pose.height} label={t('pose.data.thumb', { name: cls.name })} color={colorFor(i)} className="h-full w-full bg-surface" />
+                  </DeletableThumb>
+                ))}
+              </ul>
+            )}
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" className="btn btn-ghost px-2.5 py-1 text-sm" disabled={cannotRecord} onClick={() => void actions.record(cls.id, 1)} aria-label={t('pose.quick.recordOne', { name: cls.name })}>
                 {t('pose.quick.recordOneShort')}

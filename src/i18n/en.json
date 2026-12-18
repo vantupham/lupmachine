@@ -1732,6 +1732,7 @@
       "linearSum": "Prediction = {{b}} (intercept) + sum of contributions (coefficient × value). Largest contributions:"
     },
     "quick": {
+      "confirmDeleteClass": "Delete class \"{{name}}\" and all {{count}} of its rows from the table? This cannot be undone.",
       "lead": "Pick a table, press one button to train, then try it. The steps below show what the computer does.",
       "columns": {
         "data": "1. Pick a table",
@@ -1916,6 +1917,10 @@
       "totalHintBinary": "With 2 groups: a positive score leans towards this group, a negative one towards the other."
     },
     "quick": {
+      "sentencesLabel": "Latest sentences of group {{name}}",
+      "deleteSentence": "Delete sentence",
+      "deleteSentenceAria": "Delete sentence \"{{text}}\"",
+      "confirmDeleteGroup": "Delete group \"{{name}}\" and all {{count}} of its sentences? This cannot be undone.",
       "lead": "Type sentences, press one button to train, then try it. The steps below show what the computer does.",
       "columns": {
         "data": "1. Type sentences",
@@ -2036,6 +2041,8 @@
       "knnHint": "Press play to hear the most similar training clips the computer relied on."
     },
     "quick": {
+      "clipsLabel": "Latest clips of group {{name}}",
+      "deleteClipAria": "Delete clip {{n}} of group {{name}}",
       "lead": "Record sounds, press one button to train, then try it. The steps below show what the computer does.",
       "columns": {
         "data": "1. Record sounds",
@@ -2227,6 +2234,8 @@
       "neighbors": "The {{k}} closest training samples belong to: {{labels}}."
     },
     "quick": {
+      "posesLabel": "Latest samples of group {{name}}",
+      "deletePoseAria": "Delete sample {{n}} of group {{name}}",
       "lead": "Record poses, press one button to train, then try it. The steps below show what the computer does.",
       "columns": {
         "data": "1. Record poses",

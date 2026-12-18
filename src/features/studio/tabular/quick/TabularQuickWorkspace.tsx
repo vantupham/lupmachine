@@ -8,7 +8,7 @@ import { getErrorMessage } from '@/ui/error-message';
 import { PacedQuickTrain } from '@/features/studio/quick/PacedQuickTrain';
 import { QuickLayout } from '@/features/studio/quick/QuickLayout';
 import { accuracyScore, r2Score } from '@/features/studio/quick/score-text';
-import { renameValue } from '@/features/studio/quick/table-edit';
+import { removeRowsWithValue, renameValue } from '@/features/studio/quick/table-edit';
 import { csvErrorKey } from '../DataSection';
 import type { TabularSampleId } from '../tabular-samples';
 import type { TabularModel } from '../useTabularModel';
@@ -74,6 +74,11 @@ export function TabularQuickWorkspace(props: TabularQuickWorkspaceProps) {
     return parsed && config ? run(() => props.onEdit(renameValue(parsed, config.target, from, to))) : false;
   };
 
+  const deleteClass = (name: string, rowCount: number) => {
+    if (!parsed || !config || !window.confirm(t('tabular.quick.confirmDeleteClass', { name, count: rowCount }))) return;
+    void run(() => props.onEdit(removeRowsWithValue(parsed, config.target, name)));
+  };
+
   const evaluation = model.evaluation;
   const score =
     evaluation?.task === 'classification'
@@ -106,6 +111,7 @@ export function TabularQuickWorkspace(props: TabularQuickWorkspaceProps) {
         }}
         onConfigChange={props.onConfigChange}
         onRenameClass={renameClass}
+        onDeleteClass={deleteClass}
       />
       <PacedQuickTrain
         stages={[

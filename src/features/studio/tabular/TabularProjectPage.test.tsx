@@ -241,3 +241,27 @@ describe('Studio bảng số: khối "Dạy máy trong 3 bước" (Khám phá)',
     expect(within(quick()).getByTestId('quick-regression')).toHaveTextContent(/^Máy đoán /);
   }, 30_000);
 });
+
+describe('Studio bảng số: xóa lớp ngay ở cột 1 của "Dạy máy trong 3 bước"', () => {
+  beforeEach(() => useModeStore.setState({ mode: 'explore' }));
+  afterEach(() => vi.restoreAllMocks());
+
+  test('thùng rác hỏi lại rồi bỏ mọi dòng của lớp khỏi bảng; bấm Hủy thì giữ nguyên', async () => {
+    const { repos, projectId } = await setup();
+    render(repos, projectId);
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    await userEvent.click(within(region).getByRole('button', { name: /Hoa diên vĩ/ }));
+    const classes = await within(region).findByRole('list', { name: 'Các lớp của cột cần đoán' });
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    await userEvent.click(within(classes).getByRole('button', { name: 'Xóa lớp setosa' }));
+    expect(confirm).toHaveBeenLastCalledWith('Xóa lớp "setosa" và cả 50 dòng của lớp khỏi bảng? Không thể hoàn tác.');
+    expect(within(region).getByText('150 dòng · 5 cột')).toBeInTheDocument();
+
+    await userEvent.click(within(classes).getByRole('button', { name: 'Xóa lớp setosa' }));
+    expect(await within(region).findByText('100 dòng · 5 cột')).toBeInTheDocument();
+    const after = within(region).getByRole('list', { name: 'Các lớp của cột cần đoán' });
+    expect(within(after).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['versicolor50 dòng', 'virginica50 dòng']);
+    expect((await repos.tables.get(projectId))!.csv).not.toContain('setosa');
+  });
+});
