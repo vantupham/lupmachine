@@ -23,6 +23,18 @@ test('Studio văn bản: bộ góp ý căng tin, huấn luyện, giải thích t
   const dirty = page.getByTestId('text-highlight').locator('mark', { hasText: 'bẩn' });
   expect(Number(await dirty.getAttribute('data-value'))).toBeGreaterThan(0);
 
+  // Người quyết định: máy chỉ gợi ý, em ghi đáp án đúng khi máy sai rồi ghi nhật ký vào Sổ tay
+  const decision = page.getByTestId('human-decision');
+  await expect(decision.getByTestId('decision-suggestion')).toContainText('Máy gợi ý: chê');
+  await decision.getByRole('button', { name: 'Săn lỗi' }).click();
+  await decision.getByLabel('Đáp án đúng là').selectOption('khen');
+  await decision.getByLabel('Em đã thử gì?').fill('câu chê đặt vào nhóm khen');
+  await decision.getByRole('button', { name: 'Ghi lần thử' }).click();
+  await expect(decision.getByTestId('decision-summary')).toContainText('Đã lừa được máy 1/3 lần sau 1 lần thử');
+  await decision.getByRole('button', { name: 'Ghi vào Sổ tay' }).click();
+  await expect(decision.getByText(/Đã ghi nhật ký vào Sổ tay/)).toBeVisible();
+  if (process.env.SCREENSHOT_DIR) await decision.screenshot({ path: `${process.env.SCREENSHOT_DIR}/text-human-decision.png` });
+
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Tải notebook (.ipynb)' }).click()]);
   expect(download.suggestedFilename()).toBe('cang-tin-e2e-lup-machine.ipynb');
   if (process.env.NOTEBOOK_DIR) await download.saveAs(`${process.env.NOTEBOOK_DIR}/e2e-text-can-tin.ipynb`);

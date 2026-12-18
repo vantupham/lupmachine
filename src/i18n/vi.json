@@ -2616,7 +2616,9 @@
       "filled": "Kèm ghi chép",
       "version": "Nội dung bản in"
     },
-    "dataAudit": "Phiếu phân tích lỗi dữ liệu"
+    "dataAudit": "Phiếu phân tích lỗi dữ liệu",
+    "humanReview": "Nhật ký duyệt kết quả",
+    "errorHunt": "Nhật ký săn lỗi"
   },
   "trials": {
     "settings": {
@@ -4733,6 +4735,64 @@
         "question": "Nếu máy đoán sai thì ai bị ảnh hưởng? Việc nào con người phải tự quyết định?",
         "placeholder": "Ví dụ: rác bỏ nhầm; bạn trực nhật kiểm tra lại"
       }
+    }
+  },
+  "decision": {
+    "title": "Người quyết định",
+    "lead": "Máy chỉ gợi ý kèm độ tin cậy. Em là người chốt câu trả lời cuối.",
+    "modeLabel": "Cách làm",
+    "threshold": "Ngưỡng tin cậy",
+    "thresholdHint": "Dưới ngưỡng này, máy chưa đủ chắc chắn và em phải tự quyết định.",
+    "noSuggestion": "Máy chưa đoán được mẫu này.",
+    "suggestion": "Máy gợi ý: {{cls}} ({{confidence}})",
+    "sure": "Trên ngưỡng tin cậy. Em vẫn xem lại trước khi chốt.",
+    "unsure": "Dưới ngưỡng tin cậy. Em cần tự quyết định.",
+    "clear": "Xóa nhật ký",
+    "columns": {
+      "sample": "Mẫu",
+      "tried": "Em đã thử",
+      "machine": "Máy gợi ý",
+      "confidence": "Tin cậy",
+      "final": "Em chốt",
+      "truth": "Đáp án đúng"
+    },
+    "review": {
+      "tab": "Duyệt kết quả",
+      "lead": "Thử từng mẫu, xem gợi ý của máy rồi chốt câu trả lời của em.",
+      "legend": "Câu trả lời em chốt",
+      "record": "Ghi quyết định",
+      "overriddenTag": "(em sửa)",
+      "logCaption": "Nhật ký duyệt kết quả",
+      "summary": "{{total}} lần duyệt · {{unsure}} lần máy dưới ngưỡng · {{overridden}} lần em sửa máy · {{confidentWrong}} lần máy chắc mà vẫn sai"
+    },
+    "hunt": {
+      "tab": "Săn lỗi",
+      "lead": "Tìm mẫu làm máy đoán sai. Mục tiêu: lừa được máy {{goal}} lần.",
+      "truth": "Đáp án đúng là",
+      "tried": "Em đã thử gì?",
+      "triedPlaceholder": "Ví dụ: gõ câu mỉa mai, nhập một số rất lớn",
+      "record": "Ghi lần thử",
+      "fooled": "Máy đoán sai. Em đã lừa được máy.",
+      "notFooled": "Máy vẫn đoán đúng. Em thử cách khác.",
+      "fooledTag": "(lừa được)",
+      "logCaption": "Nhật ký săn lỗi",
+      "progress": "Đã lừa được máy {{fooled}}/{{goal}} lần sau {{tries}} lần thử",
+      "goalReached": "Đạt mục tiêu. Em viết lí do máy sai rồi ghi vào Sổ tay.",
+      "confidentNote": "Có {{count}} lần máy sai mà vẫn trên ngưỡng tin cậy: máy chắc chắn chưa hẳn đã đúng.",
+      "reason": "Vì sao máy đoán sai?",
+      "reasonPlaceholder": "Ví dụ: dữ liệu huấn luyện thiếu câu mỉa mai"
+    },
+    "note": {
+      "save": "Ghi vào Sổ tay",
+      "saved": "Đã ghi nhật ký vào Sổ tay. Bản in sổ tay và bài nộp có nhật ký này.",
+      "error": "Không ghi được vào Sổ tay: {{message}}",
+      "reviewTitle": "Duyệt kết quả (ngưỡng tin cậy {{threshold}})",
+      "reviewSummary": "{{total}} lần duyệt · {{unsure}} lần máy dưới ngưỡng · {{overridden}} lần em sửa máy · {{confidentWrong}} lần máy chắc mà vẫn sai",
+      "reviewLine": "{{n}}. Máy gợi ý {{machine}} ({{confidence}}), em chốt {{final}}",
+      "huntTitle": "Săn lỗi: lừa được máy {{fooled}}/{{goal}} lần sau {{tries}} lần thử",
+      "huntLine": "{{n}}. {{tried}}: đáp án đúng {{truth}}, máy đoán {{machine}} ({{confidence}})",
+      "huntLineFooled": "{{n}}. {{tried}}: đáp án đúng {{truth}}, máy đoán {{machine}} ({{confidence}}), máy sai",
+      "huntReason": "Vì sao máy sai: {{reason}}"
     }
   }
 }
