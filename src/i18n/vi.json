@@ -27,6 +27,14 @@
     "title": "Dạy máy tính nhận ra ảnh, âm thanh, cử chỉ và câu chữ.",
     "lead": "Tự dạy máy bằng dữ liệu của em, rồi xem từng bước máy học thế nào.",
     "specimenCaption": "Máy tính thấy ảnh như thế này: mỗi ô là độ sáng của một điểm ảnh, từ 0 đến 255.",
+    "specimenPhotoOf": "Ảnh {{animal}}",
+    "specimenAnimals": {
+      "hippo": "con hà mã",
+      "elephant": "con voi",
+      "rabbit": "con thỏ",
+      "cat": "con mèo",
+      "panda": "con gấu trúc"
+    },
     "specimenStages": {
       "photo": "Ảnh",
       "pixels": "Điểm ảnh",

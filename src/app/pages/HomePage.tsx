@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ProjectTypeCards } from '@/features/studio/quick-start/ProjectTypeCards';
 import { RecentProjects } from '@/features/studio/quick-start/RecentProjects';
-import { PixelSpecimen } from './PixelSpecimen';
+import { PixelSpecimen } from './specimen/PixelSpecimen';
 
 export function HomePage() {
   const { t } = useTranslation();

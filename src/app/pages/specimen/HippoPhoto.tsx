@@ -1,15 +1,10 @@
 /**
  * Ảnh mịn con hà mã ngoi lên khỏi mặt nước (khung 140×140).
- * Lưới điểm ảnh trong pixel-specimen-data.ts được lấy mẫu từ chính hình này, nên hai lớp khớp nhau khi chuyển cảnh.
+ * Lưới điểm ảnh trong specimen-pixels.ts được lấy mẫu từ chính hình này, nên hai lớp khớp nhau khi chuyển cảnh.
  */
-import type { CSSProperties } from 'react';
+import type { PhotoProps } from './photo-props';
 
-interface HippoPhotoProps {
-  readonly className?: string;
-  readonly style?: CSSProperties;
-}
-
-export function HippoPhoto({ className, style }: HippoPhotoProps) {
+export function HippoPhoto({ className, style }: PhotoProps) {
   return (
     <svg viewBox="0 0 140 140" className={className} style={style} preserveAspectRatio="none">
       <defs>
