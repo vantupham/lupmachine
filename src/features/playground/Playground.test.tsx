@@ -30,10 +30,11 @@ describe('trang Thuật toán', () => {
     expect(screen.queryByText('Chính xác')).not.toBeInTheDocument();
   });
 
-  test.each(PLAYGROUND_ALGOS)('trang %s hiện nhãn "Chính xác" và hình 2D', (algo) => {
+  test.each(PLAYGROUND_ALGOS)('trang %s hiện nhãn "Chính xác" (và hình 2D nếu là thuật toán trên mặt phẳng)', (algo) => {
     renderRoute(algoPath(algo));
     expect(screen.getByText('Chính xác')).toBeInTheDocument();
-    expect(screen.getAllByRole('img').length).toBeGreaterThan(0);
+    // chatbot truy xuất làm việc với câu chữ, không có hình 2D
+    if (algo !== 'retrieval-chatbot') expect(screen.getAllByRole('img').length).toBeGreaterThan(0);
   });
 });
 

@@ -1361,7 +1361,7 @@
   },
   "playground": {
     "title": "Algorithms",
-    "lead": "Six basic machine-learning algorithms on 2D data, run step by step.",
+    "lead": "Seven basic machine-learning algorithms, run step by step.",
     "back": "Algorithms",
     "exact": "Exact",
     "algos": {
@@ -1558,6 +1558,42 @@
           ],
           "next": "In image Models, LUP Machine uses a very large pre-trained neural network (MobileNet) to turn images into vectors, then trains one more final layer on your data. The Gradient descent page shows the weight-fixing step on its own."
         }
+      },
+      "retrieval-chatbot": {
+        "name": "Retrieval chatbot",
+        "summary": "Finds the closest question in a Q&A set with TF-IDF and cosine similarity. If nothing is close enough it says it does not know.",
+        "concept": "retrieval · cosine similarity",
+        "intro": "The chatbot finds the most similar question in its Q&A set. If none is similar enough, it says it does not know.",
+        "exactHint": "The similarity score is the real cosine between two TF-IDF vectors, computed on the page.",
+        "explainer": {
+          "title": "What is a retrieval chatbot?",
+          "whatIs": "A retrieval chatbot answers by searching a ready-made set of questions and answers. It does not write new sentences: it compares your sentence with each question in the set, picks the most similar one and gives back the prepared answer. Many large chatbots also do this \"look up documents first\" step before writing an answer, so they stay close to real sources.",
+          "how": [
+            "Turn each question in the set into a TF-IDF vector: rare words weigh more than common ones.",
+            "Drop question words such as \"có, không, gì, nào\" (if turned on), then turn your sentence into a vector with the same vocabulary. Words the machine has never seen are ignored.",
+            "Compute the cosine similarity between your sentence and each question: 1 means identical, 0 means no shared words.",
+            "If the closest question passes the threshold, give its answer. Otherwise say it does not know."
+          ],
+          "analogy": "Like a student on library duty with a stack of Q&A cards. When someone asks, they look for the card with the most similar question and read its answer. If no card matches, they say \"I don't know yet, let me ask a teacher\".",
+          "tryIt": [
+            "Ask \"Thư viện mở cửa lúc nào?\" then ask it another way: \"mấy giờ được vào thư viện\". See which shared words bring the two sentences close.",
+            "Ask something not in the set, for example \"Hôm nay trời có mưa không?\": the chatbot says it does not know instead of making something up.",
+            "Untick **Ignore question words** and ask that again: the chatbot wrongly answers with the phone rule, only because both sentences contain \"có… không\".",
+            "Drag **Similarity threshold** low: the chatbot answers even unrelated questions. Drag it high: it often says it does not know.",
+            "Use **Add Q&A pair** to teach one more question, then ask again: the chatbot knows it at once, no training needed."
+          ],
+          "strengths": [
+            "Only answers what is in the set, so it is easy to control and fix.",
+            "You can see why it chose an answer: shared words and the similarity score.",
+            "Runs on your device, no internet needed."
+          ],
+          "weaknesses": [
+            "It only compares words and does not understand meaning: synonyms with no shared words look far apart.",
+            "Whether an answer is right depends on who wrote the Q&A set.",
+            "It knows nothing outside the Q&A set."
+          ],
+          "next": "Compared with the Text studio: the same TF-IDF vectors, but here the machine does not learn boundaries between groups, it just finds the nearest sentence, like k-NN with k = 1."
+        }
       }
     },
     "datasets": {
@@ -1686,6 +1722,35 @@
       "weaknesses": "Weaknesses",
       "next": "Read next",
       "label": "About {{name}}"
+    },
+    "retrieval": {
+      "chatTitle": "Ask the school-rules chatbot",
+      "empty": "No questions yet. Type one below.",
+      "you": "You:",
+      "bot": "Chatbot:",
+      "ask": "Question for the chatbot",
+      "askPlaceholder": "E.g. when does the library open?",
+      "send": "Ask",
+      "unknown": "I don't have an answer for that yet. Please ask a teacher.",
+      "minScore": "Similarity threshold",
+      "minScoreHint": "The closest question must reach at least this score before the chatbot answers.",
+      "howTitle": "How the machine searched for \"{{query}}\"",
+      "answered": "The closest question scored {{score}}, at or above the threshold {{min}}, so the chatbot gives its answer.",
+      "notAnswered": "The closest question only scored {{score}}, below the threshold {{min}}, so the chatbot says it does not know.",
+      "nearest": "Closest questions",
+      "shared": "Shared words behind the score:",
+      "noShared": "No words in common with any question in the set.",
+      "unknownWords": "Words not in the Q&A set: {{words}}",
+      "pairsTitle": "Q&A set ({{count}} pairs)",
+      "pairsNote": "A sample set of school rules. Edit it for your own school.",
+      "resetPairs": "Sample set",
+      "removePair": "Remove pair \"{{question}}\"",
+      "newQuestion": "New question",
+      "newAnswer": "Answer",
+      "addPair": "Add Q&A pair",
+      "full": "Reached {{max}} pairs.",
+      "stopWords": "Ignore question words",
+      "stopWordsHint": "Words such as {{words}} appear in many questions and easily mislead the machine."
     }
   },
   "tabular": {
@@ -4049,7 +4114,7 @@
     },
     "playground": {
       "title": "Visual machine learning algorithms: k-NN, decision trees, k-means",
-      "summary": "Six basic machine learning algorithms running step by step on 2D data: k-NN, decision tree, linear regression, gradient descent, k-means and a neural network."
+      "summary": "Seven basic machine learning algorithms running step by step: k-NN, decision tree, linear regression, gradient descent, k-means, a neural network and a retrieval chatbot."
     },
     "algo": {
       "title": "{{name}}: a step-by-step visual explanation",
