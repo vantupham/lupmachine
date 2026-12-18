@@ -109,4 +109,51 @@ describe('WebcamCapture', () => {
     await user.click(screen.getByRole('button', { name: 'Xong' }));
     expect(onDone).toHaveBeenCalledWith([IMAGE]);
   });
+
+  test('mở hộp là nạp sẵn bộ làm mờ: trong lúc đó khóa nút chụp và báo đang chuẩn bị; xong thì mở nút', async () => {
+    let finish: () => void = () => undefined;
+    const prepare = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    render(<WebcamCapture title="Lớp 1" remaining={10} captureFrame={vi.fn()} prepare={prepare} onDone={vi.fn()} />);
+    const snap = await screen.findByRole('button', { name: 'Chụp 1 ảnh' });
+    const hold = screen.getByRole('button', { name: /Giữ để chụp liên tục/ });
+
+    expect(await screen.findByTestId('webcam-warming')).toHaveTextContent(/Đang chuẩn bị bộ làm mờ khuôn mặt/);
+    expect(snap).toBeDisabled();
+    expect(hold).toBeDisabled();
+    expect(prepare).toHaveBeenCalledTimes(1);
+
+    await act(async () => finish());
+    await waitFor(() => expect(snap).toBeEnabled());
+    expect(hold).toBeEnabled();
+    expect(screen.queryByTestId('webcam-warming')).toBeNull();
+  });
+
+  test('nạp sẵn bị lỗi thì vẫn cho chụp (lần chụp sẽ tự thử lại và báo lỗi nếu vẫn hỏng)', async () => {
+    const prepare = vi.fn().mockRejectedValue(new Error('mạng'));
+    render(<WebcamCapture title="Lớp 1" remaining={10} captureFrame={vi.fn()} prepare={prepare} onDone={vi.fn()} />);
+    const snap = await screen.findByRole('button', { name: 'Chụp 1 ảnh' });
+    await waitFor(() => expect(snap).toBeEnabled());
+    expect(screen.queryByTestId('webcam-warming')).toBeNull();
+  });
+
+  test('bấm chụp là có phản hồi ngay: chớp sáng và ô ảnh đang xử lý, xong thì thay bằng ảnh thật', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:shot');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    let release: (image: StoredImage) => void = () => undefined;
+    const captureFrame = vi.fn(() => new Promise<StoredImage>((resolve) => (release = resolve)));
+    render(<WebcamCapture title="Lớp 1" remaining={10} captureFrame={captureFrame} onDone={vi.fn()} />);
+    const snap = await screen.findByRole('button', { name: 'Chụp 1 ảnh' });
+    await waitFor(() => expect(snap).toBeEnabled());
+
+    await user.click(snap);
+    expect(screen.getByTestId('webcam-flash')).toHaveAttribute('data-on', 'true');
+    expect(screen.getByTestId('webcam-pending')).toBeInTheDocument();
+
+    await act(async () => release(IMAGE));
+    expect(await screen.findByText('Đã chụp 1 ảnh')).toBeInTheDocument();
+    expect(screen.queryByTestId('webcam-pending')).toBeNull();
+    expect(screen.getByRole('list', { name: 'Ảnh vừa chụp' }).querySelectorAll('img')).toHaveLength(1);
+    await waitFor(() => expect(screen.getByTestId('webcam-flash')).toHaveAttribute('data-on', 'false'));
+  });
 });

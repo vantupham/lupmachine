@@ -12,17 +12,61 @@ import { useDelayedFlag } from '@/ui/use-delayed-flag';
 const BURST_INTERVAL_MS = 150;
 /** Khung hình xử lý lâu hơn chừng này (thường là lần đầu: tải bộ làm mờ khuôn mặt) thì báo "đang chuẩn bị". */
 const SLOW_FRAME_MS = 300;
+/** Thời gian chớp sáng khi bấm chụp: phản hồi tức thì, kể cả khi ảnh còn đang được xử lý. */
+const FLASH_MS = 160;
+
+type PrepareState = 'preparing' | 'ready' | 'failed';
+
+/**
+ * Nạp sẵn những gì khung hình đầu cần (bộ làm mờ khuôn mặt) ngay khi mở hộp thoại.
+ * Lỗi thì vẫn cho chụp: lần chụp sẽ thử nạp lại và báo lỗi rõ ràng nếu vẫn hỏng.
+ */
+function usePrepare(prepare: (() => Promise<void>) | undefined): PrepareState {
+  const [state, setState] = useState<PrepareState>(prepare ? 'preparing' : 'ready');
+  useEffect(() => {
+    if (!prepare) return undefined;
+    let isActive = true;
+    prepare().then(
+      () => isActive && setState('ready'),
+      () => isActive && setState('failed'),
+    );
+    return () => {
+      isActive = false;
+    };
+  }, [prepare]);
+  return state;
+}
+
+/** Chớp sáng trên khung webcam mỗi lần bấm chụp. */
+function useFlash(): readonly [boolean, () => void] {
+  const [isOn, setIsOn] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const flash = useCallback(() => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setIsOn(true);
+    timerRef.current = window.setTimeout(() => setIsOn(false), FLASH_MS);
+  }, []);
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
+  return [isOn, flash];
+}
 
 interface WebcamCaptureProps {
   readonly title: string;
   readonly remaining: number;
   readonly captureFrame: (video: HTMLVideoElement) => Promise<StoredImage>;
+  /** Việc chuẩn bị chạy ngay khi mở (ví dụ nạp bộ làm mờ khuôn mặt); trong lúc đó khóa nút chụp và báo cho người dùng. */
+  readonly prepare?: (() => Promise<void>) | undefined;
   readonly onDone: (images: StoredImage[]) => void;
 }
 
-export function WebcamCapture({ title, remaining, captureFrame, onDone }: WebcamCaptureProps) {
+export function WebcamCapture({ title, remaining, captureFrame, prepare, onDone }: WebcamCaptureProps) {
   const { t } = useTranslation();
   const { videoRef, state } = useCamera();
+  const prepareState = usePrepare(prepare);
+  const isPreparing = prepareState === 'preparing';
+  const [isFlashing, flash] = useFlash();
   const capturedRef = useRef<StoredImage[]>([]);
   const timerRef = useRef<number | null>(null);
   /** Ảnh đã chụp trong lần mở hộp này, để xem lại ngay khi đang chụp. */
@@ -38,6 +82,7 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
     if (!video || busyRef.current || capturedRef.current.length >= remaining) return;
     busyRef.current = true;
     setIsBusy(true);
+    flash();
     try {
       const image = await captureFrame(video);
       capturedRef.current = [...capturedRef.current, image];
@@ -49,7 +94,7 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
       busyRef.current = false;
       setIsBusy(false);
     }
-  }, [captureFrame, remaining, t, videoRef]);
+  }, [captureFrame, flash, remaining, t, videoRef]);
 
   const stopBurst = useCallback(() => {
     if (timerRef.current !== null) window.clearInterval(timerRef.current);
@@ -71,6 +116,7 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
 
   const isFull = count >= remaining;
   const isSlow = useDelayedFlag(isBusy, SLOW_FRAME_MS);
+  const canCapture = state === 'ready' && !isFull && !isPreparing;
 
   return (
     <Dialog title={title} closeLabel={t('project.webcam.done')} onClose={finish}>
@@ -78,6 +124,21 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
         <div className="relative aspect-square w-full max-w-sm overflow-hidden rounded border border-rule bg-black">
           {/* Lật ngang như gương; phần ngoài ô vuông giữa sẽ bị cắt khi lưu. */}
           <video ref={videoRef} muted playsInline className="h-full w-full -scale-x-100 object-cover" />
+          <div
+            aria-hidden="true"
+            data-testid="webcam-flash"
+            data-on={isFlashing}
+            className={`pointer-events-none absolute inset-0 bg-white transition-opacity duration-150 ${isFlashing ? 'opacity-70' : 'opacity-0'}`}
+          />
+          {state === 'ready' && isPreparing && (
+            <p
+              role="status"
+              data-testid="webcam-warming"
+              className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/70 p-2 text-center text-sm text-white"
+            >
+              <LoaderCircle className="animate-spin" /> {t('project.webcam.warming')}
+            </p>
+          )}
           {state !== 'ready' && (
             <p role={state === 'starting' ? 'status' : 'alert'} className="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-white">
               {t(`project.webcam.${state}`)}
@@ -99,7 +160,7 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
             <button
               type="button"
               className="btn btn-primary select-none"
-              disabled={state !== 'ready' || isFull}
+              disabled={!canCapture}
               onPointerDown={startBurst}
               onPointerUp={stopBurst}
               onPointerLeave={stopBurst}
@@ -109,12 +170,13 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
               <span aria-hidden="true" className="inline-block size-2.5 rounded-full bg-danger" /> {t('project.webcam.hold')}
             </button>
             {/* Khóa trong lúc đang xử lý khung trước (làm mờ, mã hóa) để cú bấm không bị bỏ qua âm thầm. */}
-            <button type="button" className="btn btn-ghost" disabled={state !== 'ready' || isFull || isBusy} onClick={() => void snap()}>
+            <button type="button" className="btn btn-ghost" disabled={!canCapture || isBusy} onClick={() => void snap()}>
               {t('project.webcam.snap')}
             </button>
           </div>
-          {shots.length > 0 && (
+          {(shots.length > 0 || isBusy) && (
             <ul aria-label={t('project.webcam.shotsLabel')} className="grid max-h-48 grid-cols-6 gap-1 overflow-y-auto sm:grid-cols-8" data-testid="webcam-shots">
+              {isBusy && <PendingThumb />}
               {[...shots].reverse().map((image, i) => (
                 <ShotThumb key={shots.length - i} image={image} />
               ))}
@@ -124,6 +186,15 @@ export function WebcamCapture({ title, remaining, captureFrame, onDone }: Webcam
         </div>
       </div>
     </Dialog>
+  );
+}
+
+/** Chỗ của ảnh đang được xử lý (làm mờ, mã hóa): hiện ngay khi bấm để người dùng biết máy đã nhận. */
+function PendingThumb() {
+  return (
+    <li data-testid="webcam-pending" className="flex aspect-square items-center justify-center rounded-sm bg-rule/50 text-muted">
+      <LoaderCircle className="animate-spin" />
+    </li>
   );
 }
 

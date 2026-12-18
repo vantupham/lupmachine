@@ -523,7 +523,8 @@
       "blurError": "Could not blur faces, so this image was not saved. Check your connection and try again, or turn blurring off.",
       "snapError": "Could not capture the frame. Try again.",
       "shotsLabel": "Images just captured",
-      "preparing": "Getting ready to capture (the first time can take a few seconds)…"
+      "preparing": "Getting ready to capture (the first time can take a few seconds)…",
+      "warming": "Getting the face blur ready. This only happens the first time and takes a few seconds…"
     },
     "quality": {
       "title": "Check the data",

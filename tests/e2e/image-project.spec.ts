@@ -89,10 +89,13 @@ test('webcam: chụp ảnh và lưu vào lớp', async ({ page }) => {
 
   const dialog = page.getByRole('dialog');
   const snap = dialog.getByRole('button', { name: 'Chụp 1 ảnh' });
-  await expect(snap).toBeEnabled({ timeout: 10_000 });
+  // Mở hộp là nạp sẵn bộ làm mờ khuôn mặt: báo đang chuẩn bị và khóa nút, xong thì lần chụp đầu không phải chờ.
+  await expect(dialog.getByText(/Đang chuẩn bị bộ làm mờ khuôn mặt/)).toBeVisible();
+  await expect(snap).toBeDisabled();
+  await expect(snap).toBeEnabled({ timeout: 60_000 });
+  await expect(dialog.getByText(/Đang chuẩn bị bộ làm mờ khuôn mặt/)).toBeHidden();
   await snap.click();
-  // nút khóa trong lúc xử lý khung đầu (lần đầu phải tải mô hình làm mờ khuôn mặt)
-  await expect(dialog.getByText('Đã chụp 1 ảnh')).toBeVisible({ timeout: 30_000 });
+  await expect(dialog.getByText('Đã chụp 1 ảnh')).toBeVisible({ timeout: 10_000 });
   await expect(snap).toBeEnabled();
   await snap.click();
   await expect(dialog.getByText('Đã chụp 2 ảnh')).toBeVisible();
