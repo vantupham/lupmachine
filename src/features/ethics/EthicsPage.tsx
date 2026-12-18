@@ -2,8 +2,9 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { DATA_FLOW, SCENARIOS, SCENARIOS_LEAD, SCENARIOS_TITLE, type DataFlowItem } from '@/content/ethics/ethics';
 import { BiasLab } from './BiasLab';
+import { VerifyRoom } from './VerifyRoom';
 
-/** Phòng đạo đức AI (/dao-duc): thí nghiệm thiên lệch, dữ liệu đi đâu, tình huống thảo luận. */
+/** Phòng đạo đức AI (/dao-duc): thí nghiệm thiên lệch, phòng kiểm chứng, dữ liệu đi đâu, tình huống thảo luận. */
 export function EthicsPage() {
   const { t } = useTranslation();
   return (
@@ -13,6 +14,7 @@ export function EthicsPage() {
         <p className="mt-2 max-w-3xl text-muted">{t('ethics.lead')}</p>
       </header>
       <BiasLab />
+      <VerifyRoom />
       <DataFlow />
       <Scenarios />
     </div>

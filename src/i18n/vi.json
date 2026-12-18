@@ -521,7 +521,27 @@
       "leaves": "Rời máy em khi nào?"
     },
     "lockedStart": "Bấm \"Huấn luyện\" để bắt đầu.",
-    "lockedPredict": "Dự đoán và xem độ chính xác theo vùng trước khi sang bước 2."
+    "lockedPredict": "Dự đoán và xem độ chính xác theo vùng trước khi sang bước 2.",
+    "verify": {
+      "cases": "Chọn câu trả lời để kiểm chứng",
+      "done": "đã kiểm",
+      "asked": "Em hỏi:",
+      "answer": "Câu trả lời của chatbot",
+      "claimLegend": "Câu {{n}} là",
+      "kinds": {
+        "ok": "Đúng",
+        "wrong": "Sai sự thật",
+        "fake-source": "Nguồn bịa"
+      },
+      "check": "Kiểm tra",
+      "markAll": "Đánh dấu đủ mọi câu để kiểm tra.",
+      "right": "Em đánh dấu đúng.",
+      "wrongMark": "Chưa đúng, câu này là: {{kind}}.",
+      "missingWrong": "Chưa đúng.",
+      "score": "Em đúng {{correct}}/{{total}} ý.",
+      "caught": "Bắt được {{caught}}/{{planted}} lỗi cài sẵn.",
+      "retry": "Làm lại"
+    }
   },
   "about": {
     "title": "Giới thiệu & Quyền riêng tư",

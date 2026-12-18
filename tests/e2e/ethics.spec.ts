@@ -32,3 +32,17 @@ test('Phòng đạo đức AI: dữ liệu lệch làm AI kém với Miền núi
   await expect(page.getByRole('heading', { name: 'Dữ liệu của em đi đâu?' })).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(4);
 });
+
+test('Phòng kiểm chứng: đánh dấu từng câu của chatbot, kiểm tra, thấy lỗi cài sẵn và cách tra lại', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
+  await page.goto('./dao-duc');
+  const room = page.getByTestId('verify-room');
+  await room.getByRole('button', { name: 'Sơ cứu bỏng nhẹ' }).click();
+  const marks = ['Đúng', 'Đúng', 'Sai sự thật', 'Đúng', 'Đúng'];
+  for (const [i, mark] of marks.entries()) await room.getByTestId(`claim-${i + 1}`).getByRole('radio', { name: mark, exact: true }).check();
+  await room.getByTestId('verify-missing').getByRole('radio').first().check();
+  await room.getByRole('button', { name: 'Kiểm tra' }).click();
+  await expect(room.getByTestId('verify-score')).toHaveText('Em đúng 5/6 ý.');
+  await expect(room.getByTestId('claim-5')).toContainText('Chưa đúng, câu này là: Nguồn bịa.');
+  if (process.env.SCREENSHOT_DIR) await room.screenshot({ path: `${process.env.SCREENSHOT_DIR}/verify-room.png` });
+});
