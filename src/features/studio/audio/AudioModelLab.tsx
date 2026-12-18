@@ -26,6 +26,7 @@ import type { VectorModel } from '@/features/studio/quick/useVectorModel';
 import { TrialBefore } from '@/features/trials/TrialBefore';
 import { TrialAfter } from '@/features/trials/TrialAfter';
 import { StudioFindings } from '@/features/trials/StudioFindings';
+import { HumanDecisionPanel } from '@/features/decision/HumanDecisionPanel';
 import { vectorFindingSamples } from '@/features/trials/finding-samples';
 
 interface AudioModelLabProps {
@@ -140,6 +141,7 @@ function TryClip({ trained, data, trainSamples }: { readonly trained: TrainedVec
           </section>
         )}
       </div>
+      {signal && <HumanDecisionPanel classNames={data.classNames} proba={prediction?.proba ?? null} />}
       <VectorKnnCode trained={trained} data={data} encoded={encoded} emptyHint={t('audio.code.empty')} />
     </div>
   );

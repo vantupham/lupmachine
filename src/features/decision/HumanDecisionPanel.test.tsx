@@ -47,6 +47,13 @@ describe('Người quyết định', () => {
     expect(screen.queryByRole('button', { name: 'Ghi quyết định' })).not.toBeInTheDocument();
   });
 
+  test('camera đang chạy: hiện lời nhắc dừng hình thay cho gợi ý', async () => {
+    await i18n.changeLanguage('vi');
+    render(<HumanDecisionPanel classNames={CLASSES} proba={null} waitingHint="Em dừng hình trước" />);
+    expect(screen.getByText('Em dừng hình trước')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ghi quyết định' })).not.toBeInTheDocument();
+  });
+
   test('duyệt: em sửa gợi ý của máy, nhật ký ghi lại và tóm tắt đếm đúng', async () => {
     const user = userEvent.setup();
     const { r, project } = await setup([0.9, 0.1]);

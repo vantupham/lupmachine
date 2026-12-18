@@ -53,6 +53,7 @@ test('Studio âm thanh: âm thanh mẫu, thu bằng micro (giả), tải tệp W
   // thử một tệp mới: tiếng huýt 1800 Hz phải được nhận ra là còi
   await page.getByRole('region', { name: /Sử dụng/ }).locator('input[type=file]').setInputFiles({ name: 'thu.wav', mimeType: 'audio/wav', buffer: wav(1800, 0.6) });
   await expect(page.getByTestId('audio-prediction')).toHaveText(/Còi/, { timeout: 15_000 });
+  await expect(page.getByTestId('human-decision').getByTestId('decision-suggestion')).toContainText('Máy gợi ý: Còi');
   await expect(page.getByTestId('audio-contribution').locator('rect')).toHaveCount(160);
 
   // thử bằng micro giả: thu xong thì dạng sóng mới thay cho tiếng huýt (âm thanh giả là tiếng bíp nên không kiểm tra nhóm)

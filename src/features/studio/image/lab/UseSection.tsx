@@ -25,6 +25,7 @@ import { HELPERS_PROGRAM } from '@/core/trace/helpers-program';
 import { PREDICT_PROGRAM, tracePredict } from '@/core/trace/evaluate-trace';
 import { StepIntro } from '@/features/studio/StepIntro';
 import { TermText } from '@/ui/term/TermText';
+import { HumanDecisionPanel } from '@/features/decision/HumanDecisionPanel';
 
 type Source = 'none' | 'webcam' | 'upload';
 
@@ -205,6 +206,13 @@ function ProbeLab({ classes, samples, features, params, epoch }: ProbeLabProps) 
           <ProbeNeighbors classes={classes} samples={samples} features={features} vector={probe.vector} />
           <PredictionExplainer sample={probe.subject} vector={probe.vector} classes={classes} params={params} showProbabilities={false} />
         </div>
+      )}
+      {source !== 'none' && (
+        <HumanDecisionPanel
+          classNames={classes.map((c) => c.name)}
+          proba={isStill && prediction ? Array.from(prediction.probabilities) : null}
+          waitingHint={source === 'webcam' && !isPaused ? t('decision.waiting.freeze') : undefined}
+        />
       )}
       <CodeTracePanel
         program={PREDICT_PROGRAM}

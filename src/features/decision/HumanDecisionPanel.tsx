@@ -26,6 +26,8 @@ interface HumanDecisionPanelProps {
   readonly proba: readonly number[] | null;
   /** Mô tả ngắn mẫu đang thử (câu đã gõ, giá trị các cột) để ghi vào nhật ký. */
   readonly sample?: string | undefined;
+  /** Lời nhắc khi chưa có gợi ý để ghi, ví dụ camera đang chạy thì dừng hình trước. */
+  readonly waitingHint?: string | undefined;
 }
 
 const MODES: readonly DecisionMode[] = ['review', 'hunt'];
@@ -37,7 +39,7 @@ const THRESHOLD_STEP = 0.05;
  * "Người quyết định" ở bước Sử dụng: máy chỉ gợi ý kèm độ tin cậy, em chốt câu trả lời cuối (Duyệt kết quả),
  * hoặc em đi tìm mẫu làm máy đoán sai (Săn lỗi). Mỗi phần ghi được bản tóm tắt vào sổ tay.
  */
-export function HumanDecisionPanel({ classNames, proba, sample }: HumanDecisionPanelProps) {
+export function HumanDecisionPanel({ classNames, proba, sample, waitingHint }: HumanDecisionPanelProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const [mode, setMode] = useState<DecisionMode>('review');
@@ -107,7 +109,7 @@ export function HumanDecisionPanel({ classNames, proba, sample }: HumanDecisionP
           format={formatPercent}
           hint={t('decision.thresholdHint')}
         />
-        <Suggestion classNames={classNames} suggestion={suggestion} threshold={threshold} />
+        <Suggestion classNames={classNames} suggestion={suggestion} threshold={threshold} waitingHint={waitingHint} />
       </div>
 
       {suggestion &&
@@ -145,11 +147,12 @@ interface SuggestionProps {
   readonly classNames: readonly string[];
   readonly suggestion: ReturnType<typeof suggestionOf>;
   readonly threshold: number;
+  readonly waitingHint?: string | undefined;
 }
 
-function Suggestion({ classNames, suggestion, threshold }: SuggestionProps) {
+function Suggestion({ classNames, suggestion, threshold, waitingHint }: SuggestionProps) {
   const { t } = useTranslation();
-  if (!suggestion) return <p className="text-sm text-muted">{t('decision.noSuggestion')}</p>;
+  if (!suggestion) return <p className="text-sm text-muted">{waitingHint ?? t('decision.noSuggestion')}</p>;
   const isSure = suggestion.confidence >= threshold;
   return (
     <div className="space-y-1" data-testid="decision-suggestion">
