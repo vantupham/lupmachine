@@ -146,3 +146,26 @@ describe('Studio tư thế: khối "Dạy máy trong 3 bước" (Khám phá)', (
     expect((await repos.dataset.listClasses(projectId))[0]!.name).toBe('Giơ tay chào');
   }, SLOW_TEST_MS);
 });
+
+describe('Studio tư thế: xóa ngay ở cột 1 của "Dạy máy trong 3 bước"', () => {
+  beforeEach(() => useModeStore.setState({ mode: 'explore' }));
+  afterEach(() => vi.restoreAllMocks());
+
+  test('X trên mẫu mới nhất xóa mẫu đó; thùng rác hỏi lại rồi xóa cả nhóm', async () => {
+    const { repos, projectId } = await setup();
+    render(repos, projectId);
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    await userEvent.click(within(region).getByRole('button', { name: /Dùng tư thế mẫu/ }));
+    const raise = await within(region).findByRole('group', { name: 'Giơ hai tay' });
+    expect(within(within(raise).getByRole('list', { name: 'Các mẫu mới nhất của nhóm Giơ hai tay' })).getAllByRole('listitem')).toHaveLength(4);
+
+    await userEvent.click(within(raise).getByRole('button', { name: 'Xóa mẫu 15 của nhóm Giơ hai tay' }));
+    expect(await within(raise).findByText('14 mẫu')).toBeInTheDocument();
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await userEvent.click(within(region).getByRole('button', { name: 'Xóa nhóm Dang tay' }));
+    expect(confirm).toHaveBeenCalledWith('Xóa nhóm "Dang tay" và mọi mẫu tư thế của nhóm?');
+    await waitFor(() => expect(within(region).queryByRole('group', { name: 'Dang tay' })).toBeNull());
+    expect((await repos.dataset.listClasses(projectId)).map((c) => c.name)).toEqual(['Giơ hai tay', 'Chống nạnh', 'Đứng nghiêm']);
+  }, SLOW_TEST_MS);
+});

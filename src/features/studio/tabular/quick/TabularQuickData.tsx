@@ -4,6 +4,7 @@ import type { ColumnSummary } from '@/core/tabular/columns';
 import type { PreparedData } from '@/core/tabular/prepare';
 import type { TabularConfig } from '@/storage/schemas/tabular';
 import { InlineClassName } from '@/features/studio/quick/InlineClassName';
+import { DeleteClassButton } from '@/features/studio/quick/QuickDeleteButtons';
 import { Upload } from '@/ui/icons';
 import { configForTarget } from '../tabular-config';
 import { TABULAR_SAMPLES, type TabularSampleId } from '../tabular-samples';
@@ -23,6 +24,8 @@ interface TabularQuickDataProps {
   readonly onUpload: (file: File) => void;
   readonly onConfigChange: (config: TabularConfig) => void;
   readonly onRenameClass: (from: string, to: string) => Promise<boolean>;
+  /** Xóa lớp: bỏ mọi dòng của lớp khỏi bảng (người gọi hỏi lại trước). */
+  readonly onDeleteClass: (name: string, rowCount: number) => void;
 }
 
 /** Cột 1: chọn bảng (mẫu hoặc tệp CSV), chọn cột máy cần đoán, xem và đổi tên các lớp. */
@@ -75,7 +78,7 @@ function TableChooser({ fileName, busy, onChoose, onLoadSample, onUpload }: Tabu
   );
 }
 
-function TableSummary({ fileName, rowCount, columns, config, data, onConfigChange, onRenameClass }: TabularQuickDataProps & { readonly config: TabularConfig }) {
+function TableSummary({ fileName, rowCount, columns, config, data, busy, onConfigChange, onRenameClass, onDeleteClass }: TabularQuickDataProps & { readonly config: TabularConfig }) {
   const { t } = useTranslation();
   const targetId = useId();
   const counts = classCounts(data);
@@ -111,7 +114,15 @@ function TableSummary({ fileName, rowCount, columns, config, data, onConfigChang
           {data.classNames.map((name, i) => (
             <li key={name} className="flex items-center justify-between gap-2 border-t border-rule pt-2">
               <InlineClassName name={name} markerIndex={i} onRename={(next) => onRenameClass(name, next)} />
-              <span className="shrink-0 font-mono text-xs text-muted">{t('tabular.data.rowCount', { n: counts[i] ?? 0 })}</span>
+              <div className="flex shrink-0 items-center gap-1">
+                <span className="font-mono text-xs text-muted">{t('tabular.data.rowCount', { n: counts[i] ?? 0 })}</span>
+                <DeleteClassButton
+                  disabled={busy}
+                  label={t('project.class.deleteAria', { name })}
+                  title={t('project.class.delete')}
+                  onClick={() => onDeleteClass(name, counts[i] ?? 0)}
+                />
+              </div>
             </li>
           ))}
         </ul>

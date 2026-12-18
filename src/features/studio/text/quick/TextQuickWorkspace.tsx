@@ -8,7 +8,7 @@ import { nextClassName } from '@/features/studio/next-class-name';
 import { PacedQuickTrain } from '@/features/studio/quick/PacedQuickTrain';
 import { QuickLayout } from '@/features/studio/quick/QuickLayout';
 import { accuracyScore } from '@/features/studio/quick/score-text';
-import { addSentence, renameLabel, textGroups } from '../text-edit';
+import { addSentence, groupSentences, removeGroup, removeSentence, renameLabel, textGroups, type TextGroup } from '../text-edit';
 import type { TextSampleId } from '../text-samples';
 import type { TextModel } from '../useTextModel';
 import { TextQuickClasses } from './TextQuickClasses';
@@ -69,6 +69,13 @@ export function TextQuickWorkspace({ parsed, config, examples, data, prepareErro
     return parsed && config ? run(() => onSaveCsv(renameLabel(parsed, config, from, to))) : false;
   };
 
+  /** Xóa nhóm: nhóm chưa có câu thì bỏ ngay; có câu thì hỏi lại rồi bỏ mọi câu của nhóm. */
+  const deleteGroup = (group: TextGroup) => {
+    if (group.count > 0 && !window.confirm(t('text.quick.confirmDeleteGroup', { name: group.name, count: group.count }))) return;
+    setPending((list) => list.filter((name) => name !== group.name));
+    if (group.count > 0 && parsed && config) void run(() => onSaveCsv(removeGroup(parsed, config, group.name)));
+  };
+
   const tokenizeDetail = data ? t('text.quick.tokenizeDetail', { words: data.vocab.terms.length }) : null;
   const score = model.evaluation ? accuracyScore(t, model.evaluation.testAccuracy, model.evaluation.trainAccuracy) : null;
   const notReady = prepareError ? t(`text.prepareErrors.${prepareError.code}`, prepareError) : parsed ? null : t('text.quick.needSentences');
@@ -82,6 +89,11 @@ export function TextQuickWorkspace({ parsed, config, examples, data, prepareErro
         error={error}
         onAddSentence={(group, text) => run(() => onSaveCsv(addSentence(parsed, config, group, text)))}
         onRename={rename}
+        sentencesOf={(name) => (parsed && config ? groupSentences(parsed, config, name) : [])}
+        onDeleteGroup={deleteGroup}
+        onDeleteSentence={(rowIndex) => {
+          if (parsed) void run(() => onSaveCsv(removeSentence(parsed, rowIndex)));
+        }}
         onAddGroup={() => setPending((list) => [...list, nextClassName(allNames, defaultName)])}
         onLoadSample={(id) =>
           void run(async () => {

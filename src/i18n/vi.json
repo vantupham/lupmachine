@@ -1732,6 +1732,7 @@
       "linearSum": "Dự đoán = {{b}} (độ lệch) + tổng các đóng góp (hệ số × giá trị). Đóng góp lớn nhất:"
     },
     "quick": {
+      "confirmDeleteClass": "Xóa lớp \"{{name}}\" và cả {{count}} dòng của lớp khỏi bảng? Không thể hoàn tác.",
       "lead": "Chọn bảng, bấm một nút để máy học, rồi thử ngay. Các bước bên dưới cho thấy máy làm gì.",
       "columns": {
         "data": "1. Chọn bảng",
@@ -1916,6 +1917,10 @@
       "totalHintBinary": "Với 2 nhóm: điểm dương thì nghiêng về nhóm này, âm thì nghiêng về nhóm kia."
     },
     "quick": {
+      "sentencesLabel": "Các câu mới nhất của nhóm {{name}}",
+      "deleteSentence": "Xóa câu",
+      "deleteSentenceAria": "Xóa câu \"{{text}}\"",
+      "confirmDeleteGroup": "Xóa nhóm \"{{name}}\" và cả {{count}} câu của nhóm? Không thể hoàn tác.",
       "lead": "Gõ câu, bấm một nút để máy học, rồi thử ngay. Các bước bên dưới cho thấy máy làm gì.",
       "columns": {
         "data": "1. Gõ câu",
@@ -2036,6 +2041,8 @@
       "knnHint": "Bấm nút phát để nghe các đoạn Huấn luyện giống nhất mà máy dựa vào."
     },
     "quick": {
+      "clipsLabel": "Các đoạn mới nhất của nhóm {{name}}",
+      "deleteClipAria": "Xóa đoạn {{n}} của nhóm {{name}}",
       "lead": "Thu tiếng, bấm một nút để máy học, rồi thử ngay. Các bước bên dưới cho thấy máy làm gì.",
       "columns": {
         "data": "1. Thu âm thanh",
@@ -2227,6 +2234,8 @@
       "neighbors": "{{k}} mẫu Huấn luyện gần nhất thuộc các nhóm: {{labels}}."
     },
     "quick": {
+      "posesLabel": "Các mẫu mới nhất của nhóm {{name}}",
+      "deletePoseAria": "Xóa mẫu {{n}} của nhóm {{name}}",
       "lead": "Ghi tư thế, bấm nút để máy học, rồi thử ngay. Các bước bên dưới cho thấy máy làm gì.",
       "columns": {
         "data": "1. Ghi tư thế",

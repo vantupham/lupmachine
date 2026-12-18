@@ -1,4 +1,4 @@
-import { configure, fireEvent, screen, within } from '@testing-library/react';
+import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useModeStore } from '@/ui/mode-store';
 import { useStepDetailsStore } from '@/features/studio/step-details';
@@ -164,5 +164,30 @@ describe('Studio âm thanh: khối "Dạy máy trong 3 bước" (Khám phá)', (
     await userEvent.type(input, 'Còi xe{Enter}');
     expect(await within(quick()).findByRole('group', { name: 'Còi xe' })).toBeInTheDocument();
     expect((await repos.dataset.listClasses(projectId)).map((c) => c.name)).toEqual(['Chuông', 'Còi xe', 'Trống']);
+  }, SLOW_TEST_MS);
+});
+
+describe('Studio âm thanh: xóa ngay ở cột 1 của "Dạy máy trong 3 bước"', () => {
+  beforeEach(() => useModeStore.setState({ mode: 'explore' }));
+  afterEach(() => vi.restoreAllMocks());
+
+  test('X trên đoạn mới nhất xóa đoạn đó; thùng rác hỏi lại rồi xóa cả nhóm', async () => {
+    const { repos, projectId } = await setup();
+    render(repos, projectId);
+    const region = await screen.findByRole('region', { name: 'Dạy máy trong 3 bước' });
+    await userEvent.click(within(region).getByRole('button', { name: /Dùng âm thanh mẫu/ }));
+    const bell = await within(region).findByRole('group', { name: 'Chuông' });
+    expect(within(within(bell).getByRole('list', { name: 'Các đoạn mới nhất của nhóm Chuông' })).getAllByRole('listitem')).toHaveLength(4);
+
+    await userEvent.click(within(bell).getByRole('button', { name: 'Xóa đoạn 16 của nhóm Chuông' }));
+    expect(await within(bell).findByText('15 đoạn')).toBeInTheDocument();
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    await userEvent.click(within(region).getByRole('button', { name: 'Xóa nhóm Còi' }));
+    expect(confirm).toHaveBeenLastCalledWith('Xóa nhóm "Còi" và mọi đoạn âm thanh của nhóm?');
+    expect(within(region).getByRole('group', { name: 'Còi' })).toBeInTheDocument();
+    await userEvent.click(within(region).getByRole('button', { name: 'Xóa nhóm Còi' }));
+    await waitFor(() => expect(within(region).queryByRole('group', { name: 'Còi' })).toBeNull());
+    expect((await repos.dataset.listClasses(projectId)).map((c) => c.name)).toEqual(['Chuông', 'Trống']);
   }, SLOW_TEST_MS);
 });
