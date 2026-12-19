@@ -2133,7 +2133,8 @@
     },
     "samples": {
       "chu-de": "Chủ đề: thời tiết / thể thao / ẩm thực",
-      "can-tin": "Góp ý căng tin: khen / chê"
+      "can-tin": "Góp ý căng tin: khen / chê",
+      "tin-nhan": "Tin nhắn điện thoại: lừa đảo / bình thường"
     },
     "data": {
       "empty": "Chọn bộ câu mẫu, tự gõ câu cho từng nhóm, hoặc tải tệp CSV.",

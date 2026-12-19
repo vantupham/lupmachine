@@ -2133,7 +2133,8 @@
     },
     "samples": {
       "chu-de": "Topics: weather / sport / food",
-      "can-tin": "Canteen feedback: praise / complaint"
+      "can-tin": "Canteen feedback: praise / complaint",
+      "tin-nhan": "Phone text messages: scam / normal"
     },
     "data": {
       "empty": "Pick a sample set, type sentences for each group, or upload a CSV file.",

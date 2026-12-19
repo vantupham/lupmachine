@@ -13,6 +13,7 @@ export interface TextSample {
 export const TEXT_SAMPLES: readonly TextSample[] = [
   { id: 'chu-de', fileName: 'chu-de.csv', sentences: 72, load: () => import('@/content/text/chu-de.csv?raw').then((m) => m.default) },
   { id: 'can-tin', fileName: 'can-tin.csv', sentences: 80, load: () => import('@/content/text/can-tin.csv?raw').then((m) => m.default) },
+  { id: 'tin-nhan', fileName: 'tin-nhan.csv', sentences: 80, load: () => import('@/content/text/tin-nhan.csv?raw').then((m) => m.default) },
 ];
 
 export function findTextSample(id: string | null): TextSample | null {
