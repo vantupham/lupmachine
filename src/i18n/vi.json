@@ -18,6 +18,8 @@
   },
   "mode": {
     "label": "Chế độ học",
+    "young": "Lớp nhỏ",
+    "youngHint": "Lớp 1–2: ít con số, học cùng người lớn",
     "explore": "Khám phá",
     "exploreHint": "Trực quan, ít số liệu",
     "expert": "Chuyên sâu",
@@ -1039,6 +1041,28 @@
         "splitTrain": "Huấn luyện",
         "r2Detail": "R² = {{r2}} trên mẫu {{split}}",
         "r2Done": "Xong. R² trên mẫu {{split}} là {{r2}} (càng gần 1 càng đoán sát)."
+      },
+      "young": {
+        "sure": "Máy khá chắc đây là {{name}}.",
+        "maybe": "Máy đoán là {{name}}, nhưng chưa chắc lắm.",
+        "unsure": "Máy chưa chắc. Em thử lại nhé.",
+        "adultNote": "Em làm cùng thầy cô hoặc bố mẹ. Trước khi bật camera, micro hay tải ảnh lên, em hỏi người lớn nhé.",
+        "accuracyDetail": "đoán đúng {{level}}",
+        "accuracyDone": "Xong. Máy đoán đúng {{level}} mẫu.",
+        "accuracyLevels": {
+          "all": "gần như tất cả",
+          "most": "phần lớn",
+          "half": "khoảng một nửa",
+          "few": "còn ít"
+        },
+        "r2Detail": "đoán {{level}}",
+        "r2Done": "Xong. Máy đoán {{level}}.",
+        "r2Levels": {
+          "all": "rất sát",
+          "most": "khá sát",
+          "half": "hơi lệch",
+          "few": "còn lệch nhiều"
+        }
       }
     },
     "details": {

@@ -8,6 +8,7 @@ import { getErrorMessage } from '@/ui/error-message';
 import { PacedQuickTrain } from '@/features/studio/quick/PacedQuickTrain';
 import { QuickLayout } from '@/features/studio/quick/QuickLayout';
 import { accuracyScore, r2Score } from '@/features/studio/quick/score-text';
+import { useModeStore } from '@/ui/mode-store';
 import { removeRowsWithValue, renameValue } from '@/features/studio/quick/table-edit';
 import { csvErrorKey } from '../DataSection';
 import type { TabularSampleId } from '../tabular-samples';
@@ -79,12 +80,13 @@ export function TabularQuickWorkspace(props: TabularQuickWorkspaceProps) {
     void run(() => props.onEdit(removeRowsWithValue(parsed, config.target, name)));
   };
 
+  const isYoung = useModeStore((s) => s.isYoung);
   const evaluation = model.evaluation;
   const score =
     evaluation?.task === 'classification'
-      ? accuracyScore(t, evaluation.test.accuracy, evaluation.train.accuracy)
+      ? accuracyScore(t, evaluation.test.accuracy, evaluation.train.accuracy, isYoung)
       : evaluation?.task === 'regression'
-        ? r2Score(t, i18n.language, evaluation.test.r2, evaluation.train.r2)
+        ? r2Score(t, i18n.language, evaluation.test.r2, evaluation.train.r2, isYoung)
         : null;
   const notReady = prepareError ? t(`tabular.prepareErrors.${prepareError.code}`, prepareError) : parsed ? null : t('tabular.quick.needTable');
 

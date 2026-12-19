@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { PacedQuickTrain } from './PacedQuickTrain';
+import { useModeStore } from '@/ui/mode-store';
 import { accuracyScore } from './score-text';
 import type { VectorModel } from './useVectorModel';
 
@@ -21,7 +22,8 @@ interface VectorQuickTrainProps {
 export function VectorQuickTrain({ lab, featuresLabel, featuresDetail, notReady, modelName, trainHeadingId }: VectorQuickTrainProps) {
   const { t } = useTranslation();
   const { data, evaluation } = lab;
-  const score = evaluation ? accuracyScore(t, evaluation.testAccuracy, evaluation.trainAccuracy) : null;
+  const isYoung = useModeStore((s) => s.isYoung);
+  const score = evaluation ? accuracyScore(t, evaluation.testAccuracy, evaluation.trainAccuracy, isYoung) : null;
 
   return (
     <PacedQuickTrain
