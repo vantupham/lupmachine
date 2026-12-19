@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { hashText } from '@/core/data/fingerprint';
+import { timed } from '@/core/experiments/train-cost';
 import type { TrialSetupLike } from '@/core/experiments/trial-diff';
 import { evaluateText, trainText, type TextData, type TrainedText } from '@/core/text/text-model';
 import type { TextConfig } from '@/storage/schemas/text';
@@ -42,11 +43,12 @@ export function useTextModel(projectId: string, table: StoredTable | null, confi
 
   const train = () => {
     if (!data || !config) return;
-    const model = trainText(data, config.model);
+    const { value: model, ms } = timed(() => trainText(data, config.model));
     setTrained((prev) => ({ key, model, count: (prev?.count ?? 0) + 1 }));
     if (!trialSetup) return;
     const scores = evaluateText(model, data);
-    void trialLog.record(classificationTrial(trialSetup, { train: scores.trainAccuracy, test: scores.testAccuracy }, scores.confusion), canGuess);
+    const input = classificationTrial(trialSetup, { train: scores.trainAccuracy, test: scores.testAccuracy }, scores.confusion);
+    void trialLog.record({ ...input, trainMs: ms }, canGuess);
   };
 
   /** Bỏ mô hình cũ (sau khi thay cả bảng dữ liệu). */

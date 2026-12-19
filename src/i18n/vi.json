@@ -2738,7 +2738,31 @@
       "samples": "đã thay mẫu (số lượng giữ nguyên)"
     },
     "r2Test": "R² trên tập Kiểm tra",
-    "deltaR2": "{{label}}: {{from}} → {{to}} ({{change}})."
+    "deltaR2": "{{label}}: {{from}} → {{to}} ({{change}}).",
+    "cost": {
+      "title": "Chi phí huấn luyện",
+      "summary": "Lần này máy của em huấn luyện mất {{time}}, ước tính tốn {{energy}} điện: đủ cho bóng đèn LED {{watts}} W sáng {{led}} giây.",
+      "compareTitle": "So với một mô hình ngôn ngữ lớn",
+      "compareBody": "Huấn luyện một mô hình ngôn ngữ lớn (khoảng 175 tỉ tham số) được ước tính tốn khoảng 1 287 MWh, gấp {{times}} lần so với lần chạy này, bằng điện hàng trăm hộ gia đình dùng trong một năm.",
+      "why": "Mô hình của em nhỏ và học từ ít mẫu. Mô hình lớn có hàng tỉ tham số, học trên kho dữ liệu khổng lồ, chạy trên hàng nghìn chip trong nhiều tuần. Sau đó, mỗi câu hỏi gửi tới chatbot cũng tốn thêm điện.",
+      "estimateNote": "Ước lượng thô: giả định máy tính dùng 15 W khi tính toán, thời gian đo trên máy này.",
+      "column": "Thời gian huấn luyện",
+      "ms": "{{value}} ms",
+      "seconds": "{{value}} giây",
+      "digits": {
+        "0": "hàng {{unit}}",
+        "1": "hàng chục {{unit}}",
+        "2": "hàng trăm {{unit}}"
+      },
+      "scale": {
+        "3": "nghìn",
+        "6": "triệu",
+        "9": "tỉ",
+        "12": "nghìn tỉ",
+        "15": "triệu tỉ",
+        "18": "tỉ tỉ"
+      }
+    }
   },
   "sampleFindings": {
     "allCorrect": "Máy đoán đúng hết {{total}} mẫu.",

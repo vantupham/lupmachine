@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { hashText } from '@/core/data/fingerprint';
+import { timed } from '@/core/experiments/train-cost';
 import type { TrialSetupLike } from '@/core/experiments/trial-diff';
 import { evaluateTabular, trainTabular, type TrainedModel } from '@/core/tabular/models';
 import type { PreparedData } from '@/core/tabular/prepare';
@@ -39,16 +40,15 @@ export function useTabularModel(projectId: string, table: StoredTable | null, co
 
   const train = () => {
     if (!data || !config) return;
-    const model = trainTabular(data, config.model);
+    const { value: model, ms } = timed(() => trainTabular(data, config.model));
     setTrained((prev) => ({ key, model, count: (prev?.count ?? 0) + 1 }));
     if (!trialSetup) return;
     const result = evaluateTabular(model, data);
-    void trialLog.record(
+    const input =
       result.task === 'classification'
         ? classificationTrial(trialSetup, { train: result.train.accuracy, test: result.test.accuracy }, result.test.confusion)
-        : regressionTrial(trialSetup, { train: result.train.r2, test: result.test.r2 }),
-      canGuess,
-    );
+        : regressionTrial(trialSetup, { train: result.train.r2, test: result.test.r2 });
+    void trialLog.record({ ...input, trainMs: ms }, canGuess);
   };
 
   /** Bỏ mô hình cũ (sau khi thay cả bảng dữ liệu). */
