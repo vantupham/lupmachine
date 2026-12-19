@@ -1,5 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { ACTIONS, bestAction, maxQ, type Maze, type QTable } from '@/core/algorithms/q-learning';
+import { Star, X } from '@/ui/icons';
+
+/** Cạnh của icon đích / hố vẽ giữa ô. */
+const MARK = 22;
 
 const CELL = 56;
 const ARROW: Readonly<Record<(typeof ACTIONS)[number], string>> = { up: '↑', right: '→', down: '↓', left: '←' };
@@ -45,8 +49,8 @@ export function MazeGrid({ maze, q, robot, trail }: MazeGridProps) {
           <g key={i} data-cell={i}>
             <rect x={x} y={y} width={CELL} height={CELL} fill={fill} stroke="var(--color-rule)" />
             {visited.has(i) && cell !== '#' && <circle cx={x + CELL / 2} cy={y + CELL / 2} r={4} fill="var(--color-ink)" opacity={0.35} />}
-            {cell === 'G' && <text x={x + CELL / 2} y={y + CELL / 2 + 6} textAnchor="middle" fontSize={18} fill="var(--color-paper)">★</text>}
-            {cell === 'H' && <text x={x + CELL / 2} y={y + CELL / 2 + 6} textAnchor="middle" fontSize={18} fill="var(--color-paper)">✕</text>}
+            {cell === 'G' && <Star x={x + (CELL - MARK) / 2} y={y + (CELL - MARK) / 2} width={MARK} height={MARK} color="var(--color-paper)" fill="var(--color-paper)" className="chart-marker" />}
+            {cell === 'H' && <X x={x + (CELL - MARK) / 2} y={y + (CELL - MARK) / 2} width={MARK} height={MARK} strokeWidth={3} color="var(--color-paper)" className="chart-marker" />}
             {(cell === '.' || cell === 'S') && learned && (
               <text x={x + CELL - 10} y={y + 16} textAnchor="middle" fontSize={14} fill="var(--color-ink)" data-testid="rl-arrow">
                 {ARROW[ACTIONS[bestAction(q, i)]!]}
