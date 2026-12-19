@@ -548,6 +548,26 @@
       "score": "Em đúng {{correct}}/{{total}} ý.",
       "caught": "Bắt được {{caught}}/{{planted}} lỗi cài sẵn.",
       "retry": "Làm lại"
+    },
+    "realOrAi": {
+      "loading": "Đang tải bộ ảnh…",
+      "loadError": "Không tải được bộ ảnh ({{message}}). Kiểm tra mạng rồi tải lại trang.",
+      "imageAlt": "Ảnh số {{n}}",
+      "question": "Ảnh số {{n}} là ảnh thật hay do AI tạo?",
+      "kinds": {
+        "real": "Ảnh thật",
+        "ai": "AI tạo"
+      },
+      "answers": {
+        "real": "ảnh chụp thật",
+        "ai": "ảnh do AI tạo"
+      },
+      "right": "Đúng rồi: đây là {{answer}}.",
+      "wrong": "Chưa đúng: đây là {{answer}}.",
+      "credit": "Nguồn: {{author}},",
+      "score": "Em đoán đúng {{correct}}/{{answered}} ảnh đã đoán.",
+      "scoreDone": "Em đoán đúng {{correct}}/{{total}} ảnh. Nhìn bằng mắt thôi thì chưa đủ chắc chắn.",
+      "retry": "Đoán lại"
     }
   },
   "about": {

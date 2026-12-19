@@ -22,3 +22,15 @@ Các bộ ảnh trong thư mục này dùng cho nút "Tạo dự án mẫu" ở 
 ```bash
 python scripts/build-photo-datasets.py --help
 ```
+
+## Bộ "Thật hay AI tạo?" (`real-or-ai`)
+
+Mười ảnh cho trò "Thật hay AI tạo?" ở trang Đạo đức AI: năm ảnh chụp thật, năm ảnh do AI tạo (FLUX, Midjourney, Craiyon, Perchance…). Tất cả lấy từ Wikimedia Commons và chỉ dùng ảnh **thuộc phạm vi công cộng hoặc CC0**. `manifest.json` ghi tác giả, trang nguồn và giấy phép của từng ảnh; trang web hiện các thông tin này dưới mỗi ảnh sau khi học sinh đoán.
+
+- Mọi ảnh đều được duyệt bằng mắt: không có người, không có chữ hay logo thương hiệu. Một ảnh bãi biển do AI tạo bị loại vì ô che nắng có logo đồ uống có cồn.
+- Ảnh được cắt vuông ở giữa, thu về 400×400 điểm ảnh, nén JPEG và bỏ siêu dữ liệu EXIF, để kích thước, tỉ lệ khung hay tên phần mềm không làm lộ đáp án. Tên tệp chỉ là số thứ tự.
+- Lời giải thích từng ảnh nằm trong `src/content/ethics/real-or-ai.ts`, viết sau khi xem ảnh và chỉ nêu dấu hiệu thật sự nhìn thấy.
+
+```bash
+python scripts/build-real-or-ai.py
+```

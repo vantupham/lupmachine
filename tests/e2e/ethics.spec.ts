@@ -46,3 +46,19 @@ test('Phòng kiểm chứng: đánh dấu từng câu của chatbot, kiểm tra,
   await expect(room.getByTestId('claim-5')).toContainText('Chưa đúng, câu này là: Nguồn bịa.');
   if (process.env.SCREENSHOT_DIR) await room.screenshot({ path: `${process.env.SCREENSHOT_DIR}/verify-room.png` });
 });
+
+test('Thật hay AI tạo: ảnh tải từ bộ có giấy phép mở, đoán xong thấy dấu hiệu và nguồn ảnh', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
+  await page.goto('./dao-duc');
+  const room = page.getByTestId('real-or-ai');
+  const first = room.getByTestId('real-or-ai-1');
+  await expect(first.getByRole('img', { name: 'Ảnh số 1' })).toBeVisible();
+  // Ảnh tải được thật (không phải ảnh hỏng)
+  await first.scrollIntoViewIfNeeded();
+  await expect.poll(() => first.getByRole('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(400);
+  await first.getByRole('button', { name: 'Ảnh thật' }).click();
+  await expect(first.getByRole('status')).toContainText(/Đúng rồi|Chưa đúng/);
+  await expect(first.getByRole('link', { name: 'Wikimedia Commons' })).toHaveAttribute('href', /^https:\/\/commons\.wikimedia\.org\//);
+  await expect(room.getByTestId('real-or-ai-score')).toContainText('/1 ảnh đã đoán');
+  if (process.env.SCREENSHOT_DIR) await room.screenshot({ path: `${process.env.SCREENSHOT_DIR}/real-or-ai.png` });
+});
