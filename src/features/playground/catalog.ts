@@ -1,5 +1,5 @@
 /** Danh sách thuật toán của trang Thuật toán (id dùng trong mã và khóa dịch, không phải đường dẫn). */
-export const PLAYGROUND_ALGOS = ['knn', 'decision-tree', 'linear-regression', 'gradient-descent', 'k-means', 'neural-network', 'retrieval-chatbot'] as const;
+export const PLAYGROUND_ALGOS = ['knn', 'decision-tree', 'linear-regression', 'gradient-descent', 'k-means', 'neural-network', 'retrieval-chatbot', 'reinforcement-learning'] as const;
 
 export type PlaygroundAlgo = (typeof PLAYGROUND_ALGOS)[number];
 
@@ -15,6 +15,7 @@ export const ALGO_SLUGS: Readonly<Record<PlaygroundAlgo, string>> = {
   'k-means': 'phan-cum-k-means',
   'neural-network': 'mang-no-ron',
   'retrieval-chatbot': 'chatbot-truy-xuat',
+  'reinforcement-learning': 'hoc-tang-cuong',
 };
 
 export function isPlaygroundAlgo(value: string | undefined): value is PlaygroundAlgo {

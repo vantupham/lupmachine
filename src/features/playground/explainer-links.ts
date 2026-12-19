@@ -12,4 +12,5 @@ export const EXPLAINER_LINKS: Readonly<Record<PlaygroundAlgo, readonly Explainer
   'k-means': [{ kind: 'algo', algo: 'knn' }],
   'neural-network': [{ kind: 'studio' }, { kind: 'algo', algo: 'gradient-descent' }],
   'retrieval-chatbot': [{ kind: 'studio' }, { kind: 'algo', algo: 'knn' }],
+  'reinforcement-learning': [{ kind: 'algo', algo: 'k-means' }, { kind: 'algo', algo: 'neural-network' }],
 };

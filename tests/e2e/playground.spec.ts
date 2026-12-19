@@ -79,3 +79,17 @@ test('Chatbot truy xuất: hỏi cách khác vẫn tìm được, câu lạ thì
   await expect(page.getByTestId('bot-reply').last()).toHaveText(/Chiều thứ Năm ở phòng 204/);
   if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/retrieval-chatbot.png`, fullPage: true });
 });
+
+test('Học tăng cường: robot học đường tới đích sau nhiều lượt chơi, đi thử theo mũi tên', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
+  await page.goto('./thu-nghiem/hoc-tang-cuong');
+  await expect(page.getByRole('heading', { level: 1, name: 'Học tăng cường (Q-learning)' })).toBeVisible();
+  await expect(page.getByTestId('rl-greedy')).toContainText('chưa tới được đích');
+  await page.getByRole('button', { name: 'Chạy 50 lượt' }).click();
+  await page.getByRole('button', { name: 'Chạy 50 lượt' }).click();
+  await expect(page.getByTestId('rl-greedy')).toContainText(/tới đích sau \d+ bước/);
+  await page.getByRole('button', { name: 'Đi thử không khám phá' }).click();
+  await expect(page.getByTestId('rl-status')).toContainText('Robot đang đi theo mũi tên');
+  await expect(page.getByRole('button', { name: 'Chạy 1 lượt' })).toBeEnabled({ timeout: 10_000 });
+  if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/reinforcement-learning.png`, fullPage: true });
+});

@@ -11,6 +11,7 @@ import { GradientPlayground } from './gradient/GradientPlayground';
 import { KmeansPlayground } from './kmeans/KmeansPlayground';
 import { NeuralPlayground } from './neural/NeuralPlayground';
 import { RetrievalPlayground } from './retrieval/RetrievalPlayground';
+import { RlPlayground } from './rl/RlPlayground';
 import { BackLink } from '@/ui/BackLink';
 import { AlgoExplainer } from './AlgoExplainer';
 import { PATHS } from '@/app/paths';
@@ -24,6 +25,7 @@ const PLAYGROUNDS: Readonly<Record<PlaygroundAlgo, ComponentType>> = {
   'k-means': KmeansPlayground,
   'neural-network': NeuralPlayground,
   'retrieval-chatbot': RetrievalPlayground,
+  'reinforcement-learning': RlPlayground,
 };
 
 export function PlaygroundAlgoPage() {

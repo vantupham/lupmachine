@@ -1390,7 +1390,7 @@
   },
   "playground": {
     "title": "Algorithms",
-    "lead": "Seven basic machine-learning algorithms, run step by step.",
+    "lead": "Eight basic machine-learning algorithms, run step by step.",
     "back": "Algorithms",
     "exact": "Exact",
     "algos": {
@@ -1623,6 +1623,41 @@
           ],
           "next": "Compared with the Text studio: the same TF-IDF vectors, but here the machine does not learn boundaries between groups, it just finds the nearest sentence, like k-NN with k = 1."
         }
+      },
+      "reinforcement-learning": {
+        "name": "Reinforcement learning",
+        "summary": "A robot finds its way through a maze from rewards and penalties, with nobody showing the right path.",
+        "concept": "reinforcement learning · rewards and penalties",
+        "intro": "The robot tries moves, gets rewards or penalties, and slowly learns which way to go from each cell.",
+        "exactHint": "The Q table is updated with the exact Q-learning formula after each step, with a fixed seed.",
+        "explainer": {
+          "title": "What is reinforcement learning?",
+          "whatIs": "Reinforcement learning is learning by trial and error. There is no labelled data and nobody shows the right path: the robot moves, gets a reward or a penalty at each step, and gradually learns what to do in each place to collect the most reward. It is the third way of learning, next to supervised learning (with labels) and unsupervised learning (finding groups on its own).",
+          "how": [
+            "Each cell has 4 Q numbers, one per direction, saying how much reward going that way will bring later. At first every Q is 0.",
+            "At each step the robot picks a direction: usually the one with the largest Q, sometimes a random one to explore (rate ε).",
+            "After moving it gets a reward: −1 per step, −10 for a hole, +10 for the goal.",
+            "It updates the Q of the move it just made: new Q = old Q + α × (reward + γ × best Q at the next cell − old Q).",
+            "Repeat for many episodes. The goal reward spreads back to earlier cells and the arrows that show the way appear."
+          ],
+          "analogy": "Like learning to ride a bike: nobody can explain every movement, so you try, falling hurts (penalty), keeping your balance feels good (reward). Over time your body remembers what to do in each situation.",
+          "tryIt": [
+            "Press **Play 1 episode** a few times: at first the robot wanders, falls into holes or runs out of steps.",
+            "Play many more episodes, then press **Walk without exploring**: the robot goes straight to the goal following the learned arrows.",
+            "Drag **Exploration rate ε** to 0 and press **Learn from scratch**: the robot never tries new directions, so it may learn very slowly or get stuck.",
+            "Lower **Discount factor γ**: the robot only cares about immediate rewards, and the goal reward spreads back more slowly."
+          ],
+          "strengths": [
+            "Learns without a right answer for each step, only whether the result was good or bad.",
+            "Used for robots, games, traffic-light control and scheduling."
+          ],
+          "weaknesses": [
+            "Needs many tries; in the real world trial and error can be costly or dangerous.",
+            "A badly designed reward teaches the wrong thing: the robot does what is rewarded, not what people meant.",
+            "A Q table only suits few cells; large worlds need a neural network to estimate Q."
+          ],
+          "next": "Compared with k-means and neural networks: k-means finds groups without labels, a neural network learns from correct answers, and reinforcement learning learns from rewards and penalties after each action."
+        }
       }
     },
     "datasets": {
@@ -1780,6 +1815,34 @@
       "full": "Reached {{max}} pairs.",
       "stopWords": "Ignore question words",
       "stopWordsHint": "Words such as {{words}} appear in many questions and easily mislead the machine."
+    },
+    "rl": {
+      "gridLabel": "Maze: dark cells are walls, red cells are holes, the star is the goal, the round dot is the robot",
+      "legend": "Border in the robot colour: the start cell. Blue: cells the robot learned are good. Orange: cells that tend to lead to penalties. Arrows: the direction chosen when not exploring. Grey dots: the path of the latest episode.",
+      "chartTitle": "Total reward per episode",
+      "reward": "Total reward",
+      "episodes": "{{n}} episodes",
+      "alpha": "Learning rate α",
+      "gamma": "Discount factor γ",
+      "epsilon": "Exploration rate ε",
+      "epsilonHint": "The chance that the robot tries a random direction instead of the best one it knows.",
+      "playOne": "Play 1 episode",
+      "playMany": "Play {{n}} episodes",
+      "walkGreedy": "Walk without exploring",
+      "reset": "Learn from scratch",
+      "statusTitle": "What the robot has learned",
+      "played": "Episodes played",
+      "lastReward": "Latest episode reward",
+      "notYet": "The robot has not played yet.",
+      "walking": "The robot is following the learned arrows…",
+      "outcome": {
+        "goal": "Latest episode: reached the goal in {{steps}} steps.",
+        "hole": "Latest episode: fell into a hole after {{steps}} steps.",
+        "timeout": "Latest episode: used {{steps}} steps without reaching the goal."
+      },
+      "greedyOk": "Following the arrows: reaches the goal in {{steps}} steps.",
+      "greedyNotYet": "Following the arrows: does not reach the goal yet.",
+      "rewardsNote": "Rewards: −1 per step, −10 for a hole, +10 for the goal."
     }
   },
   "tabular": {
@@ -4167,7 +4230,7 @@
     },
     "playground": {
       "title": "Visual machine learning algorithms: k-NN, decision trees, k-means",
-      "summary": "Seven basic machine learning algorithms running step by step: k-NN, decision tree, linear regression, gradient descent, k-means, a neural network and a retrieval chatbot."
+      "summary": "Eight basic machine learning algorithms running step by step: k-NN, decision tree, linear regression, gradient descent, k-means, a neural network, a retrieval chatbot and reinforcement learning."
     },
     "algo": {
       "title": "{{name}}: a step-by-step visual explanation",

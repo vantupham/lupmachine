@@ -1390,7 +1390,7 @@
   },
   "playground": {
     "title": "Thuật toán",
-    "lead": "Bảy thuật toán học máy cơ bản, chạy từng bước.",
+    "lead": "Tám thuật toán học máy cơ bản, chạy từng bước.",
     "back": "Thuật toán",
     "exact": "Chính xác",
     "algos": {
@@ -1623,6 +1623,41 @@
           ],
           "next": "So với Studio văn bản: cùng cách biến câu thành vector TF-IDF, nhưng ở đây máy không học ranh giới giữa các nhóm mà chỉ tìm câu gần nhất, giống k-NN với k = 1."
         }
+      },
+      "reinforcement-learning": {
+        "name": "Học tăng cường (Q-learning)",
+        "summary": "Robot tự tìm đường trong mê cung nhờ thưởng và phạt, không ai chỉ đường đúng.",
+        "concept": "học tăng cường · thưởng và phạt",
+        "intro": "Robot thử đi, nhận thưởng hay phạt, rồi dần nhớ ô nào nên đi hướng nào.",
+        "exactHint": "Bảng Q cập nhật đúng công thức Q-learning sau mỗi bước, với hạt giống cố định.",
+        "explainer": {
+          "title": "Học tăng cường là gì?",
+          "whatIs": "Học tăng cường là cách máy học bằng thử và sai. Không có dữ liệu gán nhãn sẵn, cũng không ai chỉ đường đúng: robot tự đi, mỗi bước nhận một phần thưởng hoặc hình phạt, và dần học được nên làm gì ở mỗi chỗ để tổng phần thưởng lớn nhất. Đây là cách thứ ba bên cạnh học có giám sát (có nhãn) và học không giám sát (tự tìm nhóm).",
+          "how": [
+            "Mỗi ô có 4 con số Q, mỗi số cho biết đi hướng đó từ ô này thì về sau được bao nhiêu thưởng. Lúc đầu mọi số Q bằng 0.",
+            "Mỗi bước, robot chọn hướng: phần lớn thời gian đi hướng có Q lớn nhất, đôi khi đi thử ngẫu nhiên để khám phá (tỉ lệ ε).",
+            "Đi xong, robot nhận thưởng: mỗi bước −1, rơi hố −10, tới đích +10.",
+            "Robot sửa số Q của bước vừa đi: Q mới = Q cũ + α × (thưởng + γ × Q tốt nhất ở ô tới − Q cũ).",
+            "Lặp lại nhiều lượt chơi. Phần thưởng ở đích lan dần ngược về các ô trước đó, và mũi tên chỉ đường hiện ra."
+          ],
+          "analogy": "Giống em tập đi xe đạp: không ai giải thích được từng cử động, em tự thử, ngã thì đau (phạt), giữ được thăng bằng thì vui (thưởng). Lâu dần cơ thể nhớ nên làm gì ở mỗi tình huống.",
+          "tryIt": [
+            "Bấm **Chạy 1 lượt** vài lần: lúc đầu robot đi lung tung, hay rơi hố hoặc hết bước.",
+            "Chạy thêm nhiều lượt rồi bấm **Đi thử không khám phá**: robot đi thẳng tới đích theo mũi tên đã học.",
+            "Kéo **Tỉ lệ khám phá ε** về 0 rồi **Học lại từ đầu**: robot không dám thử hướng mới nên có thể học rất chậm hoặc mắc kẹt.",
+            "Giảm **Hệ số chiết khấu γ** xuống thấp: robot chỉ quan tâm phần thưởng ngay trước mắt, phần thưởng ở đích lan về chậm hơn."
+          ],
+          "strengths": [
+            "Học được khi không có đáp án đúng cho từng bước, chỉ cần biết kết quả tốt hay xấu.",
+            "Dùng cho robot, trò chơi, điều khiển đèn giao thông, sắp lịch."
+          ],
+          "weaknesses": [
+            "Cần rất nhiều lần thử; ngoài đời thật, thử sai có thể tốn kém hoặc nguy hiểm.",
+            "Phần thưởng đặt sai thì robot học sai: nó làm đúng điều được thưởng chứ không phải điều người muốn.",
+            "Bảng Q chỉ hợp với ít ô; thế giới lớn cần mạng nơ-ron để ước lượng Q."
+          ],
+          "next": "So với k-means và mạng nơ-ron: k-means tự tìm nhóm khi không có nhãn, mạng nơ-ron học từ đáp án đúng, còn học tăng cường học từ thưởng và phạt sau mỗi hành động."
+        }
       }
     },
     "datasets": {
@@ -1780,6 +1815,34 @@
       "full": "Đã đủ {{max}} cặp.",
       "stopWords": "Bỏ qua từ để hỏi",
       "stopWordsHint": "Các từ như {{words}} có ở rất nhiều câu nên dễ làm máy nhầm."
+    },
+    "rl": {
+      "gridLabel": "Mê cung: ô sẫm là tường, ô đỏ là hố, ô ngôi sao là đích, chấm tròn là robot",
+      "legend": "Viền cùng màu robot: ô xuất phát. Màu xanh: ô robot học được là tốt. Màu cam: ô dễ dẫn tới phạt. Mũi tên: hướng robot chọn khi không khám phá. Chấm xám: đường của lượt vừa chơi.",
+      "chartTitle": "Tổng thưởng mỗi lượt",
+      "reward": "Tổng thưởng",
+      "episodes": "{{n}} lượt",
+      "alpha": "Tốc độ học α",
+      "gamma": "Hệ số chiết khấu γ",
+      "epsilon": "Tỉ lệ khám phá ε",
+      "epsilonHint": "Xác suất robot đi thử một hướng ngẫu nhiên thay vì hướng tốt nhất đã biết.",
+      "playOne": "Chạy 1 lượt",
+      "playMany": "Chạy {{n}} lượt",
+      "walkGreedy": "Đi thử không khám phá",
+      "reset": "Học lại từ đầu",
+      "statusTitle": "Robot đã học tới đâu",
+      "played": "Số lượt đã chơi",
+      "lastReward": "Thưởng lượt gần nhất",
+      "notYet": "Robot chưa chơi lượt nào.",
+      "walking": "Robot đang đi theo mũi tên đã học…",
+      "outcome": {
+        "goal": "Lượt gần nhất: tới đích sau {{steps}} bước.",
+        "hole": "Lượt gần nhất: rơi xuống hố sau {{steps}} bước.",
+        "timeout": "Lượt gần nhất: hết {{steps}} bước mà chưa tới đích."
+      },
+      "greedyOk": "Đi theo mũi tên: tới đích sau {{steps}} bước.",
+      "greedyNotYet": "Đi theo mũi tên: chưa tới được đích.",
+      "rewardsNote": "Thưởng: mỗi bước −1, rơi hố −10, tới đích +10."
     }
   },
   "tabular": {
@@ -4167,7 +4230,7 @@
     },
     "playground": {
       "title": "Thuật toán học máy trực quan: k-NN, cây quyết định, k-means",
-      "summary": "Bảy thuật toán học máy cơ bản chạy từng bước: k-NN, cây quyết định, hồi quy tuyến tính, gradient descent, k-means, mạng nơ-ron và chatbot truy xuất."
+      "summary": "Tám thuật toán học máy cơ bản chạy từng bước: k-NN, cây quyết định, hồi quy tuyến tính, gradient descent, k-means, mạng nơ-ron, chatbot truy xuất và học tăng cường."
     },
     "algo": {
       "title": "{{name}}: minh họa trực quan từng bước",
