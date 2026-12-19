@@ -1381,6 +1381,15 @@
     "score": "You got {{correct}}/{{total}} right.",
     "retry": "Try again",
     "wrapUp": "Summary",
+    "openPage": "Open this lesson's page",
+    "newProject": "Create a new project for this lesson",
+    "creating": "Creating the project…",
+    "tracks": {
+      "image": "Seeing images",
+      "sound-motion": "Hearing sounds and seeing gestures",
+      "words-tables": "Words and tables",
+      "trust-algorithms": "How far to trust AI, how machines learn"
+    },
     "teacherNotes": "Notes for teachers",
     "license": "Lesson content is licensed under CC BY 4.0."
   },

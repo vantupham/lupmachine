@@ -1,7 +1,9 @@
 import { PHOTO_DATASETS } from '@/core/datasets/photo';
 import { generateDataset, SAMPLE_DATASETS } from '@/core/datasets/synthetic';
-import type { WorksheetRecord } from './types';
-import { findLesson, LESSONS } from './index';
+import type { Lesson, WorksheetRecord } from './types';
+import { algoPath, PATHS } from '@/app/paths';
+import { PLAYGROUND_ALGOS } from '@/features/playground/catalog';
+import { findLesson, LESSON_TRACKS, LESSONS } from './index';
 
 describe('Nội dung bài học', () => {
   test('id không trùng và là slug hợp lệ', () => {
@@ -11,7 +13,10 @@ describe('Nội dung bài học', () => {
   });
 
   test.each(LESSONS.map((l) => [l.title, l] as const))('%s: cấu trúc đầy đủ và hợp lệ', (_title, lesson) => {
-    expect([...SAMPLE_DATASETS, ...PHOTO_DATASETS].some((d) => d.id === lesson.dataset)).toBe(true);
+    if (lesson.start.kind === 'image') {
+      const { dataset } = lesson.start;
+      expect([...SAMPLE_DATASETS, ...PHOTO_DATASETS].some((d) => d.id === dataset)).toBe(true);
+    }
     expect(lesson.goals.length).toBeGreaterThan(0);
     expect(lesson.steps.length).toBeGreaterThan(0);
     expect(lesson.quiz.length).toBeGreaterThanOrEqual(2);
@@ -24,14 +29,24 @@ describe('Nội dung bài học', () => {
     }
   });
 
+  test.each(LESSONS.map((l) => [l.title, l] as const))('%s: khung ma trận nhầm lẫn có tên lớp; bài làm trên trang mở trang có thật', (_title, lesson) => {
+    const hasConfusion = lesson.steps.some((st) => st.record?.some((r) => r.kind === 'confusion'));
+    if (hasConfusion && lesson.start.kind !== 'image') expect(lesson.classNames?.length).toBeGreaterThan(1);
+    if (lesson.start.kind === 'page') {
+      const known = [...Object.values(PATHS), ...PLAYGROUND_ALGOS.map(algoPath)];
+      expect(known).toContain(lesson.start.path);
+    }
+    expect(LESSON_TRACKS).toContain(lesson.track);
+  });
+
   test('tìm bài học theo id', () => {
-    expect(findLesson('ai-hoc-nham')?.dataset).toBe('background-trap');
+    expect(findLesson('ai-hoc-nham')?.start).toEqual({ kind: 'image', dataset: 'background-trap' });
     expect(findLesson('khong-co')).toBeUndefined();
   });
 
   test('bài 4 dùng bộ ảnh thật lá đậu và nói đúng quy mô dữ liệu', () => {
     const lesson = findLesson('bac-si-cay-trong')!;
-    expect(lesson.dataset).toBe('beans-3');
+    expect(lesson.start).toEqual({ kind: 'image', dataset: 'beans-3' });
     const beans = PHOTO_DATASETS.find((d) => d.id === 'beans-3')!;
     const train = beans.trainPerClass * beans.classKeys.length;
     const test = beans.testPerClass * beans.classKeys.length;
@@ -78,13 +93,13 @@ describe('Nội dung bài học', () => {
   });
 
   test.each(LESSONS.map((l) => [l.title, l] as const))('%s: số liệu mẫu của bản giáo viên đúng kích thước', (_title, lesson) => {
-    const def = [...SAMPLE_DATASETS, ...PHOTO_DATASETS].find((d) => d.id === lesson.dataset)!;
+    const def = lessonClassShape(lesson);
     for (const r of lesson.steps.flatMap((st) => st.record ?? [])) {
       if (r.kind === 'confusion' && r.answers) {
-        expect(r.answers).toHaveLength(def.classKeys.length);
+        expect(r.answers).toHaveLength(def.classCount);
         r.answers.forEach((row) => {
-          expect(row).toHaveLength(def.classKeys.length);
-          expect(row.reduce((a, b) => a + b, 0)).toBe(def.testPerClass);
+          expect(row).toHaveLength(def.classCount);
+          if (def.testPerClass !== null) expect(row.reduce((a, b) => a + b, 0)).toBe(def.testPerClass);
         });
       }
       if (r.kind === 'table' && r.answers) {
@@ -129,6 +144,16 @@ describe('Nội dung bài học', () => {
     expect(JSON.stringify(findLesson('may-tinh-nhin-anh'))).toContain('150.528');
   });
 });
+
+/** Số lớp của khung ma trận nhầm lẫn; số ảnh Kiểm tra mỗi lớp chỉ cố định với bộ ảnh mẫu. */
+function lessonClassShape(lesson: Lesson): { classCount: number; testPerClass: number | null } {
+  if (lesson.start.kind === 'image') {
+    const { dataset } = lesson.start;
+    const def = [...SAMPLE_DATASETS, ...PHOTO_DATASETS].find((d) => d.id === dataset)!;
+    return { classCount: lesson.classNames?.length ?? def.classKeys.length, testPerClass: def.testPerClass };
+  }
+  return { classCount: lesson.classNames?.length ?? 0, testPerClass: null };
+}
 
 /** "hsl(h s% l%)" → [r, g, b] 0–255 (công thức chuẩn CSS). */
 function hslToRgb(css: string): [number, number, number] {

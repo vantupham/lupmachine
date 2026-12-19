@@ -1,5 +1,7 @@
 /** Bộ câu mẫu tiếng Việt do dự án tự soạn (CC BY 4.0), xem src/content/text/README.md. */
-export type TextSampleId = 'chu-de' | 'can-tin';
+import type { TextSampleId } from '@/content/sample-ids';
+
+export type { TextSampleId };
 
 export interface TextSample {
   readonly id: TextSampleId;

@@ -5,7 +5,8 @@ export const lessonShortcut: Lesson = {
   minutes: 45,
   title: 'AI học nhầm điều gì?',
   summary: 'Một bộ dữ liệu có cài bẫy: mô hình đạt điểm cao lúc học nhưng thất bại khi kiểm tra. Tìm ra vì sao.',
-  dataset: 'background-trap',
+  track: 'image',
+  start: { kind: 'image', dataset: 'background-trap' },
   goals: [
     'Nhận ra hiện tượng "học lối tắt": mô hình dựa vào một dấu hiệu tình cờ thay vì đặc điểm thật.',
     'Giải thích vì sao dữ liệu Huấn luyện cần đa dạng và tập Kiểm tra cần khác biệt.',

@@ -5,7 +5,8 @@ export const lessonTraining: Lesson = {
   minutes: 90,
   title: 'Dạy máy phân biệt hình',
   summary: 'Đi qua cả quy trình học máy: dữ liệu, biểu diễn, huấn luyện và đánh giá trên ba lớp hình.',
-  dataset: 'shapes-3',
+  track: 'image',
+  start: { kind: 'image', dataset: 'shapes-3' },
   goals: [
     'Nêu được các bước của quy trình học máy: dữ liệu → biểu diễn → huấn luyện → đánh giá.',
     'Giải thích vì sao cần tách riêng tập Huấn luyện và tập Kiểm tra.',

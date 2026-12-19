@@ -57,7 +57,7 @@ function hasSampleData(lesson: Lesson): boolean {
 
 function Sheet({ lesson, isTeacher }: { readonly lesson: Lesson; readonly isTeacher: boolean }) {
   const { t } = useTranslation();
-  const classNames = datasetClassKeys(lesson.dataset).map((k) => t(`samples.classes.${k}`));
+  const classNames = lesson.classNames ?? (lesson.start.kind === 'image' ? datasetClassKeys(lesson.start.dataset).map((k) => t(`samples.classes.${k}`)) : []);
   const label = isTeacher ? t('worksheet.keyTitle') : t('worksheet.title');
 
   return (

@@ -6,7 +6,8 @@ export const lessonPlantDisease: Lesson = {
   title: 'AI làm bác sĩ cây trồng',
   summary:
     'Dùng ảnh lá đậu chụp thật ngoài đồng để dạy máy phát hiện bệnh cây. Dữ liệu thật khó hơn hình vẽ: mô hình mắc lỗi gì, lỗi nào nguy hiểm nhất với nông dân, và khi nào AI nên nói "tôi không chắc"?',
-  dataset: 'beans-3',
+  track: 'image',
+  start: { kind: 'image', dataset: 'beans-3' },
   goals: [
     'Thấy sự khác biệt giữa dữ liệu thật (đa dạng, nhiễu, các lớp giống nhau) và dữ liệu đơn giản.',
     'Nhận ra hiện tượng quá khớp: điểm Huấn luyện rất cao nhưng điểm Kiểm tra thấp hơn nhiều, và huấn luyện thêm không giúp được.',

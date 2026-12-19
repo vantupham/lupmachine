@@ -5,7 +5,8 @@ export const lessonPixels: Lesson = {
   minutes: 45,
   title: 'Máy tính nhìn ảnh như thế nào?',
   summary: 'Khám phá vì sao với máy tính, một bức ảnh chỉ là một bảng rất nhiều con số.',
-  dataset: 'shapes-2',
+  track: 'image',
+  start: { kind: 'image', dataset: 'shapes-2' },
   goals: [
     'Biết ảnh số được tạo từ các điểm ảnh (pixel) xếp thành lưới.',
     'Biết mỗi điểm ảnh được ghi bằng 3 con số Đỏ, Xanh lá, Xanh dương, mỗi số từ 0 đến 255.',
