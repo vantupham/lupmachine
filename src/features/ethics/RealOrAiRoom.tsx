@@ -62,14 +62,13 @@ export function RealOrAiRoom() {
           {REAL_OR_AI_INTRO.title}
         </h2>
         <p lang="vi">{REAL_OR_AI_INTRO.lead}</p>
-        <p lang="vi" className="text-sm text-muted">{REAL_OR_AI_INTRO.disclaimer}</p>
       </div>
 
       {state.kind === 'loading' && <p className="text-sm text-muted">{t('ethics.realOrAi.loading')}</p>}
       {state.kind === 'error' && <p role="alert" className="text-sm text-danger">{t('ethics.realOrAi.loadError', { message: state.message })}</p>}
       {state.kind === 'ready' && (
         <>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {state.images.map((image, i) => (
               <ImageCard key={image.id} n={i + 1} image={image} guess={guesses[image.id]} onGuess={(kind) => setGuesses((prev) => ({ ...prev, [image.id]: kind }))} />
             ))}
@@ -127,7 +126,7 @@ function ImageCard({ n, image, guess, onGuess }: ImageCardProps) {
             {t('ethics.realOrAi.credit', { author: image.credit.author })}{' '}
             <a href={image.credit.licenseUrl} target="_blank" rel="noreferrer" className="underline">{image.credit.license}</a>
             {' · '}
-            <a href={image.credit.source} target="_blank" rel="noreferrer" className="underline">Wikimedia Commons</a>
+            <a href={image.credit.source} target="_blank" rel="noreferrer" className="underline">{image.credit.sourceLabel}</a>
           </p>
         </div>
       )}

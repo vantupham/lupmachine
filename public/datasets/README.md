@@ -25,12 +25,14 @@ python scripts/build-photo-datasets.py --help
 
 ## Bộ "Thật hay AI tạo?" (`real-or-ai`)
 
-Mười ảnh cho trò "Thật hay AI tạo?" ở trang Đạo đức AI: năm ảnh chụp thật, năm ảnh do AI tạo (FLUX, Midjourney, Craiyon, Perchance…). Tất cả lấy từ Wikimedia Commons và chỉ dùng ảnh **thuộc phạm vi công cộng hoặc CC0**. `manifest.json` ghi tác giả, trang nguồn và giấy phép của từng ảnh; trang web hiện các thông tin này dưới mỗi ảnh sau khi học sinh đoán.
+Mười sáu ảnh món ăn và cảnh quê Việt Nam cho trò "Thật hay AI tạo?" ở trang Đạo đức AI: tám ảnh chụp thật, tám ảnh do AI tạo. `manifest.json` ghi tác giả, trang nguồn và giấy phép của từng ảnh; trang web hiện các thông tin này dưới mỗi ảnh sau khi học sinh đoán.
 
-- Mọi ảnh đều được duyệt bằng mắt: không có người, không có chữ hay logo thương hiệu. Một ảnh bãi biển do AI tạo bị loại vì ô che nắng có logo đồ uống có cồn.
-- Ảnh được cắt vuông ở giữa, thu về 400×400 điểm ảnh, nén JPEG và bỏ siêu dữ liệu EXIF, để kích thước, tỉ lệ khung hay tên phần mềm không làm lộ đáp án. Tên tệp chỉ là số thứ tự.
+- **Ảnh thật**: lấy từ Wikimedia Commons, chỉ dùng ảnh **thuộc phạm vi công cộng hoặc CC0**.
+- **Ảnh AI**: dự án tạo bằng ChatGPT (OpenAI) và phát hành theo **CC0**. Lời yêu cầu tả ảnh chụp bằng điện thoại, ánh sáng tự nhiên, có chút lộn xộn, để ảnh khó phân biệt. Tệp gốc (PNG) không lưu trong kho mã.
+- Mọi ảnh đều được duyệt bằng mắt: không có người nhận ra được, không có chữ hay logo thương hiệu. Một ảnh phở thật bị loại vì có nhãn chai và chữ trên thìa; ảnh trâu tắm được cắt bỏ người ngồi trên bờ.
+- Ảnh được cắt vuông, thu về 400×400 điểm ảnh, nén JPEG và bỏ mọi siêu dữ liệu (EXIF, dấu nguồn gốc của công cụ AI), để kích thước, tỉ lệ khung hay tên phần mềm không làm lộ đáp án. Tên tệp chỉ là số thứ tự.
 - Lời giải thích từng ảnh nằm trong `src/content/ethics/real-or-ai.ts`, viết sau khi xem ảnh và chỉ nêu dấu hiệu thật sự nhìn thấy.
 
 ```bash
-python scripts/build-real-or-ai.py
+python scripts/build-real-or-ai.py --ai-dir <thư mục ảnh AI gốc>
 ```
