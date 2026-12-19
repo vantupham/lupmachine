@@ -1,4 +1,5 @@
 import type { AnyDatasetId } from '@/core/datasets/catalog';
+import type { TabularSampleId, TextSampleId } from '../sample-ids';
 
 export interface PredictPrompt {
   readonly question: string;
@@ -41,14 +42,36 @@ export interface QuizQuestion {
   readonly explanation: string;
 }
 
+/** Bài bắt đầu từ đâu: nút chính của bài tạo dự án tương ứng hoặc mở một trang. */
+export type LessonStart =
+  /** Dự án ảnh nạp sẵn bộ dữ liệu mẫu (hình vẽ tổng hợp hoặc ảnh thật có giấy phép mở). */
+  | { readonly kind: 'image'; readonly dataset: AnyDatasetId }
+  /** Dự án văn bản nạp sẵn bộ câu mẫu. */
+  | { readonly kind: 'text'; readonly sample: TextSampleId }
+  /** Dự án dữ liệu bảng nạp sẵn bảng mẫu. */
+  | { readonly kind: 'tabular'; readonly sample: TabularSampleId }
+  /** Dự án trống: học sinh tự thu dữ liệu (chụp ảnh, ghi âm, quay cử chỉ). */
+  | { readonly kind: 'new'; readonly projectType: 'image' | 'audio' | 'pose' }
+  /** Bài làm trên một trang có sẵn (Thuật toán, Đạo đức AI…), không cần dự án. */
+  | { readonly kind: 'page'; readonly path: string };
+
+/** Nhóm bài trên trang danh sách. */
+export const LESSON_TRACKS = ['image', 'sound-motion', 'words-tables', 'trust-algorithms'] as const;
+export type LessonTrack = (typeof LESSON_TRACKS)[number];
+
 /** Bài học (nội dung tiếng Việt, giấy phép CC BY 4.0). */
 export interface Lesson {
   readonly id: string;
   readonly minutes: number;
   readonly title: string;
   readonly summary: string;
-  /** Bộ dữ liệu mẫu dùng cho bài: hình vẽ tổng hợp hoặc ảnh thật có giấy phép mở. */
-  readonly dataset: AnyDatasetId;
+  readonly track: LessonTrack;
+  readonly start: LessonStart;
+  /**
+   * Tên các lớp theo đúng thứ tự trong dự án, dùng cho khung ma trận nhầm lẫn trên phiếu.
+   * Bài dùng bộ ảnh mẫu lấy tên lớp từ bộ dữ liệu nên bỏ trống.
+   */
+  readonly classNames?: readonly string[];
   readonly goals: readonly string[];
   readonly steps: readonly LessonStep[];
   readonly quiz: readonly QuizQuestion[];

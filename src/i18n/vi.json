@@ -1381,6 +1381,15 @@
     "score": "Em trả lời đúng {{correct}}/{{total}} câu.",
     "retry": "Làm lại",
     "wrapUp": "Tổng kết",
+    "openPage": "Mở trang của bài này",
+    "newProject": "Tạo dự án mới cho bài này",
+    "creating": "Đang tạo dự án…",
+    "tracks": {
+      "image": "Nhìn ảnh",
+      "sound-motion": "Nghe và nhìn cử chỉ",
+      "words-tables": "Câu chữ và bảng số",
+      "trust-algorithms": "Tin AI đến đâu, máy tự học ra sao"
+    },
     "teacherNotes": "Ghi chú cho giáo viên",
     "license": "Nội dung bài học phát hành theo giấy phép CC BY 4.0."
   },

@@ -28,6 +28,15 @@ describe('Bài học', () => {
     expect(screen.queryByText(/lớp \d/i)).toBeNull();
   });
 
+  test('danh sách chia nhóm theo loại dữ liệu; số thứ tự giữ nguyên theo thứ tự bài', async () => {
+    open('/bai-hoc');
+    const image = screen.getByRole('region', { name: 'Nhìn ảnh' });
+    expect(within(image).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(
+      LESSONS.filter((l) => l.track === 'image').map((l) => l.title),
+    );
+    expect(within(image).getByText('01')).toBeInTheDocument();
+  });
+
   test('bản tiếng Anh báo nội dung chỉ có tiếng Việt', async () => {
     await i18n.changeLanguage('en');
     open('/bai-hoc');

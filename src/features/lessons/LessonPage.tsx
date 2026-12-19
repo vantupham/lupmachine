@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { findLesson } from '@/content/lessons';
-import { useCreateSampleProject } from '@/features/samples/useCreateSampleProject';
+import { useStartLesson } from './useStartLesson';
 import { Quiz } from './Quiz';
 import { GraduationCap, Lightbulb, Printer } from '@/ui/icons';
 import { BackLink } from '@/ui/BackLink';
@@ -13,7 +13,7 @@ export function LessonPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const lesson = findLesson(lessonId);
-  const { state, create } = useCreateSampleProject();
+  const { state, start } = useStartLesson();
 
   if (!lesson) {
     return (
@@ -25,7 +25,7 @@ export function LessonPage() {
   }
 
   const openProject = async () => {
-    const projectId = await create(lesson.dataset);
+    const projectId = await start(lesson);
     if (projectId) navigate(`/studio/${projectId}`);
   };
 
@@ -51,9 +51,19 @@ export function LessonPage() {
         <ul className="list-disc space-y-1 pl-5">
           {lesson.goals.map((g) => <li key={g}>{g}</li>)}
         </ul>
-        <button type="button" className="btn btn-primary mt-4" disabled={state.phase === 'rendering'} onClick={() => void openProject()}>
-          {state.phase === 'rendering' ? t('samples.creating', { done: state.done, total: state.total }) : t('lessons.openProject')}
-        </button>
+        {lesson.start.kind === 'page' ? (
+          <Link to={lesson.start.path} className="btn btn-primary mt-4">
+            {t('lessons.openPage')}
+          </Link>
+        ) : (
+          <button type="button" className="btn btn-primary mt-4" disabled={state.phase === 'busy'} onClick={() => void openProject()}>
+            {state.phase !== 'busy'
+              ? t(lesson.start.kind === 'new' ? 'lessons.newProject' : 'lessons.openProject')
+              : state.total
+                ? t('samples.creating', { done: state.done, total: state.total })
+                : t('lessons.creating')}
+          </button>
+        )}
         {state.phase === 'error' && <p role="alert" className="mt-2 text-sm text-danger">{t('samples.error', { message: state.message })}</p>}
       </section>
 

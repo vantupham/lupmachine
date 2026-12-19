@@ -1,5 +1,7 @@
 /** Bộ dữ liệu bảng mẫu có giấy phép mở (dựng bằng scripts/build-tabular-datasets.py). */
-export type TabularSampleId = 'iris' | 'penguins';
+import type { TabularSampleId } from '@/content/sample-ids';
+
+export type { TabularSampleId };
 
 export interface TabularSample {
   readonly id: TabularSampleId;
