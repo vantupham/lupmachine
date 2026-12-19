@@ -89,6 +89,7 @@ test('webcam: chụp ảnh và lưu vào lớp', async ({ page }) => {
 
   const dialog = page.getByRole('dialog');
   const snap = dialog.getByRole('button', { name: 'Chụp 1 ảnh' });
+  await expect(dialog.getByTestId('consent-note')).toContainText('xin phép bạn trước khi chụp');
   // Mở hộp là nạp sẵn bộ làm mờ khuôn mặt: báo đang chuẩn bị và khóa nút, xong thì lần chụp đầu không phải chờ.
   await expect(dialog.getByText(/Đang chuẩn bị bộ làm mờ khuôn mặt/)).toBeVisible();
   await expect(snap).toBeDisabled();

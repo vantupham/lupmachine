@@ -141,7 +141,7 @@
   },
   "modelCard": {
     "title": "Model card",
-    "lead": "Answer 5 questions so others know what your model does and when not to trust it.",
+    "lead": "Answer 6 questions so others know what your model does and when not to trust it.",
     "backToProject": "Back to project",
     "authors": "Made by",
     "authorsPlaceholder": "Your name or group name (optional)",
@@ -166,8 +166,13 @@
         "hint": "Example: dark photos, unusual backgrounds, other accents, ages or skin tones missing from the data.",
         "short": "when it fails"
       },
+      "affected": {
+        "label": "5. Who is affected when the model is right or wrong?",
+        "hint": "Who uses the model, and who does it make guesses about? If it is wrong, who loses out and how?",
+        "short": "who is affected"
+      },
       "misuse": {
-        "label": "5. Do not use this model to…",
+        "label": "6. Do not use this model to…",
         "hint": "Tasks where a wrong guess would harm someone or be unfair to them.",
         "short": "do not use for"
       }
@@ -189,7 +194,7 @@
     "saved": "Model card saved.",
     "saveError": "Could not save: {{message}}",
     "unsaved": "You have unsaved changes.",
-    "complete": "All 5 questions answered.",
+    "complete": "All 6 questions answered.",
     "missing": "Missing: {{fields}}.",
     "print": "Print card",
     "printHeading": "Model card: {{name}}",
@@ -4921,5 +4926,10 @@
       "freeze": "The camera is running. Freeze a frame to record a decision for it.",
       "cameraOff": "The camera is running. Turn it off and the last frame stays so you can record it."
     }
+  },
+  "consent": {
+    "face": "Photos with faces are personal data. Ask your friends before taking photos, and do not teach the machine to recognise a specific person.",
+    "voice": "Voices are personal data too. Ask before recording, and do not say full names, phone numbers or private matters.",
+    "body": "Body shape can reveal who someone is. Ask before filming, and use the data only in class."
   }
 }

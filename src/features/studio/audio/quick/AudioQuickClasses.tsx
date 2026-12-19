@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ConsentNote } from '@/ui/ConsentNote';
 import type { AudioClipRecord, ClassRecord } from '@/storage/db';
 import { clipSamples, MAX_CLIPS_PER_CLASS } from '@/storage/repositories/audio-repository';
 import { InlineClassName } from '@/features/studio/quick/InlineClassName';
@@ -26,6 +27,7 @@ export function AudioQuickClasses({ classes, clips, actions }: AudioQuickClasses
   return (
     <div className="space-y-3">
       {!isSupported && <p className="text-sm text-warning">{t('audio.data.unsupported')}</p>}
+      <ConsentNote kind="voice" />
       {classes.length === 0 && (
         <div className="space-y-2">
           <p className="text-sm text-muted">{t('audio.data.empty')}</p>

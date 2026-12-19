@@ -1,7 +1,7 @@
 import { unzipSync, strFromU8 } from 'fflate';
 import { buildImagePackage, imagePackageFiles, type ImagePackageInput } from './image-package';
 
-const CARD = { authors: 'Nhóm 3', purpose: 'Phân biệt mèo và chó', data: 'Ảnh tự chụp', performance: '', limitations: '', misuse: '' };
+const CARD = { authors: 'Nhóm 3', purpose: 'Phân biệt mèo và chó', data: 'Ảnh tự chụp', performance: '', limitations: '', affected: '', misuse: '' };
 
 function input(overrides: Partial<ImagePackageInput> = {}): ImagePackageInput {
   return {

@@ -17,6 +17,7 @@ const CARD_TITLES: Readonly<Record<(typeof MODEL_CARD_TEXT_FIELDS)[number], stri
   data: 'Dữ liệu từ đâu',
   performance: 'Làm tốt đến đâu',
   limitations: 'Khi nào dễ sai',
+  affected: 'Ai bị ảnh hưởng',
   misuse: 'Không nên dùng để làm gì',
 };
 

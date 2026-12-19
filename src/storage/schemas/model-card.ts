@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 /**
  * Thẻ mô hình (Model Card): học sinh tự viết mô hình dùng để làm gì, dữ liệu từ đâu,
- * làm tốt đến đâu, khi nào dễ sai và không nên dùng để làm gì.
+ * làm tốt đến đâu, khi nào dễ sai, ai bị ảnh hưởng và không nên dùng để làm gì.
  */
-export const MODEL_CARD_TEXT_FIELDS = ['purpose', 'data', 'performance', 'limitations', 'misuse'] as const;
+export const MODEL_CARD_TEXT_FIELDS = ['purpose', 'data', 'performance', 'limitations', 'affected', 'misuse'] as const;
 export type ModelCardTextField = (typeof MODEL_CARD_TEXT_FIELDS)[number];
 
 export const MODEL_CARD_AUTHORS_MAX_LENGTH = 100;
@@ -18,20 +18,24 @@ const modelCardShape = {
   data: text,
   performance: text,
   limitations: text,
+  affected: text,
   misuse: text,
 };
 
 /** Khi lưu: chỉ nhận đúng các trường đã biết. */
 export const modelCardFieldsSchema = z.object(modelCardShape).strict();
 
-/** Khi đọc tệp / dữ liệu cũ: bỏ qua trường lạ, để bản ứng dụng cũ vẫn mở được thẻ do bản mới hơn tạo. */
-export const modelCardFileSchema = z.object(modelCardShape);
+/**
+ * Khi đọc tệp / dữ liệu cũ: bỏ qua trường lạ, để bản ứng dụng cũ vẫn mở được thẻ do bản mới hơn tạo.
+ * Thẻ làm trước khi có câu "Ai bị ảnh hưởng" thì câu đó để trống.
+ */
+export const modelCardFileSchema = z.object({ ...modelCardShape, affected: text.default('') });
 
 export type ModelCardFields = z.infer<typeof modelCardFieldsSchema>;
 
-export const EMPTY_MODEL_CARD: ModelCardFields = { authors: '', purpose: '', data: '', performance: '', limitations: '', misuse: '' };
+export const EMPTY_MODEL_CARD: ModelCardFields = { authors: '', purpose: '', data: '', performance: '', limitations: '', affected: '', misuse: '' };
 
-/** Thẻ đủ khi cả 5 câu hỏi đều có câu trả lời (tên người làm không bắt buộc). */
+/** Thẻ đủ khi mọi câu hỏi đều có câu trả lời (tên người làm không bắt buộc). */
 export function isModelCardComplete(card: ModelCardFields | null): boolean {
   return card !== null && MODEL_CARD_TEXT_FIELDS.every((field) => card[field].trim() !== '');
 }
@@ -42,8 +46,8 @@ export function missingModelCardFields(card: ModelCardFields | null): ModelCardT
 
 /** Chỉ lấy các trường của thẻ (bỏ projectId, updatedAt…). */
 export function pickModelCardFields(card: ModelCardFields): ModelCardFields {
-  const { authors, purpose, data, performance, limitations, misuse } = card;
-  return { authors, purpose, data, performance, limitations, misuse };
+  const { authors, purpose, data, performance, limitations, affected, misuse } = card;
+  return { authors, purpose, data, performance, limitations, affected, misuse };
 }
 
 export function parseModelCardFields(input: unknown): ModelCardFields | null {

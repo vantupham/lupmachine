@@ -22,7 +22,7 @@ const draft: AssignmentDraft = {
   questions: sampleAssignment.questions,
   rubric: sampleAssignment.rubric,
 };
-const card = { authors: 'An', purpose: 'a', data: 'b', performance: 'c', limitations: 'd', misuse: 'e' };
+const card = { authors: 'An', purpose: 'a', data: 'b', performance: 'c', limitations: 'd', affected: 'f', misuse: 'e' };
 
 function repos(r: TestRepositories): ClassroomRepositories {
   return { ...r, projects: r.repository };

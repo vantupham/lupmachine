@@ -8,10 +8,11 @@ const answers = {
   'Dữ liệu lấy từ đâu?': 'Cả lớp tự chụp, 40 ảnh',
   'Mô hình làm tốt đến đâu?': 'Đúng 9/10 ảnh Kiểm tra',
   'Khi nào mô hình dễ sai?': 'Ảnh chụp tối',
+  'Ai bị ảnh hưởng khi mô hình đúng hoặc sai?': 'Các bạn bỏ rác',
   'Không nên dùng mô hình này để…': 'Phạt bạn bỏ rác sai',
 };
 
-// Gõ đủ 5 câu trả lời: khi cả bộ kiểm thử chạy song song, máy chậm hơn nhiều so với khi chạy riêng.
+// Gõ đủ 6 câu trả lời: khi cả bộ kiểm thử chạy song song, máy chậm hơn nhiều so với khi chạy riêng.
 configure({ asyncUtilTimeout: 10_000 });
 
 describe('Thẻ mô hình', () => {
@@ -19,14 +20,14 @@ describe('Thẻ mô hình', () => {
     await i18n.changeLanguage('vi');
   });
 
-  test('điền đủ 5 câu, lưu, rồi mở lại vẫn còn; liên kết ở studio báo đã điền đủ', async () => {
+  test('điền đủ 6 câu, lưu, rồi mở lại vẫn còn; liên kết ở studio báo đã điền đủ', async () => {
     const r = createTestRepository();
     const project = await r.repository.create({ name: 'Phân loại rác', projectType: 'tabular' });
     const user = userEvent.setup();
     const view = renderWithRepositories(`/studio/${project.id}/the-mo-hinh`, r);
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Phân loại rác' })).toBeInTheDocument();
-    expect(screen.getByTestId('model-card-completeness')).toHaveTextContent('Còn thiếu: mục đích, nguồn dữ liệu, độ chính xác, khi nào dễ sai, không nên dùng để.');
+    expect(screen.getByTestId('model-card-completeness')).toHaveTextContent('Còn thiếu: mục đích, nguồn dữ liệu, độ chính xác, khi nào dễ sai, ai bị ảnh hưởng, không nên dùng để.');
     expect(screen.getByRole('button', { name: 'Lưu thẻ' })).toBeDisabled();
 
     await user.type(screen.getByLabelText('Người làm'), 'Nhóm 2');
@@ -35,7 +36,7 @@ describe('Thẻ mô hình', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu thẻ' }));
 
     expect(await screen.findByText('Đã lưu thẻ mô hình.')).toHaveAttribute('role', 'status');
-    expect(screen.getByTestId('model-card-completeness')).toHaveTextContent('Đã trả lời đủ 5 câu hỏi.');
+    expect(screen.getByTestId('model-card-completeness')).toHaveTextContent('Đã trả lời đủ 6 câu hỏi.');
     expect(await r.modelCards.get(project.id)).toMatchObject({ authors: 'Nhóm 2', misuse: 'Phạt bạn bỏ rác sai' });
     expect(within(screen.getByTestId('model-card-print')).getByText('Đúng 9/10 ảnh Kiểm tra')).toBeInTheDocument();
     view.unmount();

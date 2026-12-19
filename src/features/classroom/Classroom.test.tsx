@@ -161,7 +161,7 @@ describe('Lớp học qua tệp: giáo viên tạo gói, học sinh làm và n�
     await user.type(screen.getByLabelText('Lần sau em sẽ thay đổi điều gì?'), 'Thêm câu mỉa mai');
     await user.click(screen.getByRole('button', { name: 'Lưu bài làm' }));
     expect(await screen.findByText('Đã lưu bài làm.')).toBeInTheDocument();
-    await student.modelCards.save(project!.id, { authors: 'An', purpose: 'a', data: 'b', performance: 'c', limitations: 'd', misuse: 'e' });
+    await student.modelCards.save(project!.id, { authors: 'An', purpose: 'a', data: 'b', performance: 'c', limitations: 'd', affected: 'f', misuse: 'e' });
     await user.type(screen.getByLabelText('Họ tên học sinh'), 'Nguyễn An');
     await user.type(screen.getByLabelText('Lớp'), '8B');
     // điều kiện thẻ mô hình được kiểm tra lại khi câu trả lời được lưu lần nữa

@@ -12,6 +12,7 @@ const filled = {
   data: 'Ảnh tự chụp ở lớp, có xin phép',
   performance: 'Đúng 18/20 ảnh kiểm tra',
   limitations: 'Ảnh tối thì hay nhầm',
+  affected: 'Các bạn bỏ rác vào thùng; đoán sai thì rác bị phân loại nhầm',
   misuse: 'Không dùng để chấm điểm bạn',
 };
 
@@ -64,15 +65,26 @@ describe('ModelCardRepository', () => {
   });
 });
 
+describe('thẻ làm trước khi có câu "Ai bị ảnh hưởng"', () => {
+  test('vẫn mở được, câu mới để trống và thẻ thành chưa đủ', async () => {
+    const old = Object.fromEntries(Object.entries(filled).filter(([key]) => key !== 'affected'));
+    await db.modelCards.put({ projectId: 'old', fields: old, updatedAt: '2026-11-01T00:00:00.000Z' });
+    const card = await cards.get('old');
+    expect(card).toMatchObject({ purpose: 'Phân loại rác', affected: '' });
+    expect(missingModelCardFields(card)).toEqual(['affected']);
+  });
+});
+
 describe('thẻ mô hình đã đủ chưa', () => {
-  test('đủ khi cả 5 câu hỏi có câu trả lời; tên người làm không bắt buộc', () => {
+  test('đủ khi cả 6 câu hỏi có câu trả lời; tên người làm không bắt buộc', () => {
     expect(isModelCardComplete({ ...filled, authors: '' })).toBe(true);
     expect(isModelCardComplete(null)).toBe(false);
     expect(isModelCardComplete({ ...filled, misuse: '   ' })).toBe(false);
+    expect(isModelCardComplete({ ...filled, affected: '' })).toBe(false);
   });
 
   test('liệt kê câu còn thiếu theo thứ tự', () => {
-    expect(missingModelCardFields(null)).toEqual(['purpose', 'data', 'performance', 'limitations', 'misuse']);
-    expect(missingModelCardFields({ ...EMPTY_MODEL_CARD, purpose: 'a', limitations: 'b' })).toEqual(['data', 'performance', 'misuse']);
+    expect(missingModelCardFields(null)).toEqual(['purpose', 'data', 'performance', 'limitations', 'affected', 'misuse']);
+    expect(missingModelCardFields({ ...EMPTY_MODEL_CARD, purpose: 'a', limitations: 'b' })).toEqual(['data', 'performance', 'affected', 'misuse']);
   });
 });

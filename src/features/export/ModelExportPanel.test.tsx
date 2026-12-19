@@ -10,7 +10,7 @@ import '@/i18n';
 import { LUP_MODEL_ITEM_KEYS, lupModelZip } from './lup-model-zip';
 import { ModelExportPanel } from './ModelExportPanel';
 
-const FULL_CARD: ModelCardFields = { authors: 'Nhóm 1', purpose: 'a', data: 'b', performance: 'c', limitations: 'd', misuse: 'e' };
+const FULL_CARD: ModelCardFields = { authors: 'Nhóm 1', purpose: 'a', data: 'b', performance: 'c', limitations: 'd', affected: 'f', misuse: 'e' };
 
 function renderPanel(options: { card: ModelCardFields | null; build: () => ModelFile; includesTrainingData?: boolean }) {
   const repositories = { modelCards: { get: async () => options.card && { ...options.card, projectId: 'p1', updatedAt: '' }, save: vi.fn() } } as unknown as Repositories;
