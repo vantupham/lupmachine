@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Compass, Microscope, type IconComponent } from './icons';
-import { useModeStore, type LearningMode } from './mode-store';
+import { Compass, Microscope, Sprout, type IconComponent } from './icons';
+import { useModeStore, type LearningLevel } from './mode-store';
 
-const MODES: readonly LearningMode[] = ['explore', 'expert'];
-const MODE_ICONS: Record<LearningMode, IconComponent> = { explore: Compass, expert: Microscope };
+const MODES: readonly LearningLevel[] = ['young', 'explore', 'expert'];
+const MODE_ICONS: Record<LearningLevel, IconComponent> = { young: Sprout, explore: Compass, expert: Microscope };
 
-/** Công tắc chế độ học: Khám phá / Chuyên sâu, hiển thị bằng icon (tên chế độ đọc cho trình đọc màn hình và hiện khi rê chuột). */
+/** Công tắc chế độ học: Lớp nhỏ / Khám phá / Chuyên sâu, hiển thị bằng icon (tên chế độ đọc cho trình đọc màn hình và hiện khi rê chuột). */
 export function ModeSwitch() {
   const { t } = useTranslation();
-  const mode = useModeStore((s) => s.mode);
-  const setMode = useModeStore((s) => s.setMode);
+  const mode = useModeStore((s) => (s.isYoung ? 'young' : s.mode));
+  const setLevel = useModeStore((s) => s.setLevel);
 
   return (
     <fieldset className="flex rounded border border-rule bg-surface p-0.5 text-sm">
@@ -29,7 +29,7 @@ export function ModeSwitch() {
             name="learning-mode"
             value={m}
             checked={mode === m}
-            onChange={() => setMode(m)}
+            onChange={() => setLevel(m)}
             className="sr-only"
           />
           <Icon />

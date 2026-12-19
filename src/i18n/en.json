@@ -18,6 +18,8 @@
   },
   "mode": {
     "label": "Learning mode",
+    "young": "Young learners",
+    "youngHint": "Grades 1–2: fewer numbers, learn with a grown-up",
     "explore": "Explore",
     "exploreHint": "Visual, few numbers",
     "expert": "In depth",
@@ -1039,6 +1041,28 @@
         "splitTrain": "training",
         "r2Detail": "R² = {{r2}} on {{split}} samples",
         "r2Done": "Done. R² on {{split}} samples is {{r2}} (closer to 1 means closer guesses)."
+      },
+      "young": {
+        "sure": "The machine is fairly sure this is {{name}}.",
+        "maybe": "The machine guesses {{name}}, but it is not very sure.",
+        "unsure": "The machine is not sure. Try again.",
+        "adultNote": "Work with a teacher or a parent. Ask a grown-up before turning on the camera or microphone, or uploading photos.",
+        "accuracyDetail": "{{level}} correct",
+        "accuracyDone": "Done. The machine gets {{level}} of the examples right.",
+        "accuracyLevels": {
+          "all": "almost all",
+          "most": "most",
+          "half": "about half",
+          "few": "only a few"
+        },
+        "r2Detail": "guesses {{level}}",
+        "r2Done": "Done. The machine's guesses are {{level}}.",
+        "r2Levels": {
+          "all": "very close",
+          "most": "fairly close",
+          "half": "a bit off",
+          "few": "far off"
+        }
       }
     },
     "details": {

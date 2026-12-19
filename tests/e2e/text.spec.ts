@@ -78,3 +78,20 @@ test('Studio văn bản, Khám phá: bộ góp ý căng tin ở cột 1, gõ th�
   await expect(quick.getByRole('list', { name: 'Máy đoán' }).getByRole('listitem').first()).toContainText('khen');
 });
 
+
+test('Studio văn bản, Lớp nhỏ: nhắc học cùng người lớn, kết quả nói bằng lời thay cho phần trăm', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('lup.language', 'vi'));
+  await page.goto('./studio');
+  await page.getByLabel('Tên dự án').fill('Căng tin lớp nhỏ');
+  await page.getByRole('button', { name: 'Tạo dự án Văn bản mới', exact: true }).click();
+  await page.getByLabel('Lớp nhỏ').check({ force: true });
+
+  const quick = page.getByRole('region', { name: 'Dạy máy trong 3 bước' });
+  await expect(quick.getByTestId('adult-note')).toContainText('hỏi người lớn');
+  await quick.getByRole('button', { name: /Góp ý căng tin/ }).click();
+  await quick.getByRole('button', { name: 'Huấn luyện nhanh' }).click();
+  await expect(quick.getByText(/^Xong\. Máy đoán đúng (gần như tất cả|phần lớn|khoảng một nửa|còn ít) mẫu\.$/)).toBeVisible({ timeout: 10_000 });
+  await quick.getByLabel('Gõ một câu để thử').fill('đồ ăn ngon, cô bán hàng vui vẻ');
+  await expect(quick.getByTestId('young-verdict')).toContainText('khen');
+  if (process.env.SCREENSHOT_DIR) await quick.screenshot({ path: `${process.env.SCREENSHOT_DIR}/young-quick.png` });
+});

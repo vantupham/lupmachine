@@ -5,6 +5,8 @@ import { DEFAULT_TRAIN_OPTIONS } from '../lab/train-defaults';
 import type { ImageLab } from '../lab/useImageLab';
 import { ArrowDown } from '@/ui/icons';
 import { revealHeading } from '@/features/studio/quick/reveal-heading';
+import { youngScore } from '@/features/studio/quick/score-text';
+import { useModeStore } from '@/ui/mode-store';
 import { TrainStages } from './TrainStages';
 import { flowPhaseOf, useReportFlowPhase } from '@/features/studio/quick/flow-phase';
 
@@ -66,6 +68,7 @@ export function QuickTrain({ classes, samples, lab }: QuickTrainProps) {
 
 function TrainProgress({ lab }: { readonly lab: ImageLab }) {
   const { t } = useTranslation();
+  const isYoung = useModeStore((s) => s.isYoung);
   const { status, isTraining, isStale, snapshot, notice } = lab;
   if (status.phase === 'loading-model') return <>{t('project.quick.loadingModel')}</>;
   if (status.phase === 'extracting') return <>{t('project.quick.extracting', { done: status.done, total: status.total })}</>;
@@ -73,6 +76,9 @@ function TrainProgress({ lab }: { readonly lab: ImageLab }) {
   if (notice?.kind === 'error') return <span className="text-danger">{notice.text}</span>;
   if (isStale) return <span className="text-warning">{t('project.quick.stale')}</span>;
   if (isTraining) return <>{t('project.quick.training')}</>;
-  if (snapshot) return <span className="font-medium text-accent">{t('project.quick.done', { percent: Math.round(snapshot.train.accuracy * 100) })}</span>;
+  if (snapshot) {
+    const text = isYoung ? youngScore(t, snapshot.train.accuracy).result : t('project.quick.done', { percent: Math.round(snapshot.train.accuracy * 100) });
+    return <span className="font-medium text-accent">{text}</span>;
+  }
   return null;
 }

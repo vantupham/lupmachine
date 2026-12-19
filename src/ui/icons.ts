@@ -85,5 +85,7 @@ export {
   ZoomIn,
   ZoomOut,
   Zap,
+  Sprout,
+  Users,
 } from 'lucide-react';
 export type { LucideIcon as IconComponent } from 'lucide-react';

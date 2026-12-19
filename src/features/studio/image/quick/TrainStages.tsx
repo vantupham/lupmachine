@@ -3,6 +3,8 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { StageList, type StageState } from '@/features/studio/quick/StageList';
 import { stageStates } from '@/features/studio/quick/stage-states';
+import { youngScore } from '@/features/studio/quick/score-text';
+import { useModeStore } from '@/ui/mode-store';
 import { DEFAULT_TRAIN_OPTIONS } from '../lab/train-defaults';
 import type { ImageLab } from '../lab/useImageLab';
 
@@ -27,6 +29,7 @@ const totalEpochs = (lab: ImageLab) => lab.lastOptions?.epochs ?? DEFAULT_TRAIN_
  */
 export function TrainStages({ lab }: { readonly lab: ImageLab }) {
   const { t } = useTranslation();
+  const isYoung = useModeStore((s) => s.isYoung);
   const current = activeIndex(lab);
   /** Chặng cuối cùng đã chạy: khi có lỗi, đánh dấu lỗi đúng chặng đó. */
   const [lastActive, setLastActive] = useState(0);
@@ -40,7 +43,7 @@ export function TrainStages({ lab }: { readonly lab: ImageLab }) {
         key: stage,
         label: t(`project.quick.stages.${stage}`),
         state: states[i] as StageState,
-        detail: states[i] === 'active' ? detailOf(stage, lab, t) : null,
+        detail: states[i] === 'active' ? detailOf(stage, lab, t, isYoung) : null,
         progress: states[i] === 'active' ? progressOf(stage, lab) : null,
       }))}
     />
@@ -53,10 +56,11 @@ function progressOf(stage: Stage, lab: ImageLab): number | null {
   return null;
 }
 
-function detailOf(stage: Stage, lab: ImageLab, t: TFunction): string | null {
+function detailOf(stage: Stage, lab: ImageLab, t: TFunction, isYoung: boolean): string | null {
   if (stage === 'vectors' && lab.status.phase === 'extracting') return t('project.quick.stages.vectorsDetail', { done: lab.status.done, total: lab.status.total });
   const last = lab.snapshots.at(-1);
   if (stage === 'learn' && last) {
+    if (isYoung) return youngScore(t, last.train.accuracy).detail;
     return t('project.quick.stages.learnDetail', { epoch: lab.snapshots.length, total: totalEpochs(lab), percent: Math.round(last.train.accuracy * 100) });
   }
   return null;

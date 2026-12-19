@@ -3,23 +3,37 @@ import { create } from 'zustand';
 import { safeStorage } from './safe-storage';
 
 export type LearningMode = 'explore' | 'expert';
+/** Mức hiển thị trên công tắc: Lớp nhỏ là Khám phá, bớt thêm con số và luôn nhắc học cùng người lớn. */
+export type LearningLevel = 'young' | LearningMode;
 const STORAGE_KEY = 'lup.mode';
 
-function readMode(): LearningMode {
-  return safeStorage.get(STORAGE_KEY) === 'expert' ? 'expert' : 'explore';
+function readLevel(): LearningLevel {
+  const stored = safeStorage.get(STORAGE_KEY);
+  return stored === 'expert' || stored === 'young' ? stored : 'explore';
 }
 
 interface ModeState {
+  /** Nội dung đổi theo chế độ: Lớp nhỏ dùng nội dung Khám phá. */
   readonly mode: LearningMode;
+  /** Lớp nhỏ (lớp 1–2): thay phần trăm bằng sao và lời, nhắc học cùng người lớn. */
+  readonly isYoung: boolean;
   setMode: (mode: LearningMode) => void;
+  setLevel: (level: LearningLevel) => void;
 }
 
-/** Chế độ học: Khám phá (trực quan) hoặc Chuyên sâu (số liệu thật, công thức). */
+const initialLevel = readLevel();
+
+/** Chế độ học: Lớp nhỏ, Khám phá (trực quan) hoặc Chuyên sâu (số liệu thật, công thức). */
 export const useModeStore = create<ModeState>()((set) => ({
-  mode: readMode(),
+  mode: initialLevel === 'expert' ? 'expert' : 'explore',
+  isYoung: initialLevel === 'young',
   setMode: (mode) => {
     safeStorage.set(STORAGE_KEY, mode);
-    set({ mode });
+    set({ mode, isYoung: false });
+  },
+  setLevel: (level) => {
+    safeStorage.set(STORAGE_KEY, level);
+    set({ mode: level === 'expert' ? 'expert' : 'explore', isYoung: level === 'young' });
   },
 }));
 

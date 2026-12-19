@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown } from '@/ui/icons';
+import { ArrowDown, Users } from '@/ui/icons';
+import { useModeStore } from '@/ui/mode-store';
 import { FlowOverlay } from './FlowOverlay';
 import { FlowPhaseContext, type FlowPhase } from './flow-phase';
 
@@ -21,12 +22,19 @@ export function QuickLayout({ columns, lead, children }: QuickLayoutProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   /** Cột 2 báo lên qua FlowPhaseContext. */
   const [phase, setPhase] = useState<FlowPhase>('idle');
+  const isYoung = useModeStore((s) => s.isYoung);
   return (
     <section aria-labelledby="quick-title" className="space-y-4">
       <div>
         <h2 id="quick-title" className="font-display text-2xl font-bold">{t('project.quick.title')}</h2>
         <p className="max-w-3xl text-sm text-muted">{lead}</p>
       </div>
+      {isYoung && (
+        <p className="flex max-w-3xl items-start gap-2 rounded border-l-4 border-accent bg-surface p-3 text-base" data-testid="adult-note">
+          <Users className="mt-1 shrink-0" />
+          <span>{t('project.quick.young.adultNote')}</span>
+        </p>
+      )}
       <FlowPhaseContext.Provider value={setPhase}>
         <div ref={gridRef} className="relative grid gap-6 lg:grid-cols-[1.15fr_1fr_1fr] lg:items-center lg:gap-12">
           {columns.map((title, i) => (

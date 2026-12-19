@@ -8,6 +8,7 @@ import { nextClassName } from '@/features/studio/next-class-name';
 import { PacedQuickTrain } from '@/features/studio/quick/PacedQuickTrain';
 import { QuickLayout } from '@/features/studio/quick/QuickLayout';
 import { accuracyScore } from '@/features/studio/quick/score-text';
+import { useModeStore } from '@/ui/mode-store';
 import { addSentence, groupSentences, removeGroup, removeSentence, renameLabel, textGroups, type TextGroup } from '../text-edit';
 import type { TextSampleId } from '../text-samples';
 import type { TextModel } from '../useTextModel';
@@ -77,7 +78,8 @@ export function TextQuickWorkspace({ parsed, config, examples, data, prepareErro
   };
 
   const tokenizeDetail = data ? t('text.quick.tokenizeDetail', { words: data.vocab.terms.length }) : null;
-  const score = model.evaluation ? accuracyScore(t, model.evaluation.testAccuracy, model.evaluation.trainAccuracy) : null;
+  const isYoung = useModeStore((s) => s.isYoung);
+  const score = model.evaluation ? accuracyScore(t, model.evaluation.testAccuracy, model.evaluation.trainAccuracy, isYoung) : null;
   const notReady = prepareError ? t(`text.prepareErrors.${prepareError.code}`, prepareError) : parsed ? null : t('text.quick.needSentences');
 
   return (
