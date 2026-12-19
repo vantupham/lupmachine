@@ -88,6 +88,18 @@ test('xuất gói mô hình văn bản, mở index.html trực tiếp từ máy 
   await runner.getByRole('button', { name: 'Kết nối mạch (Serial)' }).click();
   await expect.poll(() => runner.evaluate(() => (window as unknown as { serialLines: string[] }).serialLines)).toEqual(['che\n']);
   await expect(runner.getByRole('status').filter({ hasText: 'Đã gửi: che' })).toBeVisible();
+  // Tác nhân AI: luật "thấy chê thì báo căng tin", đủ chắc thì làm, có nhật ký
+  const agent = runner.getByTestId('agent-panel');
+  await agent.getByLabel('Ngưỡng tự hành động').fill('0.5');
+  await agent.getByLabel('Khi thấy chê thì').fill('Báo căng tin');
+  await expect(agent.getByTestId('agent-act')).toHaveText(/Báo căng tin/);
+  // nhật ký chỉ ghi khi tình huống đổi: đoán câu khen rồi câu chê lại
+  for (const sentence of ['Cơm ngon, cô bán hàng vui vẻ.', 'Phải chờ rất lâu, bàn ăn bẩn.']) {
+    await runner.getByLabel('Câu cần phân loại').fill(sentence);
+    await runner.getByRole('button', { name: 'Dự đoán' }).click();
+  }
+  await expect(agent.getByTestId('agent-log').getByRole('listitem').first()).toContainText('Báo căng tin');
+  if (process.env.SCREENSHOT_DIR) await agent.screenshot({ path: `${process.env.SCREENSHOT_DIR}/agent-panel.png` });
   // tệp lạ: báo lỗi rõ, không vỡ trang
   await runner.getByLabel('Mở gói mô hình (.zip)').setInputFiles({ name: 'khac.zip', mimeType: 'application/zip', buffer: Buffer.from('không phải zip') });
   await expect(runner.getByRole('alert')).toContainText('Không mở được');
