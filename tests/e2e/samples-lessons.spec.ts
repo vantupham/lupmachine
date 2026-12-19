@@ -249,3 +249,17 @@ test('bài 2: số liệu mẫu (bản đồ, điểm theo epoch, ma trận epoc
   expect(Math.abs((await pctOf(page, 'score-train')) - num(short[0]!))).toBeLessThanOrEqual(1.9);
   expect(Math.abs((await pctOf(page, 'score-test')) - num(short[1]!))).toBeLessThanOrEqual(5.6);
 });
+
+test('bài "Tin nhắn lừa đảo": tạo dự án nạp sẵn 80 tin; điểm, tin lọt lưới và tin qua mặt máy đúng như bài', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('lup.mode', 'expert'));
+  await page.goto('./bai-hoc/tin-nhan-lua-dao');
+  await page.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Tin nhắn này có lừa đảo không?' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('text-size')).toHaveText('80 câu · 2 nhóm');
+  await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();
+  await expect(page.getByTestId('tabular-confusion')).toBeVisible();
+  await expect(page.getByTestId('text-wrong')).toContainText('Cô giáo chủ nhiệm cần phụ huynh chuyển gấp tiền học thêm');
+  await expect(page.getByTestId('text-wrong')).toContainText('Em nhớ uống thuốc sau bữa ăn');
+  await page.getByLabel('Gõ một câu').fill('Con ơi mẹ đây, mẹ đang họp, con đọc cho mẹ dãy số vừa gửi về máy con nhé.');
+  await expect(page.getByTestId('text-prediction')).toHaveText(/bình thường/);
+});
