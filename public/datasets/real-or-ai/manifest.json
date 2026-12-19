@@ -1,0 +1,118 @@
+{
+  "id": "real-or-ai",
+  "version": 1,
+  "size": 400,
+  "changes": "Cắt vuông giữa, thu nhỏ về 400×400 điểm ảnh, nén JPEG, bỏ siêu dữ liệu EXIF.",
+  "images": [
+    {
+      "id": "hedgehog-a",
+      "file": "01.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "FLUX.1 [schnell]; prompted by Emdosis",
+        "source": "https://commons.wikimedia.org/wiki/File:Cute_Hedgehog.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "id": "huts",
+      "file": "02.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Lefcentreright",
+        "source": "https://commons.wikimedia.org/wiki/File:Muzienberg_beach_huts_May_2026.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "soup-a",
+      "file": "03.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "Perchance AI; prompted by John Doe",
+        "source": "https://commons.wikimedia.org/wiki/File:Flourdumplingsoup.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "id": "apple-a",
+      "file": "04.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "George Chernilevsky",
+        "source": "https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "id": "plate",
+      "file": "05.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "Dennis Sylvester Hurd",
+        "source": "https://commons.wikimedia.org/wiki/File:Generative_AI_can_be_used_to_create_realistic_images_of_food_dishes.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "hedgehog-b",
+      "file": "06.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "George Chernilevsky",
+        "source": "https://commons.wikimedia.org/wiki/File:Erinaceus_roumanicus_2020_G2.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "id": "apple-b",
+      "file": "07.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "Midjourney; prompted by The masketta man",
+        "source": "https://commons.wikimedia.org/wiki/File:Green_apple_gen.png",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "id": "soup-b",
+      "file": "08.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Ocdp",
+        "source": "https://commons.wikimedia.org/wiki/File:Suiton_001.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "leek",
+      "file": "09.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "Craiyon algorithm",
+        "source": "https://commons.wikimedia.org/wiki/File:Leek_on_a_white_background.png",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "id": "soup-c",
+      "file": "10.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Melsj",
+        "source": "https://commons.wikimedia.org/wiki/File:Tteok-mandu-guk.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    }
+  ]
+}

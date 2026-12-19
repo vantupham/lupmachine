@@ -548,6 +548,26 @@
       "score": "You got {{correct}}/{{total}} right.",
       "caught": "Caught {{caught}}/{{planted}} planted errors.",
       "retry": "Try again"
+    },
+    "realOrAi": {
+      "loading": "Loading photos…",
+      "loadError": "Could not load the photos ({{message}}). Check the network and reload the page.",
+      "imageAlt": "Photo {{n}}",
+      "question": "Is photo {{n}} real or made by AI?",
+      "kinds": {
+        "real": "Real photo",
+        "ai": "Made by AI"
+      },
+      "answers": {
+        "real": "a real photo",
+        "ai": "an AI-made image"
+      },
+      "right": "Right: this is {{answer}}.",
+      "wrong": "Not quite: this is {{answer}}.",
+      "credit": "Source: {{author}},",
+      "score": "You got {{correct}} of the {{answered}} photos you guessed.",
+      "scoreDone": "You got {{correct}} of {{total}} photos. Looking alone is not enough to be sure.",
+      "retry": "Guess again"
     }
   },
   "about": {
