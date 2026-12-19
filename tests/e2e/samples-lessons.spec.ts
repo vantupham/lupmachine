@@ -263,3 +263,15 @@ test('bài "Tin nhắn lừa đảo": tạo dự án nạp sẵn 80 tin; điểm
   await page.getByLabel('Gõ một câu').fill('Con ơi mẹ đây, mẹ đang họp, con đọc cho mẹ dãy số vừa gửi về máy con nhé.');
   await expect(page.getByTestId('text-prediction')).toHaveText(/bình thường/);
 });
+
+test('bài "Ngày mai có mưa không?": tạo dự án nạp sẵn bảng thời tiết; cây mặc định đạt đúng điểm bài ghi', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('lup.mode', 'expert'));
+  await page.goto('./bai-hoc/ngay-mai-co-mua');
+  await page.getByRole('button', { name: 'Tạo dự án mẫu cho bài này' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Ngày mai có mưa không?' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('table-size')).toHaveText('1098 dòng × 10 cột');
+  await expect(page.getByText(/Weather data by Open-Meteo\.com/)).toBeVisible();
+  await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();
+  await expect(page.getByTestId('tabular-confusion')).toBeVisible();
+  await expect(page.getByText('83.6%', { exact: true }).first()).toBeVisible();
+});

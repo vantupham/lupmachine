@@ -39,6 +39,17 @@ export const TABULAR_SAMPLES: readonly TabularSample[] = [
     defaultTarget: 'Loài',
     load: () => import('@/content/tabular/penguins.csv?raw').then((m) => m.default),
   },
+  {
+    id: 'thoi-tiet',
+    fileName: 'thoi-tiet.csv',
+    rows: 1098,
+    author: 'Open-Meteo.com (Weather data by Open-Meteo.com); Copernicus Climate Change Service (ERA5)',
+    source: 'https://open-meteo.com/',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    defaultTarget: 'Ngày mai có mưa?',
+    load: () => import('@/content/tabular/thoi-tiet.csv?raw').then((m) => m.default),
+  },
 ];
 
 export function findTabularSample(id: string | null): TabularSample | null {

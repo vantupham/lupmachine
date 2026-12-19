@@ -3,4 +3,4 @@
  * dựng trang dùng được mà không cần trình đóng gói hiểu `?raw`.
  */
 export type TextSampleId = 'chu-de' | 'can-tin' | 'tin-nhan';
-export type TabularSampleId = 'iris' | 'penguins';
+export type TabularSampleId = 'iris' | 'penguins' | 'thoi-tiet';
