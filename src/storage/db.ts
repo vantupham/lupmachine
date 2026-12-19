@@ -88,6 +88,8 @@ export interface RunRecord {
   readonly conclusion?: string | undefined;
   /** Tỉ lệ nhận ra từng lớp trên tập Kiểm tra (null: lớp không có ảnh Kiểm tra). */
   readonly classRecall?: readonly (number | null)[] | undefined;
+  /** Thời gian máy thật sự tính (ms), không tính lúc chờ ở chế độ chậm / từng bước; bản ghi cũ không có. */
+  readonly trainMs?: number | undefined;
 }
 
 /** Một lần huấn luyện ở Studio âm thanh, tư thế, văn bản hoặc bảng số (xem schemas/trial). */

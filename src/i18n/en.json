@@ -2838,6 +2838,7 @@
       "compareBody": "Training a large language model (about 175 billion parameters) is estimated to use about 1,287 MWh, {{times}} of times more than this run, as much electricity as hundreds of homes use in a year.",
       "why": "Your model is small and learns from few examples. A large model has billions of parameters, learns from a huge collection of data and runs on thousands of chips for weeks. After that, every question sent to a chatbot uses more electricity.",
       "estimateNote": "A rough estimate: it assumes the computer uses 15 W while computing, with the time measured on this device.",
+      "imageNote": "Counts only the time spent learning, not waiting. It leaves out MobileNet turning photos into vectors, done once per photo.",
       "column": "Training time",
       "ms": "{{value}} ms",
       "seconds": "{{value}} s",

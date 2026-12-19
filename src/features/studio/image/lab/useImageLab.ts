@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { MAX_TRAIN_MS } from '@/core/experiments/train-cost';
 import { useTranslation } from 'react-i18next';
 import { datasetFingerprint } from '@/core/data/fingerprint';
 import type { EpochSnapshot, TrainOptions } from '@/core/ml/softmax-regression';
@@ -93,7 +94,7 @@ export function useImageLab(projectId: string, classes: readonly ClassRecord[], 
     // Chỉ lần huấn luyện MỚI được ghi vào nhật ký (chạy lại thì không lưu trùng).
     const onDone =
       nextOrigin.kind === 'new'
-        ? (done: EpochSnapshot[]) =>
+        ? (done: EpochSnapshot[], computeMs: number) =>
             experiments
               .add({
                 projectId,
@@ -104,6 +105,7 @@ export function useImageLab(projectId: string, classes: readonly ClassRecord[], 
                 metrics: toMetrics(done),
                 ...(runGuess === null ? {} : { guess: { testAccuracy: runGuess } }),
                 ...recallOf(done, ready),
+                ...(computeMs <= MAX_TRAIN_MS ? { trainMs: computeMs } : {}),
               })
               .then((saved) => {
                 if (isMounted.current) setCurrentRunNumber(saved.number);

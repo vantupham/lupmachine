@@ -6,6 +6,7 @@ import { LineChart } from './LineChart';
 import { RotateCcw } from '@/ui/icons';
 import { diffRunSetup } from '@/core/experiments/run-diff';
 import { describeChange, setupOf } from './run-setup';
+import { formatTrainTime } from '@/features/trials/TrainCostNote';
 
 const MAX_COMPARE = 4;
 
@@ -57,6 +58,7 @@ export function ExperimentLog({ runs, fingerprint, canReplay, onReplay, onDelete
                 <th>{t('project.experiments.trainScore')}</th>
                 <th>{t('project.experiments.testScore')}</th>
                 <th>{t('project.experiments.guess')}</th>
+                <th>{t('trials.cost.column')}</th>
                 <th>{t('project.experiments.conclusion')}</th>
                 <th />
               </tr>
@@ -96,6 +98,7 @@ export function ExperimentLog({ runs, fingerprint, canReplay, onReplay, onDelete
                     <td className="font-mono">{pct(last?.trainAccuracy)}</td>
                     <td className="font-mono font-semibold">{pct(last?.testAccuracy)}</td>
                     <td className="font-mono">{pct(run.guess?.testAccuracy)}</td>
+                    <td className="font-mono text-xs" data-testid={`run-time-${run.number}`}>{run.trainMs === undefined ? '–' : formatTrainTime(t, run.trainMs, i18n.language)}</td>
                     <td className="max-w-[16rem] truncate text-xs" title={run.conclusion ?? ''}>{run.conclusion ?? ''}</td>
                     <td className="space-x-2 whitespace-nowrap text-right">
                       {isSameData ? (

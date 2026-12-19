@@ -2838,6 +2838,7 @@
       "compareBody": "Huấn luyện một mô hình ngôn ngữ lớn (khoảng 175 tỉ tham số) được ước tính tốn khoảng 1 287 MWh, gấp {{times}} lần so với lần chạy này, bằng điện hàng trăm hộ gia đình dùng trong một năm.",
       "why": "Mô hình của em nhỏ và học từ ít mẫu. Mô hình lớn có hàng tỉ tham số, học trên kho dữ liệu khổng lồ, chạy trên hàng nghìn chip trong nhiều tuần. Sau đó, mỗi câu hỏi gửi tới chatbot cũng tốn thêm điện.",
       "estimateNote": "Ước lượng thô: giả định máy tính dùng 15 W khi tính toán, thời gian đo trên máy này.",
+      "imageNote": "Chỉ tính lúc máy học, không tính lúc chờ. Chưa tính lúc MobileNet biến ảnh thành vector, việc này làm một lần cho mỗi ảnh.",
       "column": "Thời gian huấn luyện",
       "ms": "{{value}} ms",
       "seconds": "{{value}} giây",

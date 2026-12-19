@@ -7,6 +7,7 @@ import { AutosaveStatus } from '@/ui/AutosaveStatus';
 import { TrendingDown, TrendingUp, TriangleAlert } from '@/ui/icons';
 import { useAutosave } from '@/ui/useAutosave';
 import { describeChange, finalScore, setupOf } from './run-setup';
+import { TrainCostNote } from '@/features/trials/TrainCostNote';
 
 interface RunComparisonProps {
   /** Lần chạy đang hiện. */
@@ -26,6 +27,7 @@ export function RunComparison({ run, previous, onSaveConclusion }: RunComparison
   return (
     <div className="lab-card space-y-3 p-4" data-testid="run-comparison">
       {previous ? <Delta run={run} previous={previous} /> : <p className="text-sm text-muted">{t('project.compare.firstRun')}</p>}
+      {run.trainMs !== undefined && <TrainCostNote ms={run.trainMs} note={t('trials.cost.imageNote')} />}
       <label className="block text-sm">
         <span className="mb-1 block font-medium">{t('project.compare.conclusionLabel')}</span>
         <textarea

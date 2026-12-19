@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_TRAIN_MS } from '@/core/experiments/train-cost';
 import type { LupDatabase, RunRecord } from '../db';
 import { touchProjects } from './touch-project';
 import type { RepositoryDeps } from './project-repository';
@@ -35,6 +36,8 @@ export const newRunSchema = z.object({
   conclusion: conclusionSchema.min(1).optional(),
   /** Tỉ lệ nhận ra từng lớp trên tập Kiểm tra (theo thứ tự classNames; null: lớp không có ảnh Kiểm tra). */
   classRecall: z.array(z.number().min(0).max(1).nullable()).max(50).optional(),
+  /** Thời gian máy thật sự tính (ms), không tính lúc chờ giữa các lượt. */
+  trainMs: z.number().min(0).max(MAX_TRAIN_MS).optional(),
 });
 
 export type NewRunInput = z.infer<typeof newRunSchema>;

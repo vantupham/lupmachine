@@ -107,11 +107,13 @@ describe('ProjectFileRepository', () => {
       counts: { train: 0, test: 0 },
       metrics: [{ epoch: 0, trainLoss: 0.7, trainAccuracy: 0.5, testLoss: 0.7, testAccuracy: 0.5 }],
       guess: { testAccuracy: 0.9 },
+      trainMs: 12.5,
     }).then((saved) => r.experiments.setConclusion(saved.id, 'Máy học nhanh'));
     const copy = await r.files.importProject((await r.files.exportProject(project.id)).bytes);
     expect(await r.notebook.list(copy.id)).toEqual([{ step: 'represent', text: 'Mèo nằm bên trái bản đồ' }]);
     expect((await r.experiments.listRuns(copy.id))[0]?.guess).toEqual({ testAccuracy: 0.9 });
     expect((await r.experiments.listRuns(copy.id))[0]?.conclusion).toBe('Máy học nhanh');
+    expect((await r.experiments.listRuns(copy.id))[0]?.trainMs).toBe(12.5);
   });
 
   test('nhật ký thí nghiệm của Studio văn bản đi theo tệp .lup', async () => {
@@ -124,11 +126,12 @@ describe('ProjectFileRepository', () => {
       metric: 'accuracy',
       scores: { train: 1, test: 0.9 },
       guess: 0.7,
+      trainMs: 3.25,
     });
     await r.trials.setConclusion(saved.id, 'Naive Bayes đủ tốt');
     const copy = await r.files.importProject((await r.files.exportProject(project.id)).bytes);
     const [imported] = await r.trials.list(copy.id);
-    expect(imported).toMatchObject({ number: 1, settings: { kind: 'naive-bayes', alpha: 1, maxN: 1 }, guess: 0.7, conclusion: 'Naive Bayes đủ tốt' });
+    expect(imported).toMatchObject({ number: 1, settings: { kind: 'naive-bayes', alpha: 1, maxN: 1 }, guess: 0.7, conclusion: 'Naive Bayes đủ tốt', trainMs: 3.25 });
   });
 
   test('dự án âm thanh và tư thế', async () => {

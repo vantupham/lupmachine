@@ -33,8 +33,15 @@ export function describeTimes(t: TFunction, times: number, language: string): st
   return t(`trials.cost.digits.${power - scale}`, { unit: t(`trials.cost.scale.${scale}`) });
 }
 
+interface TrainCostNoteProps {
+  /** Thời gian huấn luyện đo được (ms). */
+  readonly ms: number;
+  /** Ghi chú riêng của studio (vd. phần chưa tính vào thời gian). */
+  readonly note?: string;
+}
+
 /** Sau khi huấn luyện: lần này tốn bao nhiêu thời gian và điện, so với một mô hình ngôn ngữ lớn. */
-export function TrainCostNote({ ms }: { readonly ms: number }) {
+export function TrainCostNote({ ms, note }: TrainCostNoteProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const cost = estimateTrainCost(ms);
@@ -58,6 +65,7 @@ export function TrainCostNote({ ms }: { readonly ms: number }) {
           <p>{t('trials.cost.why')}</p>
         </div>
       </details>
+      {note && <p className="text-xs text-muted" data-testid="train-cost-note">{note}</p>}
       <p className="text-xs text-muted">{t('trials.cost.estimateNote')}</p>
     </div>
   );
