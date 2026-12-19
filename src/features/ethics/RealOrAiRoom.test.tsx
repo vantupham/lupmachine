@@ -26,7 +26,8 @@ describe('Thật hay AI tạo?', () => {
     await user.click(within(first).getByRole('button', { name: firstKind === 'ai' ? 'AI tạo' : 'Ảnh thật' }));
     expect(within(first).getByRole('status')).toHaveTextContent('Đúng rồi');
     expect(within(first).getByRole('link', { name: 'Wikimedia Commons' })).toHaveAttribute('href', expect.stringMatching(/^https:\/\/commons\.wikimedia\.org\//));
-    expect(within(first).getByRole('button', { name: 'Ảnh thật' })).toBeDisabled();
+    // Chỉ nút không chọn bị khóa
+    expect(within(first).getByRole('button', { name: firstKind === 'ai' ? 'Ảnh thật' : 'AI tạo' })).toBeDisabled();
     expect(screen.getByTestId('real-or-ai-score')).toHaveTextContent('Em đoán đúng 1/1 ảnh đã đoán.');
 
     // Đoán "Ảnh thật" cho mọi ảnh còn lại: đúng với ảnh thật, sai với ảnh AI
@@ -36,6 +37,9 @@ describe('Thật hay AI tạo?', () => {
     const realRest = manifest.images.slice(1).filter((im) => im.kind === 'real').length;
     expect(screen.getByTestId('real-or-ai-score')).toHaveTextContent(`Em đoán đúng ${1 + realRest}/${manifest.images.length} ảnh.`);
     expect(screen.getAllByText(/Chưa đúng: đây là ảnh do AI tạo/).length).toBeGreaterThan(0);
+    // Ảnh AI ghi nguồn là dự án, không phải Commons
+    const aiIndex = manifest.images.findIndex((im) => im.kind === 'ai');
+    expect(within(screen.getByTestId(`real-or-ai-${aiIndex + 1}`)).getByRole('link', { name: 'LUP Machine' })).toHaveAttribute('href', expect.stringMatching(/^https:\/\/github\.com\//));
 
     await user.click(screen.getByRole('button', { name: 'Đoán lại' }));
     expect(screen.queryByTestId('real-or-ai-score')).toBeNull();

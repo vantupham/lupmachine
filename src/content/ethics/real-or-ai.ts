@@ -1,6 +1,7 @@
 /**
- * "Thật hay AI tạo?": bộ ảnh trong public/datasets/real-or-ai (dựng bằng scripts/build-real-or-ai.py),
- * nửa là ảnh chụp thật, nửa là ảnh do AI tạo, đều thuộc phạm vi công cộng hoặc CC0 trên Wikimedia Commons.
+ * "Thật hay AI tạo?": bộ ảnh món ăn và cảnh quê Việt Nam trong public/datasets/real-or-ai
+ * (dựng bằng scripts/build-real-or-ai.py). Nửa là ảnh chụp thật thuộc phạm vi công cộng hoặc CC0 trên
+ * Wikimedia Commons, nửa là ảnh dự án tạo bằng ChatGPT và phát hành theo CC0.
  * Lời giải thích dưới đây viết sau khi xem từng ảnh: chỉ nêu dấu hiệu thật sự nhìn thấy.
  */
 import { z } from 'zod';
@@ -9,29 +10,34 @@ export const REAL_OR_AI_DATASET = 'real-or-ai';
 
 export const REAL_OR_AI_INTRO = {
   title: 'Thật hay AI tạo?',
-  lead: 'Mười tấm ảnh, nửa chụp thật, nửa do AI tạo. Em đoán từng tấm rồi xem dấu hiệu.',
-  disclaimer: 'Mọi ảnh đều không có người. Ảnh thật và ảnh AI đều lấy từ Wikimedia Commons, ghi rõ nguồn dưới mỗi ảnh.',
+  lead: 'Mười sáu tấm ảnh, nửa chụp thật, nửa do AI tạo. Em đoán từng tấm rồi xem dấu hiệu.',
 } as const;
 
 /** Dấu hiệu nhìn thấy trong từng ảnh (theo `id` trong manifest). */
 export const REAL_OR_AI_CLUES: Readonly<Record<string, string>> = {
-  'hedgehog-a': 'Gai và lông mặt hòa vào nhau mềm mượt, ánh sáng và hậu cảnh mờ đẹp như ảnh quảng cáo. Nhím thật có gai cứng, tách rời từng chiếc.',
-  huts: 'Sơn bong tróc, rong biển và vết chân trên cát: những chi tiết lộn xộn của bãi biển Muizenberg (Nam Phi) mà AI hay làm quá sạch.',
-  'soup-a': 'Bát đặt lệch trên mặt bếp, vành bát không đều, bánh như tan vào nước. Đồ vật đặt "không vững" là dấu hiệu hay gặp.',
-  'apple-a': 'Quả to nhỏ khác nhau, có vết đốm, sợi mây đan có chỗ lỗi. Đồ thật thường không hoàn hảo.',
-  plate: 'Món ăn bóng loáng, rau rắc khắp nơi, chai phía sau chỉ là mảng màu không có nhãn.',
-  'hedgehog-b': 'Từng ngọn cỏ sắc nét, gai nhím tách rời, có cỏ khô dính vào người nhím.',
-  'apple-b': 'Gần như không có dấu hiệu nào: quả táo quá đẹp, ánh sáng như trong phòng chụp. Nhiều ảnh AI không thể nhận ra bằng mắt.',
-  'soup-b': 'Món suiton của Nhật: nấm, củ, bánh có hình dạng không đều, hoa văn trên viền bát liền mạch.',
-  leek: 'Rễ trông như búi chỉ, không dính chút đất nào; lá chuyển màu mượt như tranh vẽ.',
-  'soup-c': 'Canh bánh gạo của Hàn Quốc: rong biển, trứng thái sợi, ớt to nhỏ lộn xộn như ở bàn ăn thật.',
+  'chung-a': 'Lá dong đã luộc ngả màu xám, lạt buộc chồng chéo và thắt nút, bánh gói tay nên méo, không vuông vức.',
+  'pho-a': 'Rất khó nhận ra. Nhìn kỹ góc trái: ống đựng đũa trống không, gạch lát nền có hoa văn méo mó.',
+  'lua-a': 'Lúa xanh đều một màu như tấm thảm. Núi đá, mây mù, đường đất, dây điện: đủ mọi thứ đã ghi trong lời yêu cầu.',
+  'banhmi-a': 'Vỏ bánh nứt lởm chởm, chả cá có chỗ cháy sém, hành tây nhét lộn xộn, khăn giấy nhăn.',
+  'trau-a': 'Trâu và cò đứng yên như tạo dáng, quay về phía máy. Ảnh quá gọn gàng, đúng y lời yêu cầu "trâu, có cò bên cạnh".',
+  'comtam-a': 'Đĩa cơm đã ăn dở: nước sốt loang, hạt cơm vương, miếng sườn có chỗ cháy, góc trái ảnh bị lóa.',
+  sen: 'Lá úa và lối gạch được thêm vào vì lời yêu cầu có ghi. Nhiều nụ sen giống hệt nhau, đứng thẳng như cắm.',
+  'pho-b': 'Bát phở đủ thứ: bò viên, gân, giò, hành lộn xộn. Mép trái còn vệt đen của vật che ống kính.',
+  'bacthang-a': 'Nắng chiếu xiên, chỗ sáng chỗ tối. Bậc ruộng to nhỏ không đều, có mảnh đồi trơ đất.',
+  'chung-b': 'Lạt buộc phẳng đều như băng dính, không thấy nút thắt. Đào, quất bày đủ như ảnh quảng cáo Tết.',
+  'banhmi-b': 'Vỏ bánh nứt thành từng mảng đều như vảy cá, các lát ớt giống hệt nhau.',
+  'lua-b': 'Trời mù, núi đá vôi chìm trong mây, cột điện cao thế ở xa. Ruộng có chỗ cấy thưa, chỗ dày.',
+  'comtam-b': 'Hạt cơm tấm tròn đều như hạt cườm. Trứng, dưa leo, cà chua, đồ chua: món nào cũng bày đủ, không hề xô lệch.',
+  'trau-b': 'Trâu cúi xuống uống nước, có dây thừng xỏ mũi, ảnh hơi nhòe. Con cò đứng khuất sau đám cỏ.',
+  'bacthang-b': 'Mạ cấy thẳng hàng tăm tắp, khóm nào cũng giống nhau, kể cả ở những thửa xa.',
+  'trau-c': 'Đàn trâu ngâm mình chỉ thò đầu lên, sợi dây thừng chăng qua mặt nước, bèo mọc ven bờ.',
 };
 
 export const REAL_OR_AI_STEPS_TITLE = 'Khi gặp một tấm ảnh trên mạng';
 export const REAL_OR_AI_STEPS: readonly string[] = [
   'Nhìn kỹ chỗ dễ sai: chữ, tay, mép đồ vật, bóng đổ, vật đặt có vững không.',
   'Hỏi ảnh từ đâu ra: ai chụp, đăng lần đầu ở đâu. Tìm ngược ảnh để xem nguồn gốc.',
-  'Tìm ghi chú "ảnh do AI tạo" trong bài đăng hoặc trong thông tin của tệp ảnh.',
+  'Tìm ghi chú "ảnh do AI tạo" trong bài đăng hoặc trong thông tin của tệp ảnh. Dấu này dễ mất khi ảnh bị lưu lại hay chụp màn hình.',
   'Không chắc thì đừng chia sẻ như ảnh thật. Ngay cả máy phát hiện ảnh AI cũng có lúc sai.',
 ];
 
@@ -52,6 +58,7 @@ const manifestSchema = z.object({
         credit: z.object({
           author: z.string().trim().min(1).max(200),
           source: httpsUrl,
+          sourceLabel: z.enum(['Wikimedia Commons', 'LUP Machine']),
           license: z.enum(['Public domain', 'CC0']),
           licenseUrl: httpsUrl,
         }),

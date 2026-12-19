@@ -5,111 +5,193 @@
   "changes": "Cắt vuông giữa, thu nhỏ về 400×400 điểm ảnh, nén JPEG, bỏ siêu dữ liệu EXIF.",
   "images": [
     {
-      "id": "hedgehog-a",
+      "id": "chung-a",
       "file": "01.jpg",
-      "kind": "ai",
-      "credit": {
-        "author": "FLUX.1 [schnell]; prompted by Emdosis",
-        "source": "https://commons.wikimedia.org/wiki/File:Cute_Hedgehog.jpg",
-        "license": "Public domain",
-        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
-      }
-    },
-    {
-      "id": "huts",
-      "file": "02.jpg",
       "kind": "real",
       "credit": {
-        "author": "Lefcentreright",
-        "source": "https://commons.wikimedia.org/wiki/File:Muzienberg_beach_huts_May_2026.jpg",
+        "author": "Syced",
+        "source": "https://commons.wikimedia.org/wiki/File:Banh_Chung_in_Vietnam.jpg",
+        "sourceLabel": "Wikimedia Commons",
         "license": "CC0",
         "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
       }
     },
     {
-      "id": "soup-a",
+      "id": "pho-a",
+      "file": "02.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://github.com/vantupham/lupmachine/blob/main/public/datasets/README.md",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "lua-a",
       "file": "03.jpg",
       "kind": "ai",
       "credit": {
-        "author": "Perchance AI; prompted by John Doe",
-        "source": "https://commons.wikimedia.org/wiki/File:Flourdumplingsoup.jpg",
-        "license": "Public domain",
-        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://github.com/vantupham/lupmachine/blob/main/public/datasets/README.md",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     },
     {
-      "id": "apple-a",
+      "id": "banhmi-a",
       "file": "04.jpg",
       "kind": "real",
       "credit": {
-        "author": "George Chernilevsky",
-        "source": "https://commons.wikimedia.org/wiki/File:Apples_in_basket_2018_G1.jpg",
-        "license": "Public domain",
-        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+        "author": "Phương Huy",
+        "source": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_ch%E1%BA%A3_c%C3%A1_SG_ng11th10n2022_(1).jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
       }
     },
     {
-      "id": "plate",
+      "id": "trau-a",
       "file": "05.jpg",
       "kind": "ai",
       "credit": {
-        "author": "Dennis Sylvester Hurd",
-        "source": "https://commons.wikimedia.org/wiki/File:Generative_AI_can_be_used_to_create_realistic_images_of_food_dishes.jpg",
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://github.com/vantupham/lupmachine/blob/main/public/datasets/README.md",
+        "sourceLabel": "LUP Machine",
         "license": "CC0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     },
     {
-      "id": "hedgehog-b",
+      "id": "comtam-a",
       "file": "06.jpg",
       "kind": "real",
       "credit": {
-        "author": "George Chernilevsky",
-        "source": "https://commons.wikimedia.org/wiki/File:Erinaceus_roumanicus_2020_G2.jpg",
-        "license": "Public domain",
-        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
-      }
-    },
-    {
-      "id": "apple-b",
-      "file": "07.jpg",
-      "kind": "ai",
-      "credit": {
-        "author": "Midjourney; prompted by The masketta man",
-        "source": "https://commons.wikimedia.org/wiki/File:Green_apple_gen.png",
-        "license": "Public domain",
-        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
-      }
-    },
-    {
-      "id": "soup-b",
-      "file": "08.jpg",
-      "kind": "real",
-      "credit": {
-        "author": "Ocdp",
-        "source": "https://commons.wikimedia.org/wiki/File:Suiton_001.jpg",
+        "author": "Phương Huy",
+        "source": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_t%E1%BA%A5m_SG_(c%C6%A1m_s%C6%B0%E1%BB%9Dn)_ng27th9n2020_(2).jpg",
+        "sourceLabel": "Wikimedia Commons",
         "license": "CC0",
         "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
       }
     },
     {
-      "id": "leek",
-      "file": "09.jpg",
+      "id": "sen",
+      "file": "07.jpg",
       "kind": "ai",
       "credit": {
-        "author": "Craiyon algorithm",
-        "source": "https://commons.wikimedia.org/wiki/File:Leek_on_a_white_background.png",
-        "license": "Public domain",
-        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://github.com/vantupham/lupmachine/blob/main/public/datasets/README.md",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     },
     {
-      "id": "soup-c",
-      "file": "10.jpg",
+      "id": "pho-b",
+      "file": "08.jpg",
       "kind": "real",
       "credit": {
-        "author": "Melsj",
-        "source": "https://commons.wikimedia.org/wiki/File:Tteok-mandu-guk.jpg",
+        "author": "KoheiU",
+        "source": "https://commons.wikimedia.org/wiki/File:Pho_(photographed_in_Chau_Khe,_Con_Cuong,_Nghe_An).jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "bacthang-a",
+      "file": "09.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Quangpraha",
+        "source": "https://commons.wikimedia.org/wiki/File:Terraced_paddy_fields,_Sonla,_Vietnam.jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "chung-b",
+      "file": "10.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://github.com/vantupham/lupmachine/blob/main/public/datasets/README.md",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "banhmi-b",
+      "file": "11.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://github.com/vantupham/lupmachine/blob/main/public/datasets/README.md",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "lua-b",
+      "file": "12.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "KoheiU",
+        "source": "https://commons.wikimedia.org/wiki/File:Rice_field_near_Nua_village,_Con_Cuong,_Nghe_An.jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "comtam-b",
+      "file": "13.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://github.com/vantupham/lupmachine/blob/main/public/datasets/README.md",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "trau-b",
+      "file": "14.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Bernard Spragg. NZ from Christchurch, New Zealand",
+        "source": "https://commons.wikimedia.org/wiki/File:Water_buffalo._(9391143988).jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "bacthang-b",
+      "file": "15.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://github.com/vantupham/lupmachine/blob/main/public/datasets/README.md",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "trau-c",
+      "file": "16.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Dinkum",
+        "source": "https://commons.wikimedia.org/wiki/File:Les_bufles_se_baignent.JPG",
+        "sourceLabel": "Wikimedia Commons",
         "license": "CC0",
         "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
       }
