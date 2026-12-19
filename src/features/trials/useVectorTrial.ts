@@ -10,7 +10,8 @@ export interface VectorTrial<Setup extends TrialSetupLike | null> {
   readonly log: TrialLog;
   readonly setup: Setup;
   readonly canGuess: boolean;
-  readonly recordTrained: (model: TrainedVectorModel) => void;
+  /** `trainMs`: thời gian huấn luyện đo được (ms). */
+  readonly recordTrained: (model: TrainedVectorModel, trainMs?: number) => void;
 }
 
 /** Nhật ký thí nghiệm cho Studio âm thanh và tư thế (bộ phân loại vector: hồi quy logistic hoặc k-NN). */
@@ -21,10 +22,11 @@ export function useVectorTrial(projectId: string, base: TrialBase | null, settin
   const log = useTrialLog(projectId);
   const setup: TrialSetupLike | null = base ? { ...base, settings: { ...settings } } : null;
   const canGuess = (base?.data.test ?? 0) > 0;
-  const recordTrained = (model: TrainedVectorModel) => {
+  const recordTrained = (model: TrainedVectorModel, trainMs?: number) => {
     if (!setup || !data) return;
     const result = evaluateVectors(model, data);
-    void log.record(classificationTrial(setup, { train: result.trainAccuracy, test: result.testAccuracy }, result.confusion), canGuess);
+    const input = classificationTrial(setup, { train: result.trainAccuracy, test: result.testAccuracy }, result.confusion);
+    void log.record(trainMs === undefined ? input : { ...input, trainMs }, canGuess);
   };
   return { log, setup, canGuess, recordTrained };
 }

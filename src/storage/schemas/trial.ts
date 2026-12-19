@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_TRAIN_MS } from '@/core/experiments/train-cost';
 
 /**
  * Một lần huấn luyện ở các Studio huấn luyện tức thì (âm thanh, tư thế, văn bản, bảng số):
@@ -44,6 +45,8 @@ export const newTrialSchema = trialSetupSchema
     /** Điểm Kiểm tra học sinh đoán trước khi huấn luyện (0–1). */
     guess: fraction.optional(),
     conclusion: z.string().trim().min(1).max(TRIAL_CONCLUSION_MAX_LENGTH).optional(),
+    /** Thời gian huấn luyện đo được trên máy học sinh (ms); bản ghi cũ không có. */
+    trainMs: z.number().min(0).max(MAX_TRAIN_MS).optional(),
   })
   .strict();
 

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { evaluateVectors, trainVectorModel, type TrainedVectorModel, type VectorData, type VectorModelSettings } from '@/core/ml/vector-classifier';
+import { timed } from '@/core/experiments/train-cost';
 import { useVectorTrial, type TrialBase } from '@/features/trials/useVectorTrial';
 
 export const DEFAULT_VECTOR_SETTINGS: VectorModelSettings = { kind: 'logistic', c: 1, k: 3 };
@@ -26,9 +27,9 @@ export function useVectorModel(projectId: string, trialBase: TrialBase | null, d
   /** Huấn luyện với cài đặt hiện tại (gần như tức thì) và ghi vào nhật ký. Trả về null nếu chưa đủ dữ liệu. */
   const train = (): TrainedVectorModel | null => {
     if (!data) return null;
-    const model = trainVectorModel(data, settings);
+    const { value: model, ms } = timed(() => trainVectorModel(data, settings));
     setTrained((prev) => ({ key, model, count: (prev?.count ?? 0) + 1 }));
-    trial.recordTrained(model);
+    trial.recordTrained(model, ms);
     return model;
   };
 

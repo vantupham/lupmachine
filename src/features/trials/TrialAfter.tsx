@@ -8,6 +8,7 @@ import { TrendingDown, TrendingUp, TriangleAlert } from '@/ui/icons';
 import { useAutosave } from '@/ui/useAutosave';
 import { describeDelta, describeTrialChange, formatScore } from './trial-text';
 import type { TrialLog } from './useTrialLog';
+import { formatTrainTime, TrainCostNote } from './TrainCostNote';
 import { ResultCardActions } from '@/features/share/ResultCardActions';
 import { canMakeResultCard } from '@/features/share/result-card';
 
@@ -78,6 +79,7 @@ function TrialResult({ trial, previous, onSaveConclusion }: TrialResultProps) {
       ) : (
         <p className="text-sm text-muted">{t('project.compare.firstRun')}</p>
       )}
+      {trial.trainMs !== undefined && <TrainCostNote ms={trial.trainMs} />}
       <label className="block text-sm">
         <span className="mb-1 block font-medium">{t('project.compare.conclusionLabel')}</span>
         <textarea
@@ -170,6 +172,7 @@ export function TrialTable({ trials }: { readonly trials: readonly TrialRecord[]
             <th scope="col" className="font-normal">{t('project.experiments.trainScore')}</th>
             <th scope="col" className="font-normal">{t('project.experiments.testScore')}</th>
             <th scope="col" className="font-normal">{t('project.experiments.guess')}</th>
+            <th scope="col" className="font-normal">{t('trials.cost.column')}</th>
             <th scope="col" className="font-normal">{t('project.experiments.conclusion')}</th>
           </tr>
         </thead>
@@ -190,6 +193,7 @@ export function TrialTable({ trials }: { readonly trials: readonly TrialRecord[]
                 <td className="font-mono">{formatScore(trial.metric, trial.scores.train, i18n.language)}</td>
                 <td className="font-mono font-semibold">{formatScore(trial.metric, trial.scores.test, i18n.language)}</td>
                 <td className="font-mono">{trial.guess === undefined ? '–' : `${Math.round(trial.guess * 100)}%`}</td>
+                <td className="font-mono" data-testid="trial-time">{trial.trainMs === undefined ? '–' : formatTrainTime(t, trial.trainMs, i18n.language)}</td>
                 <td className="max-w-[16rem] truncate text-xs" title={trial.conclusion ?? ''}>{trial.conclusion ?? ''}</td>
               </tr>
             );

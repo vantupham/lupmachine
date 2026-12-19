@@ -14,6 +14,13 @@ test('Studio văn bản: bộ góp ý căng tin, huấn luyện, giải thích t
   await expect(page.getByTestId('text-size')).toHaveText('80 câu · 2 nhóm');
   await page.getByRole('button', { name: 'Huấn luyện', exact: true }).click();
   await expect(page.getByTestId('tabular-confusion')).toBeVisible();
+  // Chi phí huấn luyện: thời gian, điện ước tính, so với mô hình ngôn ngữ lớn
+  const cost = page.getByTestId('train-cost');
+  await expect(cost).toContainText(/huấn luyện mất [\d,]+ (ms|giây)/);
+  await cost.getByText('So với một mô hình ngôn ngữ lớn').click();
+  await expect(page.getByTestId('train-cost-compare')).toContainText(/gấp hàng .* lần/);
+  await expect(page.getByTestId('trial-time').first()).toHaveText(/[\d,]+ (ms|giây)/);
+  if (process.env.SCREENSHOT_DIR) await page.getByTestId('trial-result').screenshot({ path: `${process.env.SCREENSHOT_DIR}/train-cost.png` });
 
   await page.getByLabel('Gõ một câu').fill('Cơm ngon, cô bán hàng vui vẻ.');
   await expect(page.getByTestId('text-prediction')).toHaveText(/khen/);
