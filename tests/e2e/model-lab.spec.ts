@@ -84,6 +84,12 @@ test('quy trình đầy đủ với MobileNetV2 thật: dữ liệu → biểu d
   await expect(page.getByText('Xong 50 lượt học.')).toBeVisible({ timeout: 60_000 });
   const testScore = Number((await page.getByTestId('score-test').textContent())?.replace(',', '.').replace(/[^\d.]/g, ''));
   expect(testScore).toBeGreaterThanOrEqual(75);
+  // Chi phí huấn luyện: chỉ tính lúc máy học, có ghi chú phần MobileNet; nhật ký có cột thời gian
+  const cost = page.getByTestId('run-comparison').getByTestId('train-cost');
+  await expect(cost).toContainText(/huấn luyện mất [\d,]+ (ms|giây)/);
+  await expect(cost.getByTestId('train-cost-note')).toContainText('MobileNet');
+  await expect(page.getByTestId('run-time-1')).toHaveText(/[\d,]+ (ms|giây)/);
+  if (process.env.SCREENSHOT_DIR) await page.getByTestId('run-comparison').screenshot({ path: `${process.env.SCREENSHOT_DIR}/image-train-cost.png` });
 
   // Khung "Mã Python": chạy lại chương trình với vector MobileNet thật vừa tính.
   const trace = page.locator('[data-program="softmax_train.py"]');

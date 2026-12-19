@@ -26,7 +26,9 @@ export function useTraining() {
   const timerRef = useRef<number | null>(null);
   const speedRef = useRef<TrainingSpeed>('normal');
   const collectedRef = useRef<EpochSnapshot[]>([]);
-  const onDoneRef = useRef<((snapshots: EpochSnapshot[]) => void) | null>(null);
+  const onDoneRef = useRef<((snapshots: EpochSnapshot[], computeMs: number) => void) | null>(null);
+  /** Tổng thời gian máy thật sự tính các lượt (ms): không cộng lúc chờ ở chế độ chậm hay từng bước. */
+  const computeMsRef = useRef(0);
 
   const clearTimer = () => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -34,11 +36,13 @@ export function useTraining() {
   };
 
   const advance = useCallback((): boolean => {
+    const begin = performance.now();
     const next = generatorRef.current?.next();
+    computeMsRef.current += Math.max(0, performance.now() - begin);
     if (!next || next.done) {
       generatorRef.current = null;
       setStatus('done');
-      onDoneRef.current?.(collectedRef.current);
+      onDoneRef.current?.(collectedRef.current, computeMsRef.current);
       onDoneRef.current = null;
       return false;
     }
@@ -64,12 +68,13 @@ export function useTraining() {
       data: TrainingData,
       options: TrainOptions,
       speed: TrainingSpeed,
-      onDone?: (snapshots: EpochSnapshot[]) => void,
+      onDone?: (snapshots: EpochSnapshot[], computeMs: number) => void,
     ) => {
       clearTimer();
       speedRef.current = speed;
       generatorRef.current = trainSoftmax(data.train, data.test, options);
       collectedRef.current = [];
+      computeMsRef.current = 0;
       onDoneRef.current = onDone ?? null;
       setSnapshots([]);
       setStatus('running');

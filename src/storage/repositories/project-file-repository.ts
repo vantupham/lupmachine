@@ -108,6 +108,7 @@ export function createDexieProjectFileRepository(db: LupDatabase, deps: Reposito
           ...(run.guess ? { guess: run.guess } : {}),
           ...(run.conclusion ? { conclusion: run.conclusion } : {}),
           ...(run.classRecall ? { classRecall: [...run.classRecall] } : {}),
+          ...(run.trainMs !== undefined ? { trainMs: run.trainMs } : {}),
         })),
       modelCard: card ? pickModelCardFields(card) : null,
       notes: await notebook.list(project.id),
@@ -126,6 +127,7 @@ export function createDexieProjectFileRepository(db: LupDatabase, deps: Reposito
             ...(trial.classRecall ? { classRecall: trial.classRecall } : {}),
             ...(trial.guess !== undefined ? { guess: trial.guess } : {}),
             ...(trial.conclusion ? { conclusion: trial.conclusion } : {}),
+            ...(trial.trainMs !== undefined ? { trainMs: trial.trainMs } : {}),
           }),
         ),
     };
