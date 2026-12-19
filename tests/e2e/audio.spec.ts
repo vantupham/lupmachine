@@ -40,6 +40,7 @@ test('Studio âm thanh: âm thanh mẫu, thu bằng micro (giả), tải tệp W
   await expect(page.getByTestId('clip-count-2')).toHaveText('16 đoạn');
 
   // micro giả của Chromium: thu 1 giây vào nhóm "Trống" → thêm đúng 1 đoạn
+  await expect(page.getByTestId('consent-note').first()).toContainText('xin phép bạn trước khi ghi âm');
   await page.getByTestId('clip-count-2').locator('xpath=ancestor::li[1]').getByRole('button', { name: 'Thu 1 giây' }).click();
   await expect(page.getByTestId('clip-count-2')).toHaveText('17 đoạn', { timeout: 15_000 });
 

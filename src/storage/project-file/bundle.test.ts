@@ -71,7 +71,7 @@ describe('tệp dự án .lup', () => {
   });
 
   test('thẻ mô hình đi kèm mọi loại dự án', () => {
-    const modelCard = { authors: 'Nhóm 2', purpose: 'Phân loại', data: 'Tự chụp', performance: '9/10', limitations: 'Ảnh tối', misuse: 'Chấm điểm' };
+    const modelCard = { authors: 'Nhóm 2', purpose: 'Phân loại', data: 'Tự chụp', performance: '9/10', limitations: 'Ảnh tối', affected: 'Bạn cùng lớp', misuse: 'Chấm điểm' };
     for (const type of ['image', 'text'] as const) {
       const bytes = encodeBundle({ ...empty(type), modelCard });
       expect(Object.keys(unzipSync(bytes))).toContain('model-card.json');

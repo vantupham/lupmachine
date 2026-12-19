@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ConsentNote } from '@/ui/ConsentNote';
 import { useTranslation } from 'react-i18next';
 import type { PoseKind } from '@/core/pose/features';
 import { grabFrame, handGuideBox, loadDetector, type PoseDetection } from './pose-io.browser';
@@ -78,6 +79,7 @@ export function PoseCamera({ kind, onDetection, jointValues }: PoseCameraProps) 
   const box = latest?.box ?? null;
   return (
     <div className="space-y-2">
+      {kind === 'body' && <ConsentNote kind="body" />}
       <div className="relative overflow-hidden rounded border border-rule bg-ink">
         <video ref={videoRef} muted playsInline className="block h-auto w-full -scale-x-100" aria-label={t('pose.camera.video')} />
         {latest && (

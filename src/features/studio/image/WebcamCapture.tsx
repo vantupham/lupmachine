@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ConsentNote } from '@/ui/ConsentNote';
 import { useTranslation } from 'react-i18next';
 import type { StoredImage } from '@/storage/db';
 import { Dialog } from '@/ui/Dialog';
@@ -182,6 +183,7 @@ export function WebcamCapture({ title, remaining, captureFrame, prepare, onDone 
               ))}
             </ul>
           )}
+          <ConsentNote kind="face" />
           <p className="text-xs text-muted"><Lock /> {t('project.webcam.privacy')}</p>
         </div>
       </div>

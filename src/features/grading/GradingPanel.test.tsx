@@ -13,7 +13,7 @@ import { sampleAssignment } from '../../../tests/setup/sample-assignment';
 configure({ asyncUtilTimeout: 10_000 });
 
 const meta = { appVersion: '0.1.0', createdAt: '2026-11-25T10:00:00.000Z' };
-const card = { authors: 'An', purpose: 'Phân loại rác', data: 'Tự chụp', performance: '80%', limitations: 'Ảnh tối', misuse: 'Phạt bạn' };
+const card = { authors: 'An', purpose: 'Phân loại rác', data: 'Tự chụp', performance: '80%', limitations: 'Ảnh tối', affected: 'Bạn cùng lớp', misuse: 'Phạt bạn' };
 
 function project(): ProjectBundle {
   return {

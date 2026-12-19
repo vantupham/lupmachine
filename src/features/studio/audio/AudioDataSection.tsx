@@ -1,4 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
+import { ConsentNote } from '@/ui/ConsentNote';
 import { useTranslation } from 'react-i18next';
 import type { AudioClipRecord, ClassRecord } from '@/storage/db';
 import { clipSamples, MAX_CLIPS_PER_CLASS } from '@/storage/repositories/audio-repository';
@@ -174,6 +175,7 @@ export function AudioDataSection({ classes, clips, actions }: AudioDataSectionPr
         <Plus /> {t('audio.data.addClass')}
       </button>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <ConsentNote kind="voice" />
       <p className="text-xs text-muted">{t('audio.data.privacy')}</p>
     </div>
   );

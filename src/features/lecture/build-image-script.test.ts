@@ -268,7 +268,7 @@ describe('buildImageLecture', () => {
   });
 
   test('mặc định không đưa chữ học sinh viết (kết luận, thẻ mô hình) vào video', () => {
-    const modelCard = { authors: 'Nhóm 3', purpose: '', data: '', performance: '', limitations: 'Ảnh chụp tối dễ sai.', misuse: '' };
+    const modelCard = { authors: 'Nhóm 3', purpose: '', data: '', performance: '', limitations: 'Ảnh chụp tối dễ sai.', affected: '', misuse: '' };
     const hidden = allText(buildImageLecture(vi, 'vi', baseInput({ modelCard }))!);
     expect(hidden).not.toContain('Em nghĩ');
     expect(hidden).not.toContain('Ảnh chụp tối');

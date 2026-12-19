@@ -17,9 +17,10 @@ test('Thẻ mô hình: điền từ studio, còn sau khi tải lại, đi theo t
   await page.getByLabel(/Dữ liệu lấy từ đâu/).fill('Phiếu góp ý của học sinh, đã bỏ tên');
   await page.getByLabel(/Mô hình làm tốt đến đâu/).fill('Đúng khoảng 80% câu Kiểm tra');
   await page.getByLabel(/Khi nào mô hình dễ sai/).fill('Câu mỉa mai, câu viết không dấu');
+  await page.getByLabel(/Ai bị ảnh hưởng/).fill('Cô căng tin đọc góp ý; đoán sai thì bỏ sót lời chê');
   await page.getByLabel(/Không nên dùng/).fill('Đánh giá nhân viên căng tin');
   await page.getByRole('button', { name: 'Lưu thẻ' }).click();
-  await expect(page.getByTestId('model-card-completeness')).toHaveText(/Đã trả lời đủ 5 câu hỏi/);
+  await expect(page.getByTestId('model-card-completeness')).toHaveText(/Đã trả lời đủ 6 câu hỏi/);
 
   await page.reload();
   await expect(page.getByLabel(/Khi nào mô hình dễ sai/)).toHaveValue('Câu mỉa mai, câu viết không dấu');

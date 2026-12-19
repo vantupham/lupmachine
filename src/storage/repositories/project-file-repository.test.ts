@@ -89,7 +89,7 @@ describe('ProjectFileRepository', () => {
   test('thẻ mô hình đi theo tệp .lup', async () => {
     const r = repos();
     const project = await r.projects.create({ name: 'Có thẻ', projectType: 'text' });
-    const card = { authors: 'Lan', purpose: 'Phân loại ý kiến', data: 'Phiếu khảo sát', performance: '80%', limitations: 'Câu mỉa mai', misuse: 'Đánh giá giáo viên' };
+    const card = { authors: 'Lan', purpose: 'Phân loại ý kiến', data: 'Phiếu khảo sát', performance: '80%', limitations: 'Câu mỉa mai', affected: 'Bạn cùng lớp', misuse: 'Đánh giá giáo viên' };
     await r.cards.save(project.id, card);
     const copy = await r.files.importProject((await r.files.exportProject(project.id)).bytes);
     expect(await r.cards.get(copy.id)).toMatchObject(card);

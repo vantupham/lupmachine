@@ -57,6 +57,7 @@ test('lớp học qua tệp: giáo viên tạo .lupa (kèm dự án mẫu), họ
   await student.getByLabel(/Dữ liệu lấy từ đâu/).fill('Bộ ảnh mẫu của thầy');
   await student.getByLabel(/Mô hình làm tốt đến đâu/).fill('Chưa huấn luyện');
   await student.getByLabel(/Khi nào mô hình dễ sai/).fill('Hình vẽ nghiêng');
+  await student.getByLabel(/Ai bị ảnh hưởng/).fill('Các bạn trong lớp chơi trò đoán hình');
   await student.getByLabel(/Không nên dùng/).fill('Chấm bài vẽ của bạn');
   await student.getByRole('button', { name: 'Lưu thẻ' }).click();
   await expect(student.getByTestId('model-card-completeness')).toHaveText(/Đã trả lời đủ/);

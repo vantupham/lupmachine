@@ -141,7 +141,7 @@
   },
   "modelCard": {
     "title": "Thẻ mô hình",
-    "lead": "Trả lời 5 câu hỏi để người khác biết mô hình làm gì, khi nào không nên tin.",
+    "lead": "Trả lời 6 câu hỏi để người khác biết mô hình làm gì, khi nào không nên tin.",
     "backToProject": "Quay lại dự án",
     "authors": "Người làm",
     "authorsPlaceholder": "Tên em hoặc tên nhóm (không bắt buộc)",
@@ -166,8 +166,13 @@
         "hint": "Ví dụ: ảnh thiếu sáng, nền lạ, giọng vùng miền khác, người có độ tuổi hay màu da chưa có trong dữ liệu.",
         "short": "khi nào dễ sai"
       },
+      "affected": {
+        "label": "5. Ai bị ảnh hưởng khi mô hình đúng hoặc sai?",
+        "hint": "Ai dùng mô hình, ai bị mô hình đoán về mình? Nếu đoán sai, ai chịu thiệt và thiệt thế nào?",
+        "short": "ai bị ảnh hưởng"
+      },
       "misuse": {
-        "label": "5. Không nên dùng mô hình này để…",
+        "label": "6. Không nên dùng mô hình này để…",
         "hint": "Những việc mà nếu mô hình đoán sai sẽ gây hại hoặc bất công cho ai đó.",
         "short": "không nên dùng để"
       }
@@ -189,7 +194,7 @@
     "saved": "Đã lưu thẻ mô hình.",
     "saveError": "Không lưu được: {{message}}",
     "unsaved": "Có thay đổi chưa lưu.",
-    "complete": "Đã trả lời đủ 5 câu hỏi.",
+    "complete": "Đã trả lời đủ 6 câu hỏi.",
     "missing": "Còn thiếu: {{fields}}.",
     "print": "In thẻ",
     "printHeading": "Thẻ mô hình: {{name}}",
@@ -4921,5 +4926,10 @@
       "freeze": "Camera đang chạy. Em dừng hình để ghi quyết định cho khung hình đó.",
       "cameraOff": "Camera đang chạy. Em tắt camera, khung hình cuối được giữ lại để ghi."
     }
+  },
+  "consent": {
+    "face": "Ảnh có khuôn mặt là dữ liệu cá nhân. Em xin phép bạn trước khi chụp, và không dạy máy nhận ra một người cụ thể.",
+    "voice": "Giọng nói cũng là dữ liệu cá nhân. Em xin phép bạn trước khi ghi âm, và không nói họ tên, số điện thoại hay chuyện riêng.",
+    "body": "Dáng người có thể cho biết đó là ai. Em xin phép bạn trước khi quay, và chỉ dùng dữ liệu trong lớp."
   }
 }
