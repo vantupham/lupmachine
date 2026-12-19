@@ -16,7 +16,7 @@ export const lessonWeather: Lesson = {
   minutes: 45,
   title: 'Ngày mai có mưa không?',
   summary:
-    'Dùng số liệu thời tiết thật của Hà Nội, Đà Nẵng và TP.HCM để dạy máy đoán ngày mai có mưa. Máy có giỏi hơn kinh nghiệm "hôm nay mưa thì mai mưa" không, cột nào quan trọng nhất, và vì sao cây quyết định càng sâu chưa chắc càng giỏi?',
+    'Dùng số liệu thời tiết thật của Hà Nội, Đà Nẵng, TP.HCM để dạy máy đoán ngày mai có mưa. Máy có giỏi hơn kinh nghiệm "hôm nay mưa thì mai mưa" không, và cây quyết định càng sâu có càng giỏi?',
   track: 'words-tables',
   start: { kind: 'tabular', sample: 'thoi-tiet' },
   classNames: ['có', 'không'],
