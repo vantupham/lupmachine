@@ -1,4 +1,4 @@
-import { BrainCircuit, ChartLine, ChartScatter, GitFork, MessagesSquare, Target, TrendingDown, type IconComponent } from '@/ui/icons';
+import { BrainCircuit, ChartLine, ChartScatter, GitFork, MessagesSquare, Route, Target, TrendingDown, type IconComponent } from '@/ui/icons';
 import type { PlaygroundAlgo } from './catalog';
 
 const ICONS: Readonly<Record<PlaygroundAlgo, IconComponent>> = {
@@ -9,6 +9,7 @@ const ICONS: Readonly<Record<PlaygroundAlgo, IconComponent>> = {
   'k-means': ChartScatter,
   'neural-network': BrainCircuit,
   'retrieval-chatbot': MessagesSquare,
+  'reinforcement-learning': Route,
 };
 
 /** Icon của một thuật toán trên thẻ của trang Thuật toán. */
