@@ -1,0 +1,2 @@
+import{c as e,t}from"./useImageLecture-BPWRMrbL.js";import{t as n}from"./react-BYpMd_nO.js";var r=n();function i({projectId:n,projectName:i,classes:a,samples:o,onClose:s}){return(0,r.jsx)(e,{projectId:n,projectName:i,classNames:a.map(e=>e.name),useLecture:e=>t(n,i,a,o,e),onClose:s})}export{i as ImageLecturePanel};
+//# sourceMappingURL=ImageLecturePanel-BW125Ubb.js.map

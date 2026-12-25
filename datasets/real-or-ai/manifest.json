@@ -1,0 +1,200 @@
+{
+  "id": "real-or-ai",
+  "version": 1,
+  "size": 400,
+  "changes": "Cắt vuông giữa, thu nhỏ về 400×400 điểm ảnh, nén JPEG, bỏ siêu dữ liệu EXIF.",
+  "images": [
+    {
+      "id": "chung-a",
+      "file": "01.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Syced",
+        "source": "https://commons.wikimedia.org/wiki/File:Banh_Chung_in_Vietnam.jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "pho-a",
+      "file": "02.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://lupmachine.com/dao-duc/",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "lua-a",
+      "file": "03.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://lupmachine.com/dao-duc/",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "banhmi-a",
+      "file": "04.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Phương Huy",
+        "source": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_ch%E1%BA%A3_c%C3%A1_SG_ng11th10n2022_(1).jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "trau-a",
+      "file": "05.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://lupmachine.com/dao-duc/",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "comtam-a",
+      "file": "06.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Phương Huy",
+        "source": "https://commons.wikimedia.org/wiki/File:C%C6%A1m_t%E1%BA%A5m_SG_(c%C6%A1m_s%C6%B0%E1%BB%9Dn)_ng27th9n2020_(2).jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "sen",
+      "file": "07.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://lupmachine.com/dao-duc/",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "pho-b",
+      "file": "08.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "KoheiU",
+        "source": "https://commons.wikimedia.org/wiki/File:Pho_(photographed_in_Chau_Khe,_Con_Cuong,_Nghe_An).jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "bacthang-a",
+      "file": "09.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Quangpraha",
+        "source": "https://commons.wikimedia.org/wiki/File:Terraced_paddy_fields,_Sonla,_Vietnam.jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "chung-b",
+      "file": "10.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://lupmachine.com/dao-duc/",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "banhmi-b",
+      "file": "11.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://lupmachine.com/dao-duc/",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "lua-b",
+      "file": "12.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "KoheiU",
+        "source": "https://commons.wikimedia.org/wiki/File:Rice_field_near_Nua_village,_Con_Cuong,_Nghe_An.jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "comtam-b",
+      "file": "13.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://lupmachine.com/dao-duc/",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "trau-b",
+      "file": "14.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Bernard Spragg. NZ from Christchurch, New Zealand",
+        "source": "https://commons.wikimedia.org/wiki/File:Water_buffalo._(9391143988).jpg",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "id": "bacthang-b",
+      "file": "15.jpg",
+      "kind": "ai",
+      "credit": {
+        "author": "ChatGPT (OpenAI)",
+        "source": "https://lupmachine.com/dao-duc/",
+        "sourceLabel": "LUP Machine",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "id": "trau-c",
+      "file": "16.jpg",
+      "kind": "real",
+      "credit": {
+        "author": "Dinkum",
+        "source": "https://commons.wikimedia.org/wiki/File:Les_bufles_se_baignent.JPG",
+        "sourceLabel": "Wikimedia Commons",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    }
+  ]
+}

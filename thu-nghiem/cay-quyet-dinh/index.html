@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; &#39;wasm-unsafe-eval&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; media-src &#39;self&#39; blob: mediastream:; connect-src &#39;self&#39; blob: data:; worker-src &#39;self&#39; blob:; font-src &#39;self&#39;; object-src &#39;none&#39;; base-uri &#39;self&#39;; form-action &#39;none&#39;">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Ở mỗi nút, máy chọn câu hỏi chia dữ liệu thành các nhóm &quot;thuần&quot; nhất (Gini hoặc entropy nhỏ nhất). Chạy thử từng bước ngay trên trình duyệt." />
+    <link rel="icon" type="image/svg+xml" href="/lupmachine/favicon.svg" />
+    <link rel="apple-touch-icon" href="/lupmachine/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/lupmachine/manifest.webmanifest" />
+    <meta name="color-scheme" content="light" />
+    <!-- Đặt giao diện đã chọn (sáng/tối) trước khi vẽ trang để không nháy màu. Tệp riêng vì CSP chặn script nội tuyến. -->
+    <script src="/lupmachine/theme-init.js"></script>
+    <meta name="theme-color" content="#1b2433" />
+    <title>Cây quyết định: minh họa trực quan từng bước – LUP Machine</title>
+    <script type="module" crossorigin src="/lupmachine/assets/index-BaNUUK6q.js"></script>
+    <link rel="modulepreload" crossorigin href="/lupmachine/assets/rolldown-runtime-BWaJ3C7D.js">
+    <link rel="modulepreload" crossorigin href="/lupmachine/assets/react-BYpMd_nO.js">
+    <link rel="modulepreload" crossorigin href="/lupmachine/assets/i18n-CnoGhU5X.js">
+    <link rel="modulepreload" crossorigin href="/lupmachine/assets/data-oFlJEsBD.js">
+    <link rel="modulepreload" crossorigin href="/lupmachine/assets/seeded-rng-kt2wPiA3.js">
+    <link rel="modulepreload" crossorigin href="/lupmachine/assets/metrics-jdL7npNL.js">
+    <link rel="modulepreload" crossorigin href="/lupmachine/assets/logistic-regression-Bnwwf3zL.js">
+    <link rel="stylesheet" crossorigin href="/lupmachine/assets/index-uhzRRAak.css">
+    <link rel="canonical" href="https://lupmachine.com/thu-nghiem/cay-quyet-dinh/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LUP Machine" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content="Cây quyết định: minh họa trực quan từng bước – LUP Machine" />
+    <meta property="og:description" content="Ở mỗi nút, máy chọn câu hỏi chia dữ liệu thành các nhóm &quot;thuần&quot; nhất (Gini hoặc entropy nhỏ nhất). Chạy thử từng bước ngay trên trình duyệt." />
+    <meta property="og:url" content="https://lupmachine.com/thu-nghiem/cay-quyet-dinh/" />
+    <meta property="og:image" content="https://lupmachine.com/og/thu-nghiem--cay-quyet-dinh.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Cây quyết định: minh họa trực quan từng bước – LUP Machine" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lupmachine" />
+    <meta name="twitter:title" content="Cây quyết định: minh họa trực quan từng bước – LUP Machine" />
+    <meta name="twitter:description" content="Ở mỗi nút, máy chọn câu hỏi chia dữ liệu thành các nhóm &quot;thuần&quot; nhất (Gini hoặc entropy nhỏ nhất). Chạy thử từng bước ngay trên trình duyệt." />
+    <meta name="twitter:image" content="https://lupmachine.com/og/thu-nghiem--cay-quyet-dinh.png" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://lupmachine.com/"},{"@type":"ListItem","position":2,"name":"Thuật toán","item":"https://lupmachine.com/thu-nghiem/"},{"@type":"ListItem","position":3,"name":"Cây quyết định","item":"https://lupmachine.com/thu-nghiem/cay-quyet-dinh/"}]},{"@type":"LearningResource","name":"Cây quyết định","description":"Ở mỗi nút, máy chọn câu hỏi chia dữ liệu thành các nhóm \"thuần\" nhất (Gini hoặc entropy nhỏ nhất). Chạy thử từng bước ngay trên trình duyệt.","url":"https://lupmachine.com/thu-nghiem/cay-quyet-dinh/","inLanguage":"vi","learningResourceType":"interactive simulation","isAccessibleForFree":true,"publisher":{"@type":"Organization","@id":"https://lupmachine.com/#organization","name":"LUP Machine","url":"https://lupmachine.com/"}}]}</script>
+  </head>
+  <body>
+    <noscript><h1>Cây quyết định</h1><p>Ở mỗi nút, máy chọn câu hỏi chia dữ liệu thành các nhóm &quot;thuần&quot; nhất (Gini hoặc entropy nhỏ nhất). Chạy thử từng bước ngay trên trình duyệt.</p><h2>Cây quyết định là gì?</h2><p>Cây quyết định là một chuỗi câu hỏi có / không, mỗi câu hỏi hỏi về một đặc điểm, ví dụ &quot;x có nhỏ hơn 0,4 không?&quot;. Đi theo các câu trả lời từ gốc xuống tới một lá, em gặp câu trả lời cuối cùng: lớp mà phần lớn điểm ở lá đó thuộc về. Trên mặt phẳng, mỗi câu hỏi là một đường cắt thẳng đứng hoặc nằm ngang, nên cây chia mặt phẳng thành các ô chữ nhật.</p><p>Trò chơi &quot;20 câu hỏi&quot;: người giỏi luôn hỏi câu chia được nhiều khả năng nhất ngay từ đầu (&quot;Nó có phải con vật không?&quot;) thay vì đoán từng thứ một.</p><p>LUP Machine cần bật JavaScript để chạy.</p></noscript>
+    <div id="root"></div>
+  </body>
+</html>

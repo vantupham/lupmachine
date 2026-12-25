@@ -1,0 +1,1093 @@
+{
+  "id": "fruits-3",
+  "version": 1,
+  "size": 224,
+  "changes": "Cắt vuông giữa, thu nhỏ về 224×224 điểm ảnh, nén JPEG, bỏ siêu dữ liệu EXIF.",
+  "classes": [
+    "banana",
+    "mango",
+    "dragon-fruit"
+  ],
+  "images": [
+    {
+      "file": "banana/01.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "181 365+1 Banana (7623220032).jpg",
+      "credit": {
+        "author": "Dave Crosby from Devon, England",
+        "source": "https://commons.wikimedia.org/wiki/File:181_365%2B1_Banana_(7623220032).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
+    },
+    {
+      "file": "banana/02.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "4 Bananes.jpg",
+      "credit": {
+        "author": "JeanLed11",
+        "source": "https://commons.wikimedia.org/wiki/File:4_Bananes.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/03.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "BaNa... (3806777363).jpg",
+      "credit": {
+        "author": "Basheer Olakara",
+        "source": "https://commons.wikimedia.org/wiki/File:BaNa..._(3806777363).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "file": "banana/04.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana & Sea Cox's Bazar Bangladesh.jpg",
+      "credit": {
+        "author": "Bdruhul",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_%26_Sea_Cox%27s_Bazar_Bangladesh.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/05.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana (2).jpg",
+      "credit": {
+        "author": "Ferdous",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_(2).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/06.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana (54284068573).jpg",
+      "credit": {
+        "author": "Choo Yut Shing from Singapore, Singapore",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_(54284068573).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "file": "banana/07.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana 10.jpg",
+      "credit": {
+        "author": "SarKaLay စာကလေး",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_10.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/08.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana 5.jpg",
+      "credit": {
+        "author": "Gokulraj Andiyappan",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_5.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/09.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana 8.jpg",
+      "credit": {
+        "author": "Gaurav Dhwaj Khadka",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_8.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/10.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana 9.jpg",
+      "credit": {
+        "author": "Gaurav Dhwaj Khadka",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_9.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/11.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana Airport (31346674642).jpg",
+      "credit": {
+        "author": "Metamorfa Studio from Wrocław, Poland",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_Airport_(31346674642).jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "file": "banana/12.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana Bunch.jpg",
+      "credit": {
+        "author": "Anish Sheela",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_Bunch.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      }
+    },
+    {
+      "file": "banana/13.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana bonita.jpg",
+      "credit": {
+        "author": "Mayrlla Duarte",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_bonita.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/14.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana bunch of Chinna Salem.jpg",
+      "credit": {
+        "author": "Thamizhpparithi Maari",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_bunch_of_Chinna_Salem.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/15.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana bunch on wall.jpg",
+      "credit": {
+        "author": "Rangbaz",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_bunch_on_wall.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/16.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana caturra.JPG",
+      "credit": {
+        "author": "Deyvid Aleksandr Raffo Setti e Eloy Olindo Setti",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_caturra.JPG",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "file": "banana/17.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana da feira.jpg",
+      "credit": {
+        "author": "Sintegrity",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_da_feira.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/18.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana harvested in Offa, Kwara State.jpg",
+      "credit": {
+        "author": "Shadeola",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_harvested_in_Offa,_Kwara_State.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/19.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana nanica.jpg",
+      "credit": {
+        "author": "Giancarlos Gabriel",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_nanica.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/20.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana pink.jpg",
+      "credit": {
+        "author": "Sivaanbrook",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_pink.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/21.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana plant.jpg",
+      "credit": {
+        "author": "Pamela Miller",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana_plant.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "file": "banana/22.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana-Sitia-Crete.jpg",
+      "credit": {
+        "author": "Petro Stelte",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana-Sitia-Crete.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/23.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Banana.arp.750pix.jpg",
+      "credit": {
+        "author": "The original Uploader was Arpingstone at English Wikipedia",
+        "source": "https://commons.wikimedia.org/wiki/File:Banana.arp.750pix.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "file": "banana/24.jpg",
+      "class": "banana",
+      "split": "train",
+      "original": "Bananaa.jpg",
+      "credit": {
+        "author": "MANVITHASHETTY2703",
+        "source": "https://commons.wikimedia.org/wiki/File:Bananaa.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/25.jpg",
+      "class": "banana",
+      "split": "test",
+      "original": "Bananas - panoramio - georama.jpg",
+      "credit": {
+        "author": "georama",
+        "source": "https://commons.wikimedia.org/wiki/File:Bananas_-_panoramio_-_georama.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+      }
+    },
+    {
+      "file": "banana/26.jpg",
+      "class": "banana",
+      "split": "test",
+      "original": "Bananas 1 2016-06-10.jpg",
+      "credit": {
+        "author": "FASTILY",
+        "source": "https://commons.wikimedia.org/wiki/File:Bananas_1_2016-06-10.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/27.jpg",
+      "class": "banana",
+      "split": "test",
+      "original": "Bananas 3.jpg",
+      "credit": {
+        "author": "Ferdous",
+        "source": "https://commons.wikimedia.org/wiki/File:Bananas_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/28.jpg",
+      "class": "banana",
+      "split": "test",
+      "original": "Bananas 4.jpg",
+      "credit": {
+        "author": "Gaurav Dhwaj Khadka",
+        "source": "https://commons.wikimedia.org/wiki/File:Bananas_4.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/29.jpg",
+      "class": "banana",
+      "split": "test",
+      "original": "Bananas Bananen Protein.jpg",
+      "credit": {
+        "author": "Serife Gerenschier",
+        "source": "https://commons.wikimedia.org/wiki/File:Bananas_Bananen_Protein.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "banana/30.jpg",
+      "class": "banana",
+      "split": "test",
+      "original": "Bananas by SpencerWing-4260422.jpg",
+      "credit": {
+        "author": "SpencerWing-4260422 at Pixabay",
+        "source": "https://commons.wikimedia.org/wiki/File:Bananas_by_SpencerWing-4260422.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "file": "mango/01.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "\"Aesthetic Mango\".jpg",
+      "credit": {
+        "author": "Thamizhpparithi Maari",
+        "source": "https://commons.wikimedia.org/wiki/File:%22Aesthetic_Mango%22.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/02.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Anwar Ratole.JPG",
+      "credit": {
+        "author": "Khalid Mahmood",
+        "source": "https://commons.wikimedia.org/wiki/File:Anwar_Ratole.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/03.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Badami Indian Mango variety IMG 20230603 (3).jpg",
+      "credit": {
+        "author": "Dr. Raju Kasambe",
+        "source": "https://commons.wikimedia.org/wiki/File:Badami_Indian_Mango_variety_IMG_20230603_(3).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/04.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Ecuadorian Edward Simmons Golden Mango-lightblue.jpg",
+      "credit": {
+        "author": "carol",
+        "source": "https://commons.wikimedia.org/wiki/File:Ecuadorian_Edward_Simmons_Golden_Mango-lightblue.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    },
+    {
+      "file": "mango/05.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "G mango.jpg",
+      "credit": {
+        "author": "\"ghanshyaampander\"",
+        "source": "https://commons.wikimedia.org/wiki/File:G_mango.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/06.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Green Mangoes (Mangifera indica).jpg",
+      "credit": {
+        "author": "Apurv013",
+        "source": "https://commons.wikimedia.org/wiki/File:Green_Mangoes_(Mangifera_indica).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "file": "mango/07.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Irwin Mango 20110726.jpg",
+      "credit": {
+        "author": "Evo101469 at Chinese Wikipedia",
+        "source": "https://commons.wikimedia.org/wiki/File:Irwin_Mango_20110726.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "file": "mango/08.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Manalagi situbondo 071224-2883 tdp.jpg",
+      "credit": {
+        "author": "W.A. Djatmiko (Wie146)",
+        "source": "https://commons.wikimedia.org/wiki/File:Manalagi_situbondo_071224-2883_tdp.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/09.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Manalagi situbondo 071224-2885 tdp.jpg",
+      "credit": {
+        "author": "W.A. Djatmiko (Wie146)",
+        "source": "https://commons.wikimedia.org/wiki/File:Manalagi_situbondo_071224-2885_tdp.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/10.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "MangaRosa-EspadaDSC7871.jpg",
+      "credit": {
+        "author": "CostaPPPR",
+        "source": "https://commons.wikimedia.org/wiki/File:MangaRosa-EspadaDSC7871.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/11.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "MangaRosaDSC7898.jpg",
+      "credit": {
+        "author": "CostaPPPR",
+        "source": "https://commons.wikimedia.org/wiki/File:MangaRosaDSC7898.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/12.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Manga coquinho.jpg",
+      "credit": {
+        "author": "Mateusbotanica2020",
+        "source": "https://commons.wikimedia.org/wiki/File:Manga_coquinho.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/13.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Manga fruto verde.jpg",
+      "credit": {
+        "author": "Mateusbotanica2020",
+        "source": "https://commons.wikimedia.org/wiki/File:Manga_fruto_verde.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/14.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangga dodol 071214-2542 clya.jpg",
+      "credit": {
+        "author": "W.A. Djatmiko (Wie146)",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangga_dodol_071214-2542_clya.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/15.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangga gedong gincu 071021-0845 tmo.jpg",
+      "credit": {
+        "author": "W.A. Djatmiko (Wie146)",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangga_gedong_gincu_071021-0845_tmo.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/16.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangga indramayu 071214-2547 clya.jpg",
+      "credit": {
+        "author": "W.A. Djatmiko (Wie146)",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangga_indramayu_071214-2547_clya.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/17.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangifera indica 'Gold Nugget' - Fruit and Spice Park - Homestead, Florida - DSC09056.jpg",
+      "credit": {
+        "author": "Daderot",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_%27Gold_Nugget%27_-_Fruit_and_Spice_Park_-_Homestead,_Florida_-_DSC09056.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "file": "mango/18.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangifera indica (2).jpg",
+      "credit": {
+        "author": "Prenn",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_(2).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/19.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangifera indica (2463006073).jpg",
+      "credit": {
+        "author": "Dinesh Valke from Thane, India",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_(2463006073).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
+    },
+    {
+      "file": "mango/20.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangifera indica (2463855798).jpg",
+      "credit": {
+        "author": "Dinesh Valke from Thane, India",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_(2463855798).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
+    },
+    {
+      "file": "mango/21.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangifera indica (Manguier 3).jpg",
+      "credit": {
+        "author": "Fpalli",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_(Manguier_3).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/22.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangifera indica (Manguier 4).jpg",
+      "credit": {
+        "author": "Fpalli",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_(Manguier_4).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/23.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangifera indica L52.jpg",
+      "credit": {
+        "author": "Emőke Dénes",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_L52.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/24.jpg",
+      "class": "mango",
+      "split": "train",
+      "original": "Mangifera indica20090708 12.jpg",
+      "credit": {
+        "author": "Bff",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica20090708_12.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/25.jpg",
+      "class": "mango",
+      "split": "test",
+      "original": "Mangifera indica L53.jpg",
+      "credit": {
+        "author": "Emőke Dénes",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_L53.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/26.jpg",
+      "class": "mango",
+      "split": "test",
+      "original": "Mangifera indica L56.jpg",
+      "credit": {
+        "author": "Emőke Dénes",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_L56.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/27.jpg",
+      "class": "mango",
+      "split": "test",
+      "original": "Mangifera indica near Calibishie (6).jpg",
+      "credit": {
+        "author": "Tournasol7",
+        "source": "https://commons.wikimedia.org/wiki/File:Mangifera_indica_near_Calibishie_(6).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      }
+    },
+    {
+      "file": "mango/28.jpg",
+      "class": "mango",
+      "split": "test",
+      "original": "Mango (MUSABBIR).jpg",
+      "credit": {
+        "author": "S.M.M.Musabbir Uddin",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_(MUSABBIR).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "mango/29.jpg",
+      "class": "mango",
+      "split": "test",
+      "original": "Mango - മാവ്, മാങ്ങ 04.JPG",
+      "credit": {
+        "author": "കാക്കര",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_-_%E0%B4%AE%E0%B4%BE%E0%B4%B5%E0%B5%8D,_%E0%B4%AE%E0%B4%BE%E0%B4%99%E0%B5%8D%E0%B4%99_04.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "mango/30.jpg",
+      "class": "mango",
+      "split": "test",
+      "original": "Mango Alphonso Ataulfo Asit.JPG",
+      "credit": {
+        "author": "asitkghosh@yahoo.com Thaumaturgist",
+        "source": "https://commons.wikimedia.org/wiki/File:Mango_Alphonso_Ataulfo_Asit.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/01.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "2008 dragonfruit Nanjing 2508890394.jpg",
+      "credit": {
+        "author": "Ginny from USA",
+        "source": "https://commons.wikimedia.org/wiki/File:2008_dragonfruit_Nanjing_2508890394.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/02.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "2023. Краснодар IMG 20230129 122952.jpg",
+      "credit": {
+        "author": "Andrey Butko",
+        "source": "https://commons.wikimedia.org/wiki/File:2023._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%B4%D0%B0%D1%80_IMG_20230129_122952.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/03.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "A dragon fruit.jpg",
+      "credit": {
+        "author": "Helga Kattinger",
+        "source": "https://commons.wikimedia.org/wiki/File:A_dragon_fruit.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "file": "dragon-fruit/04.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "A dragon fruits.jpg",
+      "credit": {
+        "author": "Peachyeung316",
+        "source": "https://commons.wikimedia.org/wiki/File:A_dragon_fruits.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/05.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "A piece of red dragon fruit (pitahaya).jpg",
+      "credit": {
+        "author": "Queen Asali",
+        "source": "https://commons.wikimedia.org/wiki/File:A_piece_of_red_dragon_fruit_(pitahaya).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/06.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Bambang,DupaxdelSurjf6905 03.JPG",
+      "credit": {
+        "author": "Ramon FVelasquez",
+        "source": "https://commons.wikimedia.org/wiki/File:Bambang,DupaxdelSurjf6905_03.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/07.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Boucheries André (Rillieux-la-Pape) - pitayas rouges.jpg",
+      "credit": {
+        "author": "Benoît Prieur",
+        "source": "https://commons.wikimedia.org/wiki/File:Boucheries_Andr%C3%A9_(Rillieux-la-Pape)_-_pitayas_rouges.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "file": "dragon-fruit/08.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Buah Naga Manis 18 oktober 2019.jpg",
+      "credit": {
+        "author": "Maisaroh23",
+        "source": "https://commons.wikimedia.org/wiki/File:Buah_Naga_Manis_18_oktober_2019.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/09.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Cracked dragon fruit.jpg",
+      "credit": {
+        "author": "Zenyrgarden",
+        "source": "https://commons.wikimedia.org/wiki/File:Cracked_dragon_fruit.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/10.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Daging buah naga merah.jpg",
+      "credit": {
+        "author": "Midayostya",
+        "source": "https://commons.wikimedia.org/wiki/File:Daging_buah_naga_merah.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/11.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragon Fruit (14637347285).jpg",
+      "credit": {
+        "author": "Paul Sableman",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_Fruit_(14637347285).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/12.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "FARMERS GOV- Dragon Fruit Farmer Leonardo Aguila (20181113-FPAC-LSC-0547).jpg",
+      "credit": {
+        "author": "USDAgov",
+        "source": "https://commons.wikimedia.org/wiki/File:FARMERS_GOV-_Dragon_Fruit_Farmer_Leonardo_Aguila_(20181113-FPAC-LSC-0547).jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "file": "dragon-fruit/13.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragon fruit (51720051261).jpg",
+      "credit": {
+        "author": "rulenumberone2 from San Francisco, CA, USA",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_fruit_(51720051261).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/14.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragon fruit (pitaya) on white background.jpg",
+      "credit": {
+        "author": "Teknad",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_fruit_(pitaya)_on_white_background.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/15.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragon fruit 2022.jpg",
+      "credit": {
+        "author": "LeahLhey",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_fruit_2022.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/16.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragon Fruits.jpg",
+      "credit": {
+        "author": "Gaurav Dhwaj Khadka",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_Fruits.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/17.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragon fruit.jpg",
+      "credit": {
+        "author": "Reuben Strayer from montreal, canada",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_fruit.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/18.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragon fruit turning yellow.jpg",
+      "credit": {
+        "author": "Zenyrgarden",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_fruit_turning_yellow.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/19.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragon fruits from local fruit market in yuen long.jpg",
+      "credit": {
+        "author": "Peachyeung316",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_fruits_from_local_fruit_market_in_yuen_long.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/20.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragonfruit cbh.jpg",
+      "credit": {
+        "author": "Cbh at English Wikipedia",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragonfruit_cbh.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    },
+    {
+      "file": "dragon-fruit/21.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Dragonfuit (Pitaya).jpg",
+      "credit": {
+        "author": "Maksym Kozlenko",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragonfuit_(Pitaya).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/22.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "Exotické ovocie. Prešov 24 Slovakia 1.jpg",
+      "credit": {
+        "author": "Doko",
+        "source": "https://commons.wikimedia.org/wiki/File:Exotick%C3%A9_ovocie._Pre%C5%A1ov_24_Slovakia_1.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/23.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "FARMERS GOV- Dragon Fruit Farmer Leonardo Aguila (20181113-FPAC-LSC-0558).jpg",
+      "credit": {
+        "author": "USDAgov",
+        "source": "https://commons.wikimedia.org/wiki/File:FARMERS_GOV-_Dragon_Fruit_Farmer_Leonardo_Aguila_(20181113-FPAC-LSC-0558).jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "file": "dragon-fruit/24.jpg",
+      "class": "dragon-fruit",
+      "split": "train",
+      "original": "FARMERS GOV- Dragon Fruit Farmer Leonardo Aguila (20181113-FPAC-LSC-0561).jpg",
+      "credit": {
+        "author": "USDAgov",
+        "source": "https://commons.wikimedia.org/wiki/File:FARMERS_GOV-_Dragon_Fruit_Farmer_Leonardo_Aguila_(20181113-FPAC-LSC-0561).jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+      }
+    },
+    {
+      "file": "dragon-fruit/25.jpg",
+      "class": "dragon-fruit",
+      "split": "test",
+      "original": "Festive Flora & Fauna Dragonfruit.JPG",
+      "credit": {
+        "author": "Sivanjali Sivapatham",
+        "source": "https://commons.wikimedia.org/wiki/File:Festive_Flora_%26_Fauna_Dragonfruit.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/26.jpg",
+      "class": "dragon-fruit",
+      "split": "test",
+      "original": "Grand Frais (Beynost) Pitayas rouges de Guyane française (juillet 2023).JPG",
+      "credit": {
+        "author": "Benoît Prieur",
+        "source": "https://commons.wikimedia.org/wiki/File:Grand_Frais_(Beynost)_Pitayas_rouges_de_Guyane_fran%C3%A7aise_(juillet_2023).JPG",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "file": "dragon-fruit/27.jpg",
+      "class": "dragon-fruit",
+      "split": "test",
+      "original": "\"dragon fruit.jpg",
+      "credit": {
+        "author": "Arivumathi",
+        "source": "https://commons.wikimedia.org/wiki/File:%22dragon_fruit.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+      }
+    },
+    {
+      "file": "dragon-fruit/28.jpg",
+      "class": "dragon-fruit",
+      "split": "test",
+      "original": "'Fire Dragon Fruit' from Thailand.jpg",
+      "credit": {
+        "author": "Alfred Lui from Chicago, USA",
+        "source": "https://commons.wikimedia.org/wiki/File:%27Fire_Dragon_Fruit%27_from_Thailand.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/29.jpg",
+      "class": "dragon-fruit",
+      "split": "test",
+      "original": "070902 pitayas.JPG",
+      "credit": {
+        "author": "Luisfi",
+        "source": "https://commons.wikimedia.org/wiki/File:070902_pitayas.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+      }
+    },
+    {
+      "file": "dragon-fruit/30.jpg",
+      "class": "dragon-fruit",
+      "split": "test",
+      "original": "Dragon Fruit on a plate 03.jpg",
+      "credit": {
+        "author": "A S M Jobaer",
+        "source": "https://commons.wikimedia.org/wiki/File:Dragon_Fruit_on_a_plate_03.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      }
+    }
+  ]
+}
